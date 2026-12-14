@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/core"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonvec",
+}
+
+// Values
+pub fn cvt_color(Mat, ColorSpace, ColorSpace) -> Mat raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Shape(String)
+  Bounds(String)
+  Channel(String)
+  Singular(String)
+  Runtime(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorSpace {
+  Rgb
+  Bgr
+  Gray
+  Hsv
+  Hls
+  Lab
+  YCrCb
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Depth {
+  U8
+  U16
+  I32
+  F32
+  F64
+}
+
+pub struct Mat {
+  array : @moonvec.NDArray
+  buf : Array[Double]
+  rows : Int32
+  cols : Int32
+  channels : Int32
+  depth : Depth
+  offset : Int32
+  row_stride : Int32
+}
+pub fn Mat::at(Self, Int32, Int32, c? : Int32) -> Double raise Refused
+pub fn Mat::clone(Self) -> Self raise Refused
+pub fn Mat::from_doubles(Int32, Int32, Int32, Array[Double], depth? : Depth) -> Self raise Refused
+pub fn Mat::from_image(@raster.Image) -> Self raise Refused
+pub fn Mat::from_ndarray(@moonvec.NDArray, depth? : Depth) -> Self raise Refused
+pub fn Mat::pixel_color(Self, Int32, Int32) -> @moonrgba.Color raise Refused
+pub fn Mat::roi(Self, Int32, Int32, Int32, Int32) -> Self raise Refused
+pub fn Mat::set(Self, Int32, Int32, Double, c? : Int32) -> Unit raise Refused
+pub fn Mat::to_doubles(Self) -> Array[Double]
+pub fn Mat::to_image(Self) -> @raster.Image raise Refused
+pub fn Mat::to_ndarray(Self) -> @moonvec.NDArray raise Refused
+pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -> Self raise Refused
+
+// Type aliases
+
+// Traits
+pub(open) trait CustomFilter {
+  fn apply(Self, Mat) -> Mat raise Refused
+}

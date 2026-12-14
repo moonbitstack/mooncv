@@ -1,0 +1,7 @@
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/mooncv",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+}

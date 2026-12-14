@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/moontile",
+  "moonbitstack/moontile/cpu" @tile_cpu,
+  "moonbitstack/moontile/kernel" @tile_kernel,
+  "moonbitstack/moonvec",
+  "moonbitstack/moonvec/linalg",
+}

@@ -1,0 +1,11 @@
+import {
+  "moonbitstack/mooncv/calib3d",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/features",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/mooncv/vision",
+}
+
+import {
+  "moonbitstack/moononnx/proto" @onnx_proto,
+} for "test"

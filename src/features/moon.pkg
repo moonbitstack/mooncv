@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/moonvec/index" @vec_index,
+}

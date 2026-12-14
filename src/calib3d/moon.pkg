@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/moonmath/f64" @math64,
+  "moonbitstack/moonvec",
+  "moonbitstack/moonvec/linalg",
+}

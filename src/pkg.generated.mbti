@@ -1,0 +1,146 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv"
+
+import {
+  "moonbitstack/mooncv/calib3d",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/features",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/mooncv/vision",
+  "moonbitstack/moonmath/f64",
+  "moonbitstack/moontile/kernel",
+}
+
+// Values
+pub fn approx_poly_dp(Array[@imgproc.Point2i], Double, closed? : Bool) -> Array[@imgproc.Point2i]
+
+pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double) -> Array[@features.DMatch]
+
+pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[@features.DMatch]
+
+pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -> @core.Mat raise @core.Refused
+
+pub fn bounding_rect(Array[@imgproc.Point2i]) -> @imgproc.Rect
+
+pub fn box_blur(@core.Mat, ksize? : Int32, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
+
+pub fn calc_optical_flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
+
+pub fn canny(@core.Mat, Double, Double) -> @core.Mat raise @core.Refused
+
+pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
+
+pub fn cvt_color(@core.Mat, @core.ColorSpace, @core.ColorSpace) -> @core.Mat raise @core.Refused
+
+pub fn fast_detect(@core.Mat, threshold? : Double, max_corners? : Int32) -> Array[@features.KeyPoint] raise @core.Refused
+
+pub fn find_contours(@core.Mat) -> Array[Array[@imgproc.Point2i]] raise @core.Refused
+
+pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> Array[Double] raise @core.Refused
+
+pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -> (Array[Double], Array[Bool]) raise @core.Refused
+
+pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[@features.DMatch]
+
+pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
+
+pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
+
+pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
+
+pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corners? : Int32) -> Array[@features.KeyPoint] raise @core.Refused
+
+pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
+
+pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -> Array[(Double, Double, Int32)] raise @core.Refused
+
+pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn laplacian(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -> Double raise @core.Refused
+
+pub fn match_template(@core.Mat, @core.Mat, method_? : @imgproc.MatchMethod) -> @core.Mat raise @core.Refused
+
+pub fn median_blur(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn min_area_rect(Array[@imgproc.Point2i]) -> (@imgproc.Point2f, Double, Double, Double)
+
+pub fn morphology_ex(@core.Mat, @imgproc.MorphOp, ksize? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -> (Array[@features.KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
+pub fn order_quad_points(Array[@imgproc.Point2f]) -> Array[@imgproc.Point2f] raise @core.Refused
+
+pub fn rectify_document(@core.Mat, Array[@imgproc.Point2f], Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn remap(@core.Mat, @core.Mat, @core.Mat, interp? : @imgproc.Interp) -> @core.Mat raise @core.Refused
+
+pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], @calib3d.Pose, @calib3d.CameraIntrinsics) -> Double raise @core.Refused
+
+pub fn resize(@core.Mat, Int32, Int32, interp? : @imgproc.Interp) -> @core.Mat raise @core.Refused
+
+pub fn scharr(@core.Mat, Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int32) -> Array[@features.KeyPoint] raise @core.Refused
+
+pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -> (Array[@features.KeyPoint], Array[Array[Double]]) raise @core.Refused
+
+pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], @calib3d.CameraIntrinsics) -> @calib3d.Pose raise @core.Refused
+
+pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn threshold(@core.Mat, Double, max_val? : Double, kind? : @imgproc.ThreshKind, block_size? : Int32, c_offset? : Double) -> (Double, @core.Mat) raise @core.Refused
+
+pub fn undistort(@core.Mat, @calib3d.CameraIntrinsics) -> @core.Mat raise @core.Refused
+
+pub fn undistort_points(Array[@imgproc.Point2f], @calib3d.CameraIntrinsics, iters? : Int32) -> Array[@imgproc.Point2f]
+
+pub fn warp_affine(@core.Mat, Array[Double], Int32, Int32, interp? : @imgproc.Interp) -> @core.Mat raise @core.Refused
+
+pub fn warp_perspective(@core.Mat, Array[Double], Int32, Int32, interp? : @imgproc.Interp) -> @core.Mat raise @core.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @calib3d {type CameraIntrinsics}
+
+pub using @core {type ColorSpace}
+
+pub using @features {type DMatch}
+
+pub using @core {type Depth}
+
+pub using @imgproc {type Interp}
+
+pub using @vision {type KalmanTracker2D}
+
+pub using @features {type KeyPoint}
+
+pub using @core {type Mat}
+
+pub using @imgproc {type MatchMethod}
+
+pub using @imgproc {type MorphOp}
+
+pub using @imgproc {type Point2f}
+
+pub using @imgproc {type Point2i}
+
+pub using @calib3d {type Pose}
+
+pub using @imgproc {type Rect}
+
+pub using @core {type Refused}
+
+pub using @imgproc {type ThreshKind}
+
+pub using @vision {type VisionModel}
+
+pub using @core {trait CustomFilter}
+
+// Traits

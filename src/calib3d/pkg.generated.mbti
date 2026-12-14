@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/calib3d"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/moonmath/f64",
+}
+
+// Values
+pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> Array[Double] raise @core.Refused
+
+pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -> (Array[Double], Array[Bool]) raise @core.Refused
+
+pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics) -> Double raise @core.Refused
+
+pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics) -> Pose raise @core.Refused
+
+pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn undistort(@core.Mat, CameraIntrinsics) -> @core.Mat raise @core.Refused
+
+pub fn undistort_points(Array[@imgproc.Point2f], CameraIntrinsics, iters? : Int32) -> Array[@imgproc.Point2f]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CameraIntrinsics {
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  k1 : Double
+  k2 : Double
+  p1 : Double
+  p2 : Double
+  k3 : Double
+}
+pub fn CameraIntrinsics::new(fx~ : Double, fy~ : Double, cx~ : Double, cy~ : Double, k1? : Double, k2? : Double, p1? : Double, p2? : Double, k3? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pose {
+  rvec : @f64.Vec3
+  tvec : @f64.Vec3
+  rmat : Array[Double]
+}
+
+// Type aliases
+
+// Traits

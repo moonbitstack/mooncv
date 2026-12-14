@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/vision"
+
+import {
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moononnx/proto",
+}
+
+// Values
+pub fn calc_optical_flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
+
+pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
+
+pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -> Double raise @core.Refused
+
+// Errors
+
+// Types and methods
+pub struct KalmanTracker2D {
+  state : Array[Double]
+  cov : Array[Double]
+  q_noise : Double
+  r_noise : Double
+}
+pub fn KalmanTracker2D::new(x0? : Double, y0? : Double, q_noise? : Double, r_noise? : Double) -> Self
+pub fn KalmanTracker2D::predict(Self, dt? : Double) -> @imgproc.Point2f
+pub fn KalmanTracker2D::update(Self, Double, Double) -> @imgproc.Point2f
+
+pub struct VisionModel {
+  proto : @proto.ModelProto
+  input_name : String
+  output_name : String
+}
+pub fn VisionModel::forward(Self, @core.Mat, backend? : &@backend.Backend) -> Array[Double] raise @core.Refused
+pub fn VisionModel::from_onnx(@proto.ModelProto, input_name~ : String, output_name~ : String) -> Self
+
+// Type aliases
+
+// Traits

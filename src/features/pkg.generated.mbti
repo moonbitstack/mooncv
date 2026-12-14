@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/features"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double) -> Array[DMatch]
+
+pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[DMatch]
+
+pub fn fast_detect(@core.Mat, threshold? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
+
+pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[DMatch]
+
+pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
+
+pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
+pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
+
+pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -> (Array[KeyPoint], Array[Array[Double]]) raise @core.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DMatch {
+  query_idx : Int32
+  train_idx : Int32
+  distance : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyPoint {
+  x : Double
+  y : Double
+  size : Double
+  angle : Double
+  response : Double
+  octave : Int32
+}
+
+// Type aliases
+
+// Traits

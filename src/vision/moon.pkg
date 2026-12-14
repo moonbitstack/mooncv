@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu" @ggml_cpu,
+  "moonbitstack/moonggml/sched",
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moononnx/lower" @onnx_lower,
+  "moonbitstack/moononnx/proto" @onnx_proto,
+}
