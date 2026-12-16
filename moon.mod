@@ -4,15 +4,15 @@ import {
   "moonbitstack/moonggml@0.1.1",
   "moonbitstack/moonimage@0.3.0",
   "moonbitstack/moonmath@0.4.0",
-  "moonbitstack/moononnx@0.0.1",
+  "moonbitstack/moononnx@0.1.0",
   "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moontile@0.0.2",
-  "moonbitstack/moonvec@0.2.0",
+  "moonbitstack/moontile@0.1.0",
+  "moonbitstack/moonvec@0.2.1",
 }
 
 source = "src"
 
-version = "0.0.1"
+version = "0.1.0"
 
 readme = "README.md"
 

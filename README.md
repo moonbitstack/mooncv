@@ -41,6 +41,10 @@ test "readme quick start" {
 | `undistort_points` | `OpenCV 4.13.0` | `< 1e-6` |
 | `match_template` (NCC) | `OpenCV 4.13.0` | `< 1e-5` |
 
+## Conformance
+
+- Convolution, morphological ops, Canny/Sobel, contour/homography, and optical flow laws proved in `src/laws` (`moon prove src/laws`) and cross-checked against OpenCV (`scripts/verify_cv_ref.py`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
