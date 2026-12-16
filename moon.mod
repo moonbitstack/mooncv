@@ -1,18 +1,18 @@
 name = "moonbitstack/mooncv"
 
 import {
-  "moonbitstack/moonggml@0.1.1",
-  "moonbitstack/moonimage@0.3.0",
-  "moonbitstack/moonmath@0.4.0",
-  "moonbitstack/moononnx@0.1.0",
+  "moonbitstack/moonggml@0.1.2",
+  "moonbitstack/moonimage@0.3.1",
+  "moonbitstack/moonmath@0.4.1",
+  "moonbitstack/moononnx@0.1.1",
   "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moontile@0.1.0",
-  "moonbitstack/moonvec@0.2.1",
+  "moonbitstack/moontile@0.1.1",
+  "moonbitstack/moonvec@0.2.2",
 }
 
 source = "src"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
