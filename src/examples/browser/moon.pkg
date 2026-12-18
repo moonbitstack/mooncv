@@ -1,0 +1,15 @@
+// Glue for the documentation site: the library compiled to JavaScript, with
+// one export per thing the page shows. Not part of the library's published
+// surface and not in the API reference.
+import {
+  "moonbitlang/core/math",
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/features",
+  "moonbitstack/mooncv/imgproc",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")

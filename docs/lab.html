@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-zh="mooncv — 比对实验台">mooncv — The Matching Bench</title>
+<meta name="description" content="The matching bench: ORB keypoints on two plates, matched by Hamming distance, plus a live operator pipeline computed by the compiled mooncv engine.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none'%3E%3Cpath d='M34 16H24a8 8 0 0 0-8 8v10M62 16h10a8 8 0 0 1 8 8v10M80 62v10a8 8 0 0 1-8 8H62M16 62v10a8 8 0 0 0 8 8h10' stroke='%23efb269' stroke-width='5.6' stroke-linecap='round'/%3E%3Cpath d='M37.4 35.4l2.4-5a3 3 0 0 1 2.7-1.7h11a3 3 0 0 1 2.7 1.7l2.4 5Z' fill='%23f2e6cd'/%3E%3Crect x='26' y='34.5' width='44' height='28' rx='5' fill='%23f2e6cd'/%3E%3Ccircle cx='48' cy='48.5' r='9.6' fill='%230c151d'/%3E%3Ccircle cx='48' cy='48.5' r='4.5' fill='%23c8553e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script defer src="assets/site.js"></script>
+<script type="module" src="assets/lab.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d4bd96"/><stop offset=".55" stop-color="#b99f78"/><stop offset="1" stop-color="#8e7453"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d563c"/><stop offset="1" stop-color="#382a1c"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe6b0" stop-opacity=".95"/><stop offset=".45" stop-color="#f6c573" stop-opacity=".45"/><stop offset="1" stop-color="#f0b15e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset=".55" stop-color="#1a120b" stop-opacity="0"/><stop offset="1" stop-color="#140d08" stop-opacity=".62"/>
+    </radialGradient>
+    <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#443425"/><stop offset="1" stop-color="#2c2117"/>
+    </linearGradient>
+    <filter id="f-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="scene" viewBox="0 0 520 400">
+      <rect width="520" height="400" fill="url(#skyGrad)"/>
+      <g filter="url(#f-soft)" opacity=".6"><ellipse cx="130" cy="146" rx="170" ry="28" fill="#ead8b6"/><ellipse cx="404" cy="120" rx="150" ry="24" fill="#e8d5b0"/><ellipse cx="270" cy="186" rx="190" ry="22" fill="#dcc8a5" opacity=".7"/></g>
+      <!-- distant London -->
+      <g fill="#7d664a" opacity=".78">
+        <path d="M0 252V216l26-11 24 13 20-8 22 12 22-10 24 15v25z"/>
+        <path d="M318 246V212l26-12 28 14 22-8 26 12 24-10 28 12 24-8 28 12v22z"/>
+        <rect x="38" y="174" width="22" height="68"/>
+        <path d="M36 174l13-30 13 30z"/>
+        <circle cx="49" cy="190" r="7" fill="#dec9a2" opacity=".88"/>
+        <path d="M49 190v-4.4m0 4.4l3.6 1.8" stroke="#5c4732" stroke-width="1.3"/>
+      </g>
+      <!-- left house -->
+      <rect x="-8" y="178" width="178" height="168" fill="#8b7153"/>
+      <rect x="-8" y="171" width="178" height="9" fill="#5e4832"/>
+      <path d="M-8 204h178M-8 240h178M-8 276h178" stroke="#6d5740" stroke-width="1" opacity=".45"/>
+      <rect x="22" y="146" width="18" height="32" fill="#6c5439"/>
+      <rect x="132" y="150" width="16" height="28" fill="#6c5439"/>
+      <!-- lit sash window with face -->
+      <rect x="48" y="186" width="82" height="88" fill="#6c553b"/>
+      <rect x="54" y="192" width="70" height="76" fill="#f4ce8b"/>
+      <path d="M54 192h70v14c-22 6-48 6-70 0z" fill="#e2b26a" opacity=".7"/>
+      <path d="M54 214h70M54 252h70M89 192v76" stroke="#5e4832" stroke-width="2" opacity=".8"/>
+      <!-- woman silhouette in window -->
+      <circle cx="78" cy="227" r="6" fill="#755437"/>
+      <path d="M88 218c-7 0-12 5-12 12 0 4 2 8 4 10-1 3-2 4-4 5h9c8 0 14-6 14-14 0-7-4-13-11-13z" fill="#755437"/>
+      <path d="M88 240h8c8 5 14 12 16 28H66c3-16 11-24 22-28z" fill="#755437"/>
+      <path d="M52 268h74" stroke="#5e4832" stroke-width="3"/>
+      <!-- stone lintel + lower left house -->
+      <rect x="44" y="182" width="90" height="5" fill="#70593f"/>
+      <rect x="136" y="198" width="26" height="54" fill="#5b4630"/>
+      <rect x="136" y="198" width="26" height="54" fill="none" stroke="#655039" stroke-width="3"/>
+      <path d="M136 224h26M149 198v54" stroke="#655039" stroke-width="2"/>
+      <rect x="14" y="288" width="28" height="56" fill="#4f3c29"/>
+      <rect x="10" y="282" width="36" height="6" fill="#6b543b"/>
+      <!-- middle house -->
+      <rect x="170" y="164" width="182" height="182" fill="#977e5b"/>
+      <rect x="170" y="157" width="182" height="9" fill="#6c543b"/>
+      <rect x="288" y="128" width="18" height="36" fill="#755d41"/>
+      <rect x="174" y="258" width="174" height="5" fill="#6f583f" opacity=".7"/>
+      <rect x="192" y="190" width="46" height="58" fill="#6a533a"/>
+      <rect x="197" y="195" width="36" height="48" fill="#f0c98a"/>
+      <path d="M197 219h36M215 195v48" stroke="#5c4730" stroke-width="2"/>
+      <rect x="292" y="190" width="44" height="58" fill="#6a533a"/>
+      <rect x="297" y="195" width="34" height="48" fill="#57432e"/>
+      <path d="M297 219h34M314 195v48" stroke="#5c4730" stroke-width="2"/>
+      <rect x="188" y="278" width="62" height="48" fill="#4c3a27"/>
+      <rect x="188" y="278" width="62" height="48" fill="none" stroke="#6c543b" stroke-width="4"/>
+      <path d="M219 278v48M188 302h62" stroke="#6c543b" stroke-width="2"/>
+      <rect x="276" y="270" width="34" height="76" fill="#3e2e1f"/>
+      <rect x="272" y="264" width="42" height="7" fill="#6c543b"/>
+      <!-- right house: 221B -->
+      <rect x="352" y="174" width="176" height="172" fill="#80674a"/>
+      <rect x="352" y="167" width="176" height="9" fill="#5c4732"/>
+      <rect x="476" y="134" width="18" height="38" fill="#6b5338"/>
+      <rect x="366" y="192" width="46" height="56" fill="#6a533a"/>
+      <rect x="371" y="197" width="36" height="46" fill="#efc787"/>
+      <path d="M371 220h36M389 197v46" stroke="#5c4730" stroke-width="2"/>
+      <rect x="438" y="192" width="46" height="56" fill="#6a533a"/>
+      <rect x="443" y="197" width="36" height="46" fill="#57432e"/>
+      <path d="M443 220h36M461 197v46" stroke="#5c4730" stroke-width="2"/>
+      <rect x="366" y="274" width="46" height="44" fill="#4f3d2a"/>
+      <rect x="366" y="274" width="46" height="44" fill="none" stroke="#6a533a" stroke-width="4"/>
+      <path d="M389 274v44M366 296h46" stroke="#6a533a" stroke-width="2"/>
+      <!-- doorway with fanlight -->
+      <rect x="432" y="240" width="62" height="106" fill="#6d563d"/>
+      <rect x="432" y="240" width="62" height="6" fill="#8a7052"/>
+      <rect x="441" y="250" width="44" height="90" fill="#392a1c"/>
+      <path d="M441 250a22 22 0 0 1 44 0z" fill="#f2c983"/>
+      <path d="M463 228v22M449 233l6 15M477 233l-6 15" stroke="#7a603f" stroke-width="1.3"/>
+      <rect x="441" y="250" width="44" height="90" fill="none" stroke="#5c4732" stroke-width="3"/>
+      <path d="M463 250v90" stroke="#2c2015" stroke-width="1.5"/>
+      <rect x="446" y="266" width="34" height="12" fill="#cfa65c"/>
+      <text x="463" y="275.5" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="8.6" fill="#2a1d12">221B</text>
+      <rect x="447" y="288" width="32" height="42" fill="#33251a"/>
+      <path d="M455 288v42M471 288v42" stroke="#241a11" stroke-width="1"/>
+      <rect x="430" y="336" width="66" height="6" fill="#8c7252"/>
+      <rect x="426" y="342" width="74" height="5" fill="#75603f"/>
+      <!-- railings -->
+      <g stroke="#2c2117" stroke-width="1.6" opacity=".85">
+        <path d="M0 334h172M352 334h78"/>
+        <path d="M12 334v14M28 334v14M44 334v14M60 334v14M76 334v14M92 334v14M108 334v14M124 334v14M140 334v14M156 334v14M364 334v14M380 334v14M396 334v14M412 334v14"/>
+      </g>
+      <!-- street -->
+      <rect x="0" y="344" width="520" height="56" fill="url(#groundGrad)"/>
+      <g stroke="#b09264" stroke-width="1" opacity=".26" fill="none">
+        <path d="M0 360h520M0 378h520"/>
+        <path d="M60 344l-34 56M170 344l-16 56M270 344l4 56M360 344l22 56M460 344l44 56"/>
+      </g>
+      <!-- gas lamp -->
+      <circle cx="334" cy="156" r="98" fill="url(#glowGrad)"/>
+      <path d="M334 346V178" stroke="#231b12" stroke-width="4.4"/>
+      <path d="M334 232h20M334 220h14" stroke="#231b12" stroke-width="2.4"/>
+      <path d="M323 346h22l-3-16h-16z" fill="#231b12"/>
+      <path d="M327 322h14l-2-8h-10z" fill="#2d2318"/>
+      <path d="M317 148h34l-4 26h-26z" fill="#fff0c6" stroke="#231b12" stroke-width="2"/>
+      <path d="M321 176h26l-4 8h-18z" fill="#231b12"/>
+      <path d="M313 148h42l-10-17h-22z" fill="#231b12"/>
+      <path d="M334 126v5" stroke="#231b12" stroke-width="2.4"/>
+      <path d="M319 154v16M327 154v16M341 154v16M349 154v16" stroke="#231b12" stroke-width="1.2" opacity=".65"/>
+      <path d="M318 176c14 22 32 62 52 168H170c46-86 66-144 78-168z" fill="#ffd78e" opacity=".12"/>
+      <!-- detective -->
+      <ellipse cx="262" cy="372" rx="52" ry="9" fill="#1e150e" opacity=".55"/>
+      <!-- back leg -->
+      <path d="M247 306c-7 16-9 32-7 44l-7 9c-3 4-1 9 4 9h14c4 0 5-4 3-9l-2-9c1-14 6-30 13-42z" fill="#2b2016"/>
+      <path d="M231 359c-3 4-3 10 2 11h20c4 0 4-5 0-9l-3-4z" fill="#1a130e"/>
+      <path d="M233 362h20" stroke="#4a3826" stroke-width="1.2" opacity=".6"/>
+      <!-- front leg -->
+      <path d="M267 306c8 14 13 28 12 40l6 7c4 4 4 10-1 12l-9 4c-4 1-6-3-4-8v-9c-5-14-11-30-15-40z" fill="#32251a"/>
+      <path d="M284 350c8 4 12 10 10 15-2 4-8 5-14 5h-10c-3-2-2-6 1-9z" fill="#1b130e"/>
+      <path d="M288 355c4 3 6 6 6 9" stroke="#4a3826" stroke-width="1.2" opacity=".55" fill="none"/>
+      <!-- coat / Inverness cape -->
+      <path d="M243 216c-11 16-21 46-26 80-3 12 1 20 12 23h63c8-4 10-14 7-27-4-30-12-60-18-78z" fill="url(#coatGrad)"/>
+      <path d="M238 218c6-10 42-10 48 0 7 14 9 28 7 40-9-8-19-12-31-12s-21 4-31 14c-2-14 1-30 7-42z" fill="#4d3a27"/>
+      <path d="M244 224c-4 10-6 20-7 30M262 220v26M280 224c4 10 6 20 7 30" stroke="#2b1e14" stroke-width="1.1" opacity=".55" fill="none"/>
+      <path d="M262 246v72" stroke="#22170f" stroke-width="1.3" opacity=".5"/>
+      <path d="M248 254c-4 22-8 42-13 60M277 254c4 22 8 42 13 60" stroke="#251a11" stroke-width="1" opacity=".42" fill="none"/>
+      <!-- raised collar -->
+      <path d="M251 204c-4 4-5 12-1 18 4-4 6-10 8-16z" fill="#3a2b1c"/>
+      <path d="M273 204c4 4 5 12 1 18-4-4-6-10-8-16z" fill="#3a2b1c"/>
+      <!-- scarf -->
+      <path d="M253 202c5 4 13 4 18 0 3 4 4 8 2 12-7 4-15 4-22 0-2-4-1-8 2-12z" fill="#c18e54"/>
+      <path d="M256 214c-2 10-4 18-6 26l8 2c2-10 4-18 6-28z" fill="#ad7c46"/>
+      <path d="M253 220l6 2M252 228l6 2" stroke="#8f6234" stroke-width="1" opacity=".7"/>
+      <!-- head -->
+      <path d="M257 198l0 9c3 4 7 4 11 0l0-9z" fill="#8f7051"/>
+      <path d="M262 172c-9 0-14 7-15 14-2 2-3 5-1 7 1 5 7 11 15 11 8 0 14-7 14-16 0-9-5-16-13-16z" fill="#ab8b64"/>
+      <path d="M250 181c-1 5-1 9 1 13 2-4 2-9 4-13z" fill="#3d2e1f"/>
+      <path d="M271 189c2-1 4 1 4 3 0 2-2 4-4 3" fill="#9b7b58" stroke="#7b5d41" stroke-width="1"/>
+      <path d="M251 188h4M249 196c2 1 4 1 6 1" stroke="#5b422c" stroke-width=".9" opacity=".65" fill="none"/>
+      <!-- deerstalker cap -->
+      <path d="M244 185c-2-12 6-24 18-25 11-1 19 9 17 24-9-4-25-4-35 1z" fill="#57422d"/>
+      <path d="M262 160v22M252 163c-3 5-4 11-4 17M271 164c3 5 4 11 3 17" stroke="#3d2d1d" stroke-width="1" opacity=".65" fill="none"/>
+      <circle cx="262" cy="160" r="2.6" fill="#3d2e1e"/>
+      <path d="M245 182c-9 3-16 9-19 13 7 1 16-2 23-6z" fill="#3a2b1c"/>
+      <path d="M279 182c8 3 15 9 18 13-7 1-15-2-22-6z" fill="#3a2b1c"/>
+      <path d="M270 182c5-1 9 3 8 8-3 2-7 0-8-4z" fill="#665036" stroke="#3b2c1c" stroke-width=".8"/>
+      <!-- arm + magnifier -->
+      <path d="M239 222c-10 10-17 24-18 38-1 8 5 14 12 12 5-10 8-24 17-36z" fill="#3f2f20"/>
+      <path d="M222 262l10 4" stroke="#2b1e14" stroke-width="1" opacity=".5"/>
+      <circle cx="234" cy="274" r="4.6" fill="#ab8b64"/>
+      <path d="M235 277l13-15" stroke="#c39a56" stroke-width="4.2" stroke-linecap="round"/>
+      <circle cx="224" cy="291" r="11.5" fill="rgba(244,226,192,.16)" stroke="#d0a85c" stroke-width="3.2"/>
+      <path d="M217 285c3-5 9-7 14-5" stroke="#f7e3bd" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>
+      <!-- puddle light + foreground fog + vignette -->
+      <ellipse cx="334" cy="366" rx="46" ry="6" fill="#ffd78e" opacity=".16"/>
+      <ellipse cx="262" cy="378" rx="26" ry="4" fill="#1a120b" opacity=".35"/>
+      <g filter="url(#f-soft)" opacity=".46"><ellipse cx="120" cy="322" rx="170" ry="20" fill="#e0cba8"/><ellipse cx="410" cy="330" rx="150" ry="17" fill="#e0cba8"/></g>
+      <rect width="520" height="400" fill="url(#vig)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="mooncv focus frame and camera mark">
+      <span><b>mooncv</b><small data-zh="221B 贝克街 · 照片证据">221B Baker Street · Photographic Evidence</small></span>
+    </a>
+    <ul>
+      <li><a href="index.html"><i>I</i><span data-zh="总览">Overview</span></a></li>
+      <li><a href="guide.html"><i>II</i><span data-zh="指南">Guide</span></a></li>
+      <li><a class="on" href="lab.html"><i>III</i><span data-zh="实验台">Lab</span></a></li>
+      <li><a href="api.html"><i>IV</i><span data-zh="API">API</span></a></li>
+      <li><a class="gh-inline" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+    </ul>
+    <div class="controls">
+      <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">中文</button>
+      <details class="dial">
+        <summary aria-label="Reading light and time zone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 1 0 0 9c1-1.2 1.2-2.3.6-3.5-.8-1.6 0-3.2 1.8-4.2A4.5 4.5 0 0 0 8 1.5Z"/><path d="M8 12.2v2.3M3.6 11.2l-1 1M12.4 11.2l1 1"/></svg><span data-zh="灯">Lamp</span></summary>
+        <div class="dial-panel">
+          <h5 data-zh="阅读灯">Reading light</h5>
+          <label class="radio"><input type="radio" name="lamp" value="system" checked> <span data-zh="跟随系统">Follow the system</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="dark"> <span data-zh="煤气灯（深色）">Gaslight (dark)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="light"> <span data-zh="日光（浅色）">Daylight (light)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="scheduled"> <span data-zh="定时 07–19">Timed 07–19</span></label>
+          <div class="tz">
+            <label for="tz-select" data-zh="时区">Time zone</label>
+            <div class="sel"><select id="tz-select"></select></div>
+          </div>
+        </div>
+      </details>
+      <a class="gh gh-top" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-zh="案卷">Case File</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · 比对实验台">Case File CV–01 · The Matching Bench</span></div>
+      <h1 data-zh="两张底片，<em>一桩案子。</em>">Two plates, <em>one enquiry.</em></h1>
+      <p class="sub" data-zh="同一张贝克街照片被 <code>warp_affine</code> 微微旋转、平移了 5.5°。ORB 在两张底片上各自找出 FAST 关键点与 256 位描述子，<code>bf_match_hamming</code> 用汉明距离和比率检验把它们连起来。下面每一条连线、每一个数字都来自编译后的 mooncv 引擎。">The same Baker Street plate, nudged by <code>warp_affine</code> — rotated 5.5° around the centre and shifted a few pixels. ORB finds FAST keypoints and 256-bit descriptors on both plates; <code>bf_match_hamming</code> links them by Hamming distance with a ratio test. Every line and number below comes from the compiled mooncv engine.</p>
+      <div class="meta"><span>engine: <b>mooncv · js build</b></span><span>detector: <b>orb_detect_and_compute</b></span><span>matcher: <b>bf_match_hamming · ratio 0.8</b></span></div>
+    </div>
+
+    <section id="bench">
+      <div class="lab-grid">
+        <div class="lab-board">
+          <div class="board-head">
+            <span><b>Plate A</b> original · <b>Plate B</b> warped</span>
+            <span id="match-status">Booting the engine…</span>
+          </div>
+          <div class="match-stage" id="match-stage">
+            <canvas class="plate-a" id="plate-a" width="520" height="400" role="img" aria-label="Original Baker Street plate with ORB keypoints"></canvas>
+            <canvas class="plate-b" id="plate-b" width="520" height="400" role="img" aria-label="Nudged Baker Street plate with ORB keypoints"></canvas>
+            <svg class="match-lines" id="match-lines" viewBox="0 0 1100 400" aria-hidden="true"></svg>
+            <span class="match-tag a">A · original</span>
+            <span class="match-tag b">B · warp_affine 5.5° + shift</span>
+            <span class="match-arrow" aria-hidden="true">⇄</span>
+          </div>
+          <div class="board-foot">
+            <div class="board-stats">
+              <div><span data-zh="A 关键点">KPs · A</span><b id="kp-a-count">—</b></div>
+              <div><span data-zh="B 关键点">KPs · B</span><b id="kp-b-count">—</b></div>
+              <div><span data-zh="匹配对">Matches</span><b id="matches-count">—</b></div>
+              <div><span data-zh="平均汉明距离">Mean distance</span><b id="match-distance">—</b></div>
+            </div>
+            <div class="board-actions">
+              <button class="btn-sm wax" id="btn-rerun" type="button" data-zh="重新匹配">Re-run matching</button>
+              <a class="btn-sm" href="api.html#features" data-zh="查看 API">Features API</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="api-side" style="position:static">
+          <div class="side-panel">
+            <h4 data-zh="台面上的步骤">On the bench</h4>
+            <div class="readout">
+              <div><span data-zh="1 · 输入">1 · Plate</span><b>520 × 400 RGB</b></div>
+              <div><span data-zh="2 · 扰动">2 · Nudge</span><b>warp_affine · 5.5°</b></div>
+              <div><span data-zh="3 · 灰度与检测">3 · Detect</span><b>ORB · half-scale</b></div>
+              <div><span data-zh="4 · 描述子">4 · Descriptor</span><b>256-bit rBRIEF</b></div>
+              <div><span data-zh="5 · 匹配">5 · Match</span><b>Hamming · ratio 0.8</b></div>
+            </div>
+          </div>
+          <div class="side-panel">
+            <h4 data-zh="怎样读这张图">How to read it</h4>
+            <p class="help" data-zh="金色小圈是两张底片上的 ORB 关键点；横跨中缝的朱红细线是匹配对，线越亮表示汉明距离越近。从 A 到 B 的位移大致同向，说明错位被稳定地恢复了出来。">Amber rings are ORB keypoints on each plate; the red threads across the gutter are matched pairs, brighter where the Hamming distance is smaller. Most threads lean the same way — the nudge is recovered consistently.</p>
+          </div>
+          <div class="side-panel">
+            <h4 data-zh="试一下">Try this</h4>
+            <p class="help" data-zh="点击 <b>重新匹配</b> 会重新跑一遍 ORB 与汉明匹配。想改算子？把页面往下滚到管线架，切换模糊、锐化、腐蚀与 Canny，看看同一张底片的不同证词。">Press <b>Re-run matching</b> to run ORB and Hamming matching again. To change the examination, scroll to the pipeline rack and switch between blur, sharpen, erode and Canny on the same plate.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="rack" style="padding-top:60px">
+      <div class="head">
+        <span class="idx" data-zh="第二部分 / 管线架">Part II / The Pipeline Rack</span>
+        <h2 data-zh="换一个算子，<em>换一种证词。</em>">Change the operator, <em>change the testimony.</em></h2>
+        <p data-zh="每个按钮都调用引擎里对应的 mooncv 函数；结果会缓存下来，再点就是瞬时切换。">Each button calls the matching mooncv function in the engine; results are cached, so switching back is instant.</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-stage">
+          <canvas id="pipe-canvas" width="520" height="400" role="img" aria-label="Pipeline output plate"></canvas>
+          <span class="pipe-tag" id="pipe-tag">CANNY · 50 → 150</span>
+        </div>
+        <div class="pipe-panel">
+          <h4 data-zh="算子流水线">Operator pipeline</h4>
+          <div class="pipe-ops" id="pipe-ops">
+            <button type="button" data-op="blur"><span data-zh="I · 高斯模糊">I · Gaussian blur</span><i>ksize 3 · σ 1.0</i></button>
+            <button type="button" data-op="sharpen"><span data-zh="II · 锐化">II · Sharpen</span><i>unsharp 3×3</i></button>
+            <button type="button" data-op="erode"><span data-zh="III · 腐蚀">III · Erode</span><i>morphology_ex</i></button>
+            <button type="button" data-op="edges" class="on"><span data-zh="IV · Canny 边缘">IV · Canny edges</span><i>50 → 150</i></button>
+          </div>
+          <div class="pipe-read">
+            <div><span data-zh="函数">Function</span><b id="pipe-fn">canny(50, 150)</b></div>
+            <div><span data-zh="输入">Input</span><b>520 × 400 RGB</b></div>
+            <div><span data-zh="输出">Output</span><b>520 × 400 RGBA</b></div>
+            <div><span data-zh="首次耗时">First run</span><b id="pipe-time">— ms</b></div>
+          </div>
+          <p class="help" style="margin-top:10px" data-zh="管线与实验台都由 <code>src/examples/browser/</code> 胶水包编译到 <code>docs/engine/mooncv.js</code>，由独立 Worker 执行，页面只负责把结果画出来。">Both the bench and the rack are compiled from <code>src/examples/browser/</code> into <code>docs/engine/mooncv.js</code> and run in a Worker; the page only paints what the engine answers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="note" style="padding-top:56px">
+      <article class="chapter" data-chapter="CASE NOTE 02">
+        <div class="ch-kicker" data-zh="案卷批注 · 同一件事的代码写法">Case note · the same bench in MoonBit</div>
+        <h2 data-zh="从底片到匹配对，<em>只要一次检测和一次汉明比对。</em>">Plate to matched pair, <em>one detection and one Hamming pass.</em></h2>
+        <p data-zh="下面这段代码与实验台里跑的是同一组函数；在任意能编译 mooncv 的工程里都能通过 <code>moon test</code>。">The block below calls the same functions the bench runs, and passes <code>moon test</code> in any project that can build mooncv.</p>
+        <div class="codeblock" data-label="matching.mbt">
+<pre data-lang="mbt">test "match a keypoint set" {
+  let plate = @mooncv.Mat::zeros(32, 32, channels=1)
+  for y = 8; y &lt; 24; y = y + 1 {
+    for x = 8; x &lt; 24; x = x + 1 {
+      plate.set(y, x, if (x + y) % 3 == 0 { 220.0 } else { 90.0 })
+    }
+  }
+  let (kps, descs) = @mooncv.orb_detect_and_compute(
+    plate,
+    max_features=80,
+    fast_thresh=14.0,
+  )
+  let matches = @mooncv.bf_match_hamming(descs, descs, ratio=0.8)
+  assert_true(kps.length() &gt; 0)
+  assert_eq(descs[0].length(), 32)
+  assert_true(matches.length() &gt; 0)
+}</pre>
+        </div>
+        <p data-zh="真正的实验台把第二张底片换成 <code>warp_affine</code> 旋转平移后的版本，再用同样的 <code>orb_detect_and_compute</code> 与 <code>bf_match_hamming</code> 连线；页面上的 <code>warp_scene</code> 与 <code>match_features</code> 两个导出就是这条路径。">The live bench swaps the second plate for the one produced by <code>warp_affine</code>, then runs the same <code>orb_detect_and_compute</code> and <code>bf_match_hamming</code> over the pair; the page's <code>warp_scene</code> and <code>match_features</code> exports are exactly that path.</p>
+        <div class="chapter-links">
+          <a href="index.html">← Overview</a>
+          <a href="guide.html">Field guide →</a>
+          <a href="api.html#features">Features API →</a>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="">
+      <div><b data-zh="案子开始了。">The game is afoot.</b><span>mooncv · 221B Baker Street · Pure MoonBit Computer Vision</span></div>
+    </div>
+    <div class="foot-links"><a href="index.html" data-zh="总览">Overview</a><a href="guide.html" data-zh="指南">Guide</a><a href="lab.html" data-zh="实验台">Lab</a><a href="api.html">API</a><a href="https://mooncakes.io/docs/moonbitstack/mooncv">mooncakes</a><a href="https://github.com/moonbitstack/mooncv">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

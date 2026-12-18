@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-zh="mooncv — 221B · 贝克街的照片">mooncv — 221B · The Baker Street Photograph</title>
+<meta name="description" content="mooncv is a pure MoonBit computer vision library. Read the photograph: blur, sharpen, erode, trace edges and keypoints, match templates and follow a face frame.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none'%3E%3Cpath d='M34 16H24a8 8 0 0 0-8 8v10M62 16h10a8 8 0 0 1 8 8v10M80 62v10a8 8 0 0 1-8 8H62M16 62v10a8 8 0 0 0 8 8h10' stroke='%23efb269' stroke-width='5.6' stroke-linecap='round'/%3E%3Cpath d='M37.4 35.4l2.4-5a3 3 0 0 1 2.7-1.7h11a3 3 0 0 1 2.7 1.7l2.4 5Z' fill='%23f2e6cd'/%3E%3Crect x='26' y='34.5' width='44' height='28' rx='5' fill='%23f2e6cd'/%3E%3Ccircle cx='48' cy='48.5' r='9.6' fill='%230c151d'/%3E%3Ccircle cx='48' cy='48.5' r='4.5' fill='%23c8553e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/home.css">
+<script defer src="assets/site.js"></script>
+<script type="module" src="assets/home.js"></script>
+</head>
+<body>
+
+<!-- shared scene for the canvas rasteriser; never shown directly -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d4bd96"/><stop offset=".55" stop-color="#b99f78"/><stop offset="1" stop-color="#8e7453"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d563c"/><stop offset="1" stop-color="#382a1c"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe6b0" stop-opacity=".95"/><stop offset=".45" stop-color="#f6c573" stop-opacity=".45"/><stop offset="1" stop-color="#f0b15e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset=".55" stop-color="#1a120b" stop-opacity="0"/><stop offset="1" stop-color="#140d08" stop-opacity=".62"/>
+    </radialGradient>
+    <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#443425"/><stop offset="1" stop-color="#2c2117"/>
+    </linearGradient>
+    <filter id="f-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="scene" viewBox="0 0 520 400">
+      <rect width="520" height="400" fill="url(#skyGrad)"/>
+      <g filter="url(#f-soft)" opacity=".6"><ellipse cx="130" cy="146" rx="170" ry="28" fill="#ead8b6"/><ellipse cx="404" cy="120" rx="150" ry="24" fill="#e8d5b0"/><ellipse cx="270" cy="186" rx="190" ry="22" fill="#dcc8a5" opacity=".7"/></g>
+      <!-- distant London -->
+      <g fill="#7d664a" opacity=".78">
+        <path d="M0 252V216l26-11 24 13 20-8 22 12 22-10 24 15v25z"/>
+        <path d="M318 246V212l26-12 28 14 22-8 26 12 24-10 28 12 24-8 28 12v22z"/>
+        <rect x="38" y="174" width="22" height="68"/>
+        <path d="M36 174l13-30 13 30z"/>
+        <circle cx="49" cy="190" r="7" fill="#dec9a2" opacity=".88"/>
+        <path d="M49 190v-4.4m0 4.4l3.6 1.8" stroke="#5c4732" stroke-width="1.3"/>
+      </g>
+      <!-- left house -->
+      <rect x="-8" y="178" width="178" height="168" fill="#8b7153"/>
+      <rect x="-8" y="171" width="178" height="9" fill="#5e4832"/>
+      <path d="M-8 204h178M-8 240h178M-8 276h178" stroke="#6d5740" stroke-width="1" opacity=".45"/>
+      <rect x="22" y="146" width="18" height="32" fill="#6c5439"/>
+      <rect x="132" y="150" width="16" height="28" fill="#6c5439"/>
+      <!-- lit sash window with face -->
+      <rect x="48" y="186" width="82" height="88" fill="#6c553b"/>
+      <rect x="54" y="192" width="70" height="76" fill="#f4ce8b"/>
+      <path d="M54 192h70v14c-22 6-48 6-70 0z" fill="#e2b26a" opacity=".7"/>
+      <path d="M54 214h70M54 252h70M89 192v76" stroke="#5e4832" stroke-width="2" opacity=".8"/>
+      <!-- woman silhouette in window -->
+      <circle cx="78" cy="227" r="6" fill="#755437"/>
+      <path d="M88 218c-7 0-12 5-12 12 0 4 2 8 4 10-1 3-2 4-4 5h9c8 0 14-6 14-14 0-7-4-13-11-13z" fill="#755437"/>
+      <path d="M88 240h8c8 5 14 12 16 28H66c3-16 11-24 22-28z" fill="#755437"/>
+      <path d="M52 268h74" stroke="#5e4832" stroke-width="3"/>
+      <!-- stone lintel + lower left house -->
+      <rect x="44" y="182" width="90" height="5" fill="#70593f"/>
+      <rect x="136" y="198" width="26" height="54" fill="#5b4630"/>
+      <rect x="136" y="198" width="26" height="54" fill="none" stroke="#655039" stroke-width="3"/>
+      <path d="M136 224h26M149 198v54" stroke="#655039" stroke-width="2"/>
+      <rect x="14" y="288" width="28" height="56" fill="#4f3c29"/>
+      <rect x="10" y="282" width="36" height="6" fill="#6b543b"/>
+      <!-- middle house -->
+      <rect x="170" y="164" width="182" height="182" fill="#977e5b"/>
+      <rect x="170" y="157" width="182" height="9" fill="#6c543b"/>
+      <rect x="288" y="128" width="18" height="36" fill="#755d41"/>
+      <rect x="174" y="258" width="174" height="5" fill="#6f583f" opacity=".7"/>
+      <rect x="192" y="190" width="46" height="58" fill="#6a533a"/>
+      <rect x="197" y="195" width="36" height="48" fill="#f0c98a"/>
+      <path d="M197 219h36M215 195v48" stroke="#5c4730" stroke-width="2"/>
+      <rect x="292" y="190" width="44" height="58" fill="#6a533a"/>
+      <rect x="297" y="195" width="34" height="48" fill="#57432e"/>
+      <path d="M297 219h34M314 195v48" stroke="#5c4730" stroke-width="2"/>
+      <rect x="188" y="278" width="62" height="48" fill="#4c3a27"/>
+      <rect x="188" y="278" width="62" height="48" fill="none" stroke="#6c543b" stroke-width="4"/>
+      <path d="M219 278v48M188 302h62" stroke="#6c543b" stroke-width="2"/>
+      <rect x="276" y="270" width="34" height="76" fill="#3e2e1f"/>
+      <rect x="272" y="264" width="42" height="7" fill="#6c543b"/>
+      <!-- right house: 221B -->
+      <rect x="352" y="174" width="176" height="172" fill="#80674a"/>
+      <rect x="352" y="167" width="176" height="9" fill="#5c4732"/>
+      <rect x="476" y="134" width="18" height="38" fill="#6b5338"/>
+      <rect x="366" y="192" width="46" height="56" fill="#6a533a"/>
+      <rect x="371" y="197" width="36" height="46" fill="#efc787"/>
+      <path d="M371 220h36M389 197v46" stroke="#5c4730" stroke-width="2"/>
+      <rect x="438" y="192" width="46" height="56" fill="#6a533a"/>
+      <rect x="443" y="197" width="36" height="46" fill="#57432e"/>
+      <path d="M443 220h36M461 197v46" stroke="#5c4730" stroke-width="2"/>
+      <rect x="366" y="274" width="46" height="44" fill="#4f3d2a"/>
+      <rect x="366" y="274" width="46" height="44" fill="none" stroke="#6a533a" stroke-width="4"/>
+      <path d="M389 274v44M366 296h46" stroke="#6a533a" stroke-width="2"/>
+      <!-- doorway with fanlight -->
+      <rect x="432" y="240" width="62" height="106" fill="#6d563d"/>
+      <rect x="432" y="240" width="62" height="6" fill="#8a7052"/>
+      <rect x="441" y="250" width="44" height="90" fill="#392a1c"/>
+      <path d="M441 250a22 22 0 0 1 44 0z" fill="#f2c983"/>
+      <path d="M463 228v22M449 233l6 15M477 233l-6 15" stroke="#7a603f" stroke-width="1.3"/>
+      <rect x="441" y="250" width="44" height="90" fill="none" stroke="#5c4732" stroke-width="3"/>
+      <path d="M463 250v90" stroke="#2c2015" stroke-width="1.5"/>
+      <rect x="446" y="266" width="34" height="12" fill="#cfa65c"/>
+      <text x="463" y="275.5" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="8.6" fill="#2a1d12">221B</text>
+      <rect x="447" y="288" width="32" height="42" fill="#33251a"/>
+      <path d="M455 288v42M471 288v42" stroke="#241a11" stroke-width="1"/>
+      <rect x="430" y="336" width="66" height="6" fill="#8c7252"/>
+      <rect x="426" y="342" width="74" height="5" fill="#75603f"/>
+      <!-- railings -->
+      <g stroke="#2c2117" stroke-width="1.6" opacity=".85">
+        <path d="M0 334h172M352 334h78"/>
+        <path d="M12 334v14M28 334v14M44 334v14M60 334v14M76 334v14M92 334v14M108 334v14M124 334v14M140 334v14M156 334v14M364 334v14M380 334v14M396 334v14M412 334v14"/>
+      </g>
+      <!-- street -->
+      <rect x="0" y="344" width="520" height="56" fill="url(#groundGrad)"/>
+      <g stroke="#b09264" stroke-width="1" opacity=".26" fill="none">
+        <path d="M0 360h520M0 378h520"/>
+        <path d="M60 344l-34 56M170 344l-16 56M270 344l4 56M360 344l22 56M460 344l44 56"/>
+      </g>
+      <!-- gas lamp -->
+      <circle cx="334" cy="156" r="98" fill="url(#glowGrad)"/>
+      <path d="M334 346V178" stroke="#231b12" stroke-width="4.4"/>
+      <path d="M334 232h20M334 220h14" stroke="#231b12" stroke-width="2.4"/>
+      <path d="M323 346h22l-3-16h-16z" fill="#231b12"/>
+      <path d="M327 322h14l-2-8h-10z" fill="#2d2318"/>
+      <path d="M317 148h34l-4 26h-26z" fill="#fff0c6" stroke="#231b12" stroke-width="2"/>
+      <path d="M321 176h26l-4 8h-18z" fill="#231b12"/>
+      <path d="M313 148h42l-10-17h-22z" fill="#231b12"/>
+      <path d="M334 126v5" stroke="#231b12" stroke-width="2.4"/>
+      <path d="M319 154v16M327 154v16M341 154v16M349 154v16" stroke="#231b12" stroke-width="1.2" opacity=".65"/>
+      <path d="M318 176c14 22 32 62 52 168H170c46-86 66-144 78-168z" fill="#ffd78e" opacity=".12"/>
+      <!-- detective -->
+      <ellipse cx="262" cy="372" rx="52" ry="9" fill="#1e150e" opacity=".55"/>
+      <!-- back leg -->
+      <path d="M247 306c-7 16-9 32-7 44l-7 9c-3 4-1 9 4 9h14c4 0 5-4 3-9l-2-9c1-14 6-30 13-42z" fill="#2b2016"/>
+      <path d="M231 359c-3 4-3 10 2 11h20c4 0 4-5 0-9l-3-4z" fill="#1a130e"/>
+      <path d="M233 362h20" stroke="#4a3826" stroke-width="1.2" opacity=".6"/>
+      <!-- front leg -->
+      <path d="M267 306c8 14 13 28 12 40l6 7c4 4 4 10-1 12l-9 4c-4 1-6-3-4-8v-9c-5-14-11-30-15-40z" fill="#32251a"/>
+      <path d="M284 350c8 4 12 10 10 15-2 4-8 5-14 5h-10c-3-2-2-6 1-9z" fill="#1b130e"/>
+      <path d="M288 355c4 3 6 6 6 9" stroke="#4a3826" stroke-width="1.2" opacity=".55" fill="none"/>
+      <!-- coat / Inverness cape -->
+      <path d="M243 216c-11 16-21 46-26 80-3 12 1 20 12 23h63c8-4 10-14 7-27-4-30-12-60-18-78z" fill="url(#coatGrad)"/>
+      <path d="M238 218c6-10 42-10 48 0 7 14 9 28 7 40-9-8-19-12-31-12s-21 4-31 14c-2-14 1-30 7-42z" fill="#4d3a27"/>
+      <path d="M244 224c-4 10-6 20-7 30M262 220v26M280 224c4 10 6 20 7 30" stroke="#2b1e14" stroke-width="1.1" opacity=".55" fill="none"/>
+      <path d="M262 246v72" stroke="#22170f" stroke-width="1.3" opacity=".5"/>
+      <path d="M248 254c-4 22-8 42-13 60M277 254c4 22 8 42 13 60" stroke="#251a11" stroke-width="1" opacity=".42" fill="none"/>
+      <!-- raised collar -->
+      <path d="M251 204c-4 4-5 12-1 18 4-4 6-10 8-16z" fill="#3a2b1c"/>
+      <path d="M273 204c4 4 5 12 1 18-4-4-6-10-8-16z" fill="#3a2b1c"/>
+      <!-- scarf -->
+      <path d="M253 202c5 4 13 4 18 0 3 4 4 8 2 12-7 4-15 4-22 0-2-4-1-8 2-12z" fill="#c18e54"/>
+      <path d="M256 214c-2 10-4 18-6 26l8 2c2-10 4-18 6-28z" fill="#ad7c46"/>
+      <path d="M253 220l6 2M252 228l6 2" stroke="#8f6234" stroke-width="1" opacity=".7"/>
+      <!-- head -->
+      <path d="M257 198l0 9c3 4 7 4 11 0l0-9z" fill="#8f7051"/>
+      <path d="M262 172c-9 0-14 7-15 14-2 2-3 5-1 7 1 5 7 11 15 11 8 0 14-7 14-16 0-9-5-16-13-16z" fill="#ab8b64"/>
+      <path d="M250 181c-1 5-1 9 1 13 2-4 2-9 4-13z" fill="#3d2e1f"/>
+      <path d="M271 189c2-1 4 1 4 3 0 2-2 4-4 3" fill="#9b7b58" stroke="#7b5d41" stroke-width="1"/>
+      <path d="M251 188h4M249 196c2 1 4 1 6 1" stroke="#5b422c" stroke-width=".9" opacity=".65" fill="none"/>
+      <!-- deerstalker cap -->
+      <path d="M244 185c-2-12 6-24 18-25 11-1 19 9 17 24-9-4-25-4-35 1z" fill="#57422d"/>
+      <path d="M262 160v22M252 163c-3 5-4 11-4 17M271 164c3 5 4 11 3 17" stroke="#3d2d1d" stroke-width="1" opacity=".65" fill="none"/>
+      <circle cx="262" cy="160" r="2.6" fill="#3d2e1e"/>
+      <path d="M245 182c-9 3-16 9-19 13 7 1 16-2 23-6z" fill="#3a2b1c"/>
+      <path d="M279 182c8 3 15 9 18 13-7 1-15-2-22-6z" fill="#3a2b1c"/>
+      <path d="M270 182c5-1 9 3 8 8-3 2-7 0-8-4z" fill="#665036" stroke="#3b2c1c" stroke-width=".8"/>
+      <!-- arm + magnifier -->
+      <path d="M239 222c-10 10-17 24-18 38-1 8 5 14 12 12 5-10 8-24 17-36z" fill="#3f2f20"/>
+      <path d="M222 262l10 4" stroke="#2b1e14" stroke-width="1" opacity=".5"/>
+      <circle cx="234" cy="274" r="4.6" fill="#ab8b64"/>
+      <path d="M235 277l13-15" stroke="#c39a56" stroke-width="4.2" stroke-linecap="round"/>
+      <circle cx="224" cy="291" r="11.5" fill="rgba(244,226,192,.16)" stroke="#d0a85c" stroke-width="3.2"/>
+      <path d="M217 285c3-5 9-7 14-5" stroke="#f7e3bd" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>
+      <!-- puddle light + foreground fog + vignette -->
+      <ellipse cx="334" cy="366" rx="46" ry="6" fill="#ffd78e" opacity=".16"/>
+      <ellipse cx="262" cy="378" rx="26" ry="4" fill="#1a120b" opacity=".35"/>
+      <g filter="url(#f-soft)" opacity=".46"><ellipse cx="120" cy="322" rx="170" ry="20" fill="#e0cba8"/><ellipse cx="410" cy="330" rx="150" ry="17" fill="#e0cba8"/></g>
+      <rect width="520" height="400" fill="url(#vig)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="mooncv focus frame and camera mark">
+      <span><b>mooncv</b><small data-zh="221B 贝克街 · 照片证据">221B Baker Street · Photographic Evidence</small></span>
+    </a>
+    <ul>
+      <li><a class="on" href="index.html"><i>I</i><span data-zh="总览">Overview</span></a></li>
+      <li><a href="guide.html"><i>II</i><span data-zh="指南">Guide</span></a></li>
+      <li><a href="lab.html"><i>III</i><span data-zh="实验台">Lab</span></a></li>
+      <li><a href="api.html"><i>IV</i><span data-zh="API">API</span></a></li>
+      <li><a class="gh-inline" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+    </ul>
+    <div class="controls">
+      <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">中文</button>
+      <details class="dial">
+        <summary aria-label="Reading light and time zone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 1 0 0 9c1-1.2 1.2-2.3.6-3.5-.8-1.6 0-3.2 1.8-4.2A4.5 4.5 0 0 0 8 1.5Z"/><path d="M8 12.2v2.3M3.6 11.2l-1 1M12.4 11.2l1 1"/></svg><span data-zh="灯">Lamp</span></summary>
+        <div class="dial-panel">
+          <h5 data-zh="阅读灯">Reading light</h5>
+          <label class="radio"><input type="radio" name="lamp" value="system" checked> <span data-zh="跟随系统">Follow the system</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="dark"> <span data-zh="煤气灯（深色）">Gaslight (dark)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="light"> <span data-zh="日光（浅色）">Daylight (light)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="scheduled"> <span data-zh="定时 07–19">Timed 07–19</span></label>
+          <div class="tz">
+            <label for="tz-select" data-zh="时区">Time zone</label>
+            <div class="sel"><select id="tz-select"></select></div>
+          </div>
+        </div>
+      </details>
+      <a class="gh gh-top" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-zh="案卷">Case File</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="london" aria-hidden="true">
+      <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd88f" stop-opacity=".85"/><stop offset=".5" stop-color="#f0b15e" stop-opacity=".26"/><stop offset="1" stop-color="#f0b15e" stop-opacity="0"/></radialGradient>
+          <linearGradient id="horizonGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b15e" stop-opacity="0"/><stop offset=".55" stop-color="#f0b15e" stop-opacity=".2"/><stop offset="1" stop-color="#0a1219" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect x="0" y="320" width="1440" height="240" fill="url(#horizonGlow)"/>
+        <g fill="#07111a" opacity=".96">
+          <path d="M0 560V430l70-24 60 18 50-30 70 26 50-14 70 24 60-34 70 22 60-16 70 28 66-26 70 20 80-34 84 26 70-20 70 26 70-18 80 22v112z"/>
+          <rect x="120" y="380" width="20" height="40"/><rect x="420" y="366" width="22" height="46"/><rect x="860" y="352" width="24" height="42"/><rect x="1180" y="374" width="22" height="40"/>
+          <path d="M620 400l22-42 22 42z"/>
+        </g>
+        <g fill="#f0b15e" opacity=".5"><rect x="172" y="462" width="7" height="10"/><rect x="470" y="452" width="7" height="10"/><rect x="640" y="448" width="7" height="10"/><rect x="910" y="438" width="7" height="10"/><rect x="1010" y="452" width="7" height="10"/><rect x="1216" y="458" width="7" height="10"/></g>
+        <circle cx="112" cy="360" r="120" fill="url(#lampGlow)"/>
+        <path d="M112 560V384" stroke="#0b141c" stroke-width="5"/>
+        <path d="M96 356h32l-5 28H101z" fill="#ffd88f" opacity=".85"/>
+        <path d="M90 356h44l-14-18h-16z" fill="#0b141c"/>
+        <circle cx="1368" cy="344" r="150" fill="url(#lampGlow)" opacity=".75"/>
+        <path d="M1368 560V372" stroke="#0b141c" stroke-width="5"/>
+        <path d="M1350 342h36l-6 30h-24z" fill="#ffd88f" opacity=".8"/>
+        <path d="M1344 342h48l-16-20h-16z" fill="#0b141c"/>
+        <g fill="#9db0be" opacity=".07">
+          <ellipse cx="320" cy="470" rx="420" ry="46"/><ellipse cx="1100" cy="440" rx="460" ry="52"/><ellipse cx="760" cy="512" rx="520" ry="42"/>
+        </g>
+      </svg>
+    </div>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · 贝克街的照片">Case File CV–01 · The Baker Street Photograph</span></div>
+        <h1><span data-zh="读懂">Read the</span><br><em data-zh="这张照片。">photograph.</em></h1>
+        <p class="lede" data-zh="<b>mooncv</b> 是一个纯 MoonBit 的计算机视觉库，能把一张照片拆开来看：模糊、锐化、腐蚀，勾勒边缘与特征点，再用聚焦框圈出证据藏身的那张脸。同一份代码跑在 <b>wasm、wasm-gc、js 与 native</b> 四个后端上。"><b>mooncv</b> is a pure MoonBit computer vision library that takes a photograph apart. Blur it, sharpen it, erode it, trace its edges and keypoints — then draw the focus frame around the face where the evidence hides. One codebase for <b>wasm, wasm-gc, js and native</b>.</p>
+        <div class="ops-line"><span data-zh="模糊">Blur</span><i>◆</i><span data-zh="锐化">Sharpen</span><i>◆</i><span data-zh="腐蚀">Erode</span><i>◆</i><span data-zh="边缘">Edges</span><i>◆</i><span data-zh="特征点">Keypoints</span><i>◆</i><span data-zh="人脸框">Face Frame</span></div>
+        <div class="hero-btns">
+          <a class="btn btn-wax" href="#desk"><span data-zh="检验这张照片">Examine the Photograph</span> →</a>
+          <a class="btn btn-gas" href="guide.html"><span data-zh="翻开实地指南">Open the Field Guide</span></a>
+        </div>
+        <div class="hero-stats">
+          <div><span data-zh="在档包">Packages on file</span><b data-zh="七个包">Seven packages</b></div>
+          <div><span data-zh="通过后端">Targets cleared</span><b data-zh="四个后端">Four backends</b></div>
+          <div><span data-zh="底片载体">Plate carrier</span><b data-zh="零拷贝 Mat">Zero-copy Mat</b></div>
+        </div>
+      </div>
+
+      <div class="evidence">
+        <figure class="plate">
+          <div class="plate-inner">
+            <canvas id="hero-plate" width="520" height="400" role="img" aria-label="Sepia photograph of Baker Street with focus frames around the subject and the face in the window"></canvas>
+            <svg class="plate-hud" id="hero-hud" viewBox="0 0 520 400" aria-hidden="true"></svg>
+          </div>
+          <figcaption class="plate-cap"><span><b>Exhibit A</b> — 221B Baker Street · Nov. 1895</span><span>Plate 01</span></figcaption>
+        </figure>
+        <svg class="seal" viewBox="0 0 96 96" aria-hidden="true">
+          <defs><radialGradient id="sealG" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#c95643"/><stop offset=".55" stop-color="#a13a2c"/><stop offset="1" stop-color="#6f231a"/></radialGradient></defs>
+          <path d="M48 5C56 5 60 11 67 11 74 11 79 17 81 23 87 28 90 35 90 42 94 48 94 55 90 61 90 70 84 75 78 79 73 87 65 91 57 89 51 93 43 93 37 89 29 91 21 85 18 77 11 73 6 65 8 57 4 50 6 41 10 35 10 27 18 21 24 19 28 12 36 9 42 11 45 6 48 5 48 5Z" fill="url(#sealG)" stroke="#5e1b13" stroke-width="1.5"/>
+          <path d="M20 28C26 18 38 13 50 14" stroke="rgba(255,220,200,.35)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="48" cy="49" r="27" fill="none" stroke="rgba(60,12,10,.55)" stroke-width="1.6"/>
+          <text x="48" y="55" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="19" fill="#f3dfc4" opacity=".92">221B</text>
+        </svg>
+        <div class="slip" data-zh="<b>探员批注</b>窗边有一张脸，灯下有一个身影。聚焦框两个都找到了。<span class='sig'>— H.</span>"><b>Inspector's note</b>A face in the window, and a figure under the lamp. The frame finds both.<span class="sig">— H.</span></div>
+        <div class="minis">
+          <figure class="mini">
+            <canvas id="mini-blur" width="520" height="400" aria-label="Blurred proof"></canvas>
+            <figcaption><b>01</b> <span data-zh="模糊">Blur</span> <i>3×3 · σ 1.0</i></figcaption>
+          </figure>
+          <figure class="mini">
+            <canvas id="mini-sharpen" width="520" height="400" aria-label="Sharpened proof"></canvas>
+            <figcaption><b>02</b> <span data-zh="锐化">Sharpen</span> <i>3×3</i></figcaption>
+          </figure>
+          <figure class="mini">
+            <canvas id="mini-erode" width="520" height="400" aria-label="Eroded proof"></canvas>
+            <figcaption><b>03</b> <span data-zh="腐蚀">Erode</span> <i>3×3</i></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker">
+      <span>The Baker Street Gazette</span><span><em>Special Edition</em></span><span>Blur · Sharpen · Erode</span><span>Canny · FAST · ORB · SIFT</span><span><em>Face &amp; Pattern Frame</em></span><span>Calibration · PnP · ONNX</span><span>The Baker Street Gazette</span><span><em>Special Edition</em></span><span>Blur · Sharpen · Erode</span><span>Canny · FAST · ORB · SIFT</span><span><em>Face &amp; Pattern Frame</em></span><span>Calibration · PnP · ONNX</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="proof">
+      <div class="head">
+        <span class="idx" data-zh="第二章 / 冲印样张">Chapter II / Proof Prints</span>
+        <h2 data-zh="同一张照片，<em>六次检验。</em>">One photograph, <em>six examinations.</em></h2>
+        <p data-zh="同一张贝克街底片，冲印出六种样子；每个画框都是看这现场的一双不同的眼睛。">The same Baker Street plate, printed six ways — every frame is a different pair of eyes on the scene.</p>
+      </div>
+      <div class="proof-desk">
+        <div class="proof-grid">
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="原片">Original</span><span class="dev gone" data-zh="已冲洗">Developed</span>
+              <canvas id="proof-original" width="520" height="400" role="img" aria-label="Original sepia photograph"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="原片">Original</h3><span>Plate 01</span></div>
+              <p data-zh="现场原本的样子：雾、煤气灯、戴猎鹿帽的身影，还有玻璃后面的那张脸。">The scene as it was recorded: fog, lamp, a figure in a deerstalker, a face behind the glass.</p>
+              <code>Mat::from_doubles · ROI</code>
+            </div>
+          </article>
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="模糊">Blur</span><span class="dev" data-zh="显影中……">Developing…</span>
+              <canvas id="proof-blur" width="520" height="400" role="img" aria-label="Gaussian blurred photograph"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="高斯模糊">Gaussian Blur</h3><span>Plate 02</span></div>
+              <p data-zh="颗粒与雾一起变软，玻璃后的脸慢慢退进雾里。">Grain and fog soften; the face behind the glass recedes into the mist.</p>
+              <code>gaussian_blur · ksize 3 · σ 1.0</code>
+            </div>
+          </article>
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="锐化">Sharpen</span><span class="dev" data-zh="显影中……">Developing…</span>
+              <canvas id="proof-sharpen" width="520" height="400" role="img" aria-label="Sharpened photograph"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="锐化">Sharpen</h3><span>Plate 03</span></div>
+              <p data-zh="大衣的接缝、窗棂与屋檐的边线，一下又都锐利起来。">Coat seams, window mullions and roof edges return with sudden force.</p>
+              <code>convolve2d_tile · unsharp 3×3</code>
+            </div>
+          </article>
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="腐蚀">Erode</span><span class="dev" data-zh="显影中……">Developing…</span>
+              <canvas id="proof-erode" width="520" height="400" role="img" aria-label="Eroded photograph"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="腐蚀">Erode</h3><span>Plate 04</span></div>
+              <p data-zh="高光变细，暗部合拢；细枝末节退场，大的形状留了下来。">Highlights thin and shadows close in; small details drop away, large shapes survive.</p>
+              <code>morphology_ex(Erode, 3×3)</code>
+            </div>
+          </article>
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="描边与特征点">Trace &amp; Points</span><span class="dev" data-zh="追踪中……">Tracing…</span>
+              <canvas id="proof-trace" width="520" height="400" role="img" aria-label="Edge trace and keypoints of the photograph"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="描边与特征点">Trace &amp; Points</h3><span>Plate 05</span></div>
+              <p data-zh="Canny 把每一道边界描成光；FAST 在画面转折处撒下特征点。">Canny draws every boundary in light; FAST scatters keypoints where the scene turns.</p>
+              <code>canny(50, 150) · fast_detect(24, 80)</code>
+            </div>
+          </article>
+          <article class="proof">
+            <div class="img"><span class="mode" data-zh="人脸与主体框">Face Frame</span><span class="dev" data-zh="匹配中……">Matching…</span>
+              <canvas id="proof-faces" width="520" height="400" role="img" aria-label="Photograph with face and subject focus frames drawn"></canvas>
+            </div>
+            <div class="proof-body">
+              <div class="proof-top"><h3 data-zh="人脸与主体框">Face &amp; Pattern Frame</h3><span>Plate 06</span></div>
+              <p data-zh="聚焦框锁定窗边的人脸与灯下的身影，读数来自真实的模板匹配。">Focus brackets lock onto the face in the window and the subject under the lamp, scored by template matching.</p>
+              <code>match_template(NCC) · resize ¼ · fast_detect</code>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="desk">
+      <div class="head">
+        <span class="idx" data-zh="第三章 / 检验台">Chapter III / The Examination Desk</span>
+        <h2 data-zh="把现场，<em>放到镜片下。</em>">The scene, <em>under the glass.</em></h2>
+        <p data-zh="在底片上移动指针瞄准聚焦框，点击锁定；这一小块会被 ×3 放大镜实时重验 —— 局部窗口或整张底片都可以。">Move across the plate to aim the focus frame, click to lock it, and watch that patch re-examined at ×3 — local window or whole plate.</p>
+      </div>
+      <div class="desk">
+        <div class="scope">
+          <span class="osd-l" data-zh="实时检验 · 移动瞄准 · 点击锁定">Live examination · move to aim · click to lock</span>
+          <span class="osd-r" id="osd-mode">LOCAL WINDOW · BLUR</span>
+          <div class="stage" id="stage" tabindex="0" role="application" aria-label="Interactive photograph. Move pointer to aim the local focus frame, click to lock it, use the buttons to switch examinations or local and whole processing.">
+            <canvas id="stage-canvas" width="520" height="400"></canvas>
+            <svg class="stage-overlay" viewBox="0 0 520 400" aria-hidden="true">
+              <g id="desk-points"></g>
+              <g id="desk-frames"></g>
+              <g id="reticle" transform="translate(270 214)">
+                <rect x="-57" y="-45" width="114" height="90" fill="none" stroke="#f3b76a" stroke-width="1" opacity=".6" stroke-dasharray="4 4"/>
+                <g fill="none" stroke="#f3b76a" stroke-width="4" stroke-linecap="square">
+                  <path d="M-57 -27V-45H-35M35 -45H57V-27M-57 27V45H-35M35 45H57V27"/>
+                </g>
+                <g stroke="#f3b76a" stroke-width="1.6"><path d="M-8 0H8M0 -8V8"/></g>
+                <rect x="-57" y="-66" width="176" height="17" fill="#f3b76a"/>
+                <text id="reticle-label" x="-51" y="-53.5" font-family="Courier Prime, monospace" font-size="9" font-weight="700" fill="#101921" letter-spacing=".3">LOCAL · BLUR</text>
+              </g>
+            </svg>
+            <div class="loupe" aria-hidden="true">
+              <div class="loupe-head"><span id="loupe-title">Loupe ×3 · live</span><b id="loupe-coord">270 · 214</b></div>
+              <div class="loupe-view">
+                <canvas id="loupe-canvas" width="260" height="200"></canvas>
+              </div>
+              <div class="loupe-foot"><span id="loupe-op">gaussian_blur</span><span>×3</span></div>
+            </div>
+            <div class="pin-hint" id="pin-hint">Hover to aim · Click to lock / release</div>
+            <div class="stage-msg" id="stage-msg" data-zh="显影中 · 正在唤醒引擎">Developing · waking the engine</div>
+          </div>
+          <div class="scope-bar">
+            <span><b>Focus</b> <span id="read-coord">x 270 · y 214</span></span>
+            <span><b data-zh="窗口">Window</b> 114 × 90</span>
+            <span><b data-zh="范围">Mode</b> <span id="read-mode">Local window</span></span>
+            <span><b data-zh="算子">Op</b> <span id="read-op">Gaussian blur</span></span>
+            <span class="eng" id="eng-state">engine · booting</span>
+          </div>
+        </div>
+        <div class="desk-side">
+          <div class="side-panel">
+            <h4 data-zh="检验项 — 点击切换">Examinations — click to change</h4>
+            <div class="ops" id="op-buttons">
+              <button class="op on" type="button" data-op="blur"><span data-zh="I · 高斯模糊">I · Gaussian blur</span><i>3×3 · σ 1.0</i></button>
+              <button class="op" type="button" data-op="sharpen"><span data-zh="II · 锐化">II · Sharpen</span><i>unsharp 3×3</i></button>
+              <button class="op" type="button" data-op="erode"><span data-zh="III · 腐蚀">III · Erode</span><i>3×3</i></button>
+              <button class="op" type="button" data-op="edges"><span data-zh="IV · Sobel / Canny">IV · Sobel / Canny</span><i>50 → 150</i></button>
+              <button class="op" type="button" data-op="face"><span data-zh="V · 人脸框">V · Face frame</span><i>NCC · templates</i></button>
+            </div>
+          </div>
+          <div class="side-panel">
+            <h4 data-zh="范围">Scope</h4>
+            <div class="seg" id="mode-seg">
+              <button class="seg-btn on" type="button" data-mode="local" data-zh="局部窗口">Local window</button>
+              <button class="seg-btn" type="button" data-mode="whole" data-zh="整张底片">Whole plate</button>
+            </div>
+            <div class="readout" style="margin-top:10px">
+              <div><span data-zh="焦点坐标">Focus point</span><b id="read-point">x 270 · y 214</b></div>
+              <div><span data-zh="局部窗口">Local window</span><b>114 × 90 px</b></div>
+              <div><span data-zh="放大镜">Loupe</span><b data-zh="×3 放大">×3 magnification</b></div>
+              <div><span data-zh="状态">State</span><b id="read-lock">aiming</b></div>
+            </div>
+          </div>
+          <div class="side-panel">
+            <h4 data-zh="怎样看这个台子">How to read it</h4>
+            <p class="help" data-zh="在底片上移动指针来瞄准聚焦框。右下角的镜片会把那一块以 <b>×3</b> 实时重验。切到 <b>整张底片</b>，就能把局部窗口和整张照片的结果放在一起比。">Move across the plate to aim the focus frame. The glass at the corner shows that patch at <b>×3</b>, re-examined live. Switch <b>Whole plate</b> to compare a local window against the full photograph.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="microscope">
+      <div class="head">
+        <span class="idx" data-zh="第四章 / 像素显微镜">Chapter IV / The Pixel Microscope</span>
+        <h2 data-zh="每一个判断，<em>都是一次次求和。</em>">Every verdict, <em>one sum at a time.</em></h2>
+        <p data-zh="在上面那张底片上悬停 —— 或点击锁定一个点。光标下的 5×5 像素、3×3 卷积核，以及算出结果的每一步算术，都会一起刷新。">Hover the examination plate above — or click to lock a point there. Here the 5×5 pixels under the cursor, the 3×3 kernel and the arithmetic behind the output update together.</p>
+      </div>
+      <div class="micro">
+        <div class="micro-head">
+          <span><b>Pixel Microscope</b> — <span data-zh="焦点处的实时采样">live sample at the focus point</span></span>
+          <span>Point <b id="mx-xy">x 270 · y 214</b> &nbsp;·&nbsp; RGB <b id="mx-rgb">—</b> &nbsp;·&nbsp; Luma <b id="mx-luma">—</b></span>
+        </div>
+        <div class="micro-grid">
+          <div class="mx-panel">
+            <h4><span data-zh="5 × 5 采样像素">5 × 5 sampled pixels</span><i>luma 0–255</i></h4>
+            <div class="pixgrid" id="pixgrid" aria-label="5 by 5 pixel luminance grid around focus point"></div>
+            <div class="mx-legend"><span><i></i><span data-zh="中心像素">centre pixel</span></span><span><i class="k"></i><span data-zh="3 × 3 卷积核范围">3 × 3 kernel support</span></span><span>luma = 0.299R + 0.587G + 0.114B</span></div>
+          </div>
+          <div class="mx-panel">
+            <h4><span>Kernel</span><span id="mx-op" style="font-family:var(--book);letter-spacing:.1em">Gaussian blur</span></h4>
+            <div class="kerngrid" id="kerngrid"></div>
+            <div class="mx-note" id="mx-kernel-note">Gaussian 3×3 · σ 1.0 · normalized, Σk = 1.000</div>
+          </div>
+          <div class="mx-panel">
+            <h4><span data-zh="算术与输出">Arithmetic &amp; output</span><i id="mx-scope">local window</i></h4>
+            <div class="mx-formula" id="mx-formula">Move the pointer over the plate to sample.</div>
+            <div class="mx-result">
+              <div class="mx-swatch" id="mx-swatch"></div>
+              <div class="mx-out"><span id="mx-out-label">Output luma</span><b id="mx-out">—</b></div>
+              <div class="mx-arrow">←</div>
+              <div class="mx-out"><span data-zh="输入亮度">Input luma</span><b id="mx-in">—</b></div>
+              <div class="mx-arrow">·</div>
+              <div class="mx-out"><span>Δ change</span><b id="mx-delta">—</b></div>
+            </div>
+            <div class="mx-delta" id="mx-foot">Sampled from the plate at the focus frame. Move over the image above to update every cell.</div>
+          </div>
+        </div>
+        <div class="banner-note" data-zh="在上面那张底片上随意移动；点击一下就能定住某个点，慢慢读这行算式。">Hover anywhere on the plate above; click to hold a point while you read the sum.</div>
+      </div>
+    </section>
+
+    <section id="records">
+      <div class="head">
+        <span class="idx" data-zh="第五章 / 财物清单">Chapter V / Property List</span>
+        <h2 data-zh="七个包，<em>封存归档。</em>">Seven packages, <em>sealed and filed.</em></h2>
+        <p data-zh="本案的清点：底片上用到的每个函数，都归属于这些证物之一。">The inventory of the case: every function used on the plate belongs to one of these exhibits.</p>
+      </div>
+      <div class="records">
+        <article class="receipt">
+          <div class="receipt-head"><span>221B Baker Street · Case Inventory</span><b>Sealed &amp; filed</b></div>
+          <h3 data-zh="本案财物。">Property of the enquiry.</h3>
+          <p data-zh="每个包负责一类检验。只引入本案用得上的那几件证物。">Each package covers one class of examination. Import only the exhibits the case calls for.</p>
+          <ul class="rows">
+            <li><b>01</b><strong>core</strong><span data-zh="基于 moonvec.NDArray 的 Mat、零拷贝 ROI、色彩空间、CustomFilter">Mat over moonvec.NDArray, zero-copy ROI, colour spaces, CustomFilter</span></li>
+            <li><b>02</b><strong>imgproc</strong><span data-zh="高斯、锐化卷积、形态学腐蚀/膨胀、Canny、变换、文档矫正">Gaussian, sharpen convolve, morphology erode/dilate, Canny, warp, rectification</span></li>
+            <li><b>03</b><strong>features</strong><span data-zh="FAST、ORB、SIFT、Harris、Shi-Tomasi、Hamming / L2 / FLANN 匹配">FAST, ORB, SIFT, Harris, Shi-Tomasi, Hamming / L2 / FLANN matching</span></li>
+            <li><b>04</b><strong>calib3d</strong><span data-zh="RANSAC 单应、基础矩阵、solvePnP、去畸变、立体匹配">RANSAC homography, fundamental matrix, solvePnP, undistort, stereo</span></li>
+            <li><b>05</b><strong>vision</strong><span data-zh="Lucas-Kanade 光流、卡尔曼跟踪、循线、ONNX 桥接">Lucas-Kanade flow, Kalman tracker, line following, ONNX bridge</span></li>
+            <li><b>06</b><strong>laws</strong><span data-zh="经形式化证明的像素边界、钳制与线性下标定律">Formally proved pixel bounds, clamping and linear index laws</span></li>
+            <li><b>07</b><strong>mooncv</strong><span data-zh="统一入口：一次导入即可用到全部常用算子">The umbrella import that re-exports every operator in one place</span></li>
+          </ul>
+          <span class="stamp" data-zh="四个后端全部通过">4 targets cleared</span>
+        </article>
+        <div class="note-sheet">
+<pre data-lang="mbt"><span class="c">// Case note 01 — first examination</span>
+<span class="k">test</span> <span class="s">"read the photograph"</span> {
+  <span class="k">let</span> img = @mooncv.Mat::zeros(<span class="n">12</span>, <span class="n">12</span>, channels=<span class="n">1</span>)
+  <span class="k">for</span> y = <span class="n">3</span>; y &lt;= <span class="n">8</span>; y = y + <span class="n">1</span> {
+    <span class="k">for</span> x = <span class="n">3</span>; x &lt;= <span class="n">8</span>; x = x + <span class="n">1</span> {
+      img.<span class="f">set</span>(y, x, <span class="n">220.0</span>)
+    }
+  }
+  <span class="k">let</span> blurred = @mooncv.<span class="f">gaussian_blur</span>(img, ksize=<span class="n">3</span>, sigma=<span class="n">1.0</span>)
+  <span class="k">let</span> edges   = @mooncv.<span class="f">canny</span>(blurred, <span class="n">50.0</span>, <span class="n">150.0</span>)
+  <span class="k">assert_eq</span>(edges.rows, <span class="n">12</span>)
+  <span class="k">assert_eq</span>(edges.cols, <span class="n">12</span>)
+}</pre>
+          <div class="sig">— compiled on wasm, wasm-gc, js and native.</div>
+          <div class="note-links">
+            <a href="guide.html" data-zh="实地指南 →">Field Guide →</a>
+            <a href="lab.html" data-zh="比对实验台 →">Matching Bench →</a>
+            <a href="api.html" data-zh="完整 API →">Full API →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="">
+      <div><b data-zh="案子开始了。">The game is afoot.</b><span>mooncv · 221B Baker Street · Pure MoonBit Computer Vision</span></div>
+    </div>
+    <div class="foot-links"><a href="index.html" data-zh="总览">Overview</a><a href="guide.html" data-zh="指南">Guide</a><a href="lab.html" data-zh="实验台">Lab</a><a href="api.html">API</a><a href="https://mooncakes.io/docs/moonbitstack/mooncv">mooncakes</a><a href="https://github.com/moonbitstack/mooncv">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

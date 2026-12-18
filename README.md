@@ -1,4 +1,16 @@
+<p>
+  <img src="docs/assets/logo.svg" width="72" alt="mooncv focus frame and camera mark">
+</p>
+
 # mooncv
+
+[Home](https://moonbitstack.github.io/mooncv/) ·
+[Guide](https://moonbitstack.github.io/mooncv/guide.html) ·
+[Lab](https://moonbitstack.github.io/mooncv/lab.html) ·
+[API](https://moonbitstack.github.io/mooncv/api.html) ·
+[mooncakes](https://mooncakes.io/docs/moonbitstack/mooncv)
+
+---
 
 Pure MoonBit computer vision library aligned with OpenCV (`Mat` backed by `moonvec.NDArray`, `moontile` 2D convolution filters, `features`, `calib3d`, and `moononnx`/`moonggml` vision inference).
 

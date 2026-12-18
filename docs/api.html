@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-zh="mooncv — API 索引">mooncv — API Index</title>
+<meta name="description" content="Complete API reference for mooncv, generated from each package's interface file and doc comments.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none'%3E%3Cpath d='M34 16H24a8 8 0 0 0-8 8v10M62 16h10a8 8 0 0 1 8 8v10M80 62v10a8 8 0 0 1-8 8H62M16 62v10a8 8 0 0 0 8 8h10' stroke='%23efb269' stroke-width='5.6' stroke-linecap='round'/%3E%3Cpath d='M37.4 35.4l2.4-5a3 3 0 0 1 2.7-1.7h11a3 3 0 0 1 2.7 1.7l2.4 5Z' fill='%23f2e6cd'/%3E%3Crect x='26' y='35' width='44' height='28' rx='5' fill='%23f2e6cd'/%3E%3Ccircle cx='48' cy='48.5' r='9.6' fill='%230c151d'/%3E%3Ccircle cx='48' cy='48.5' r='4.5' fill='%23c8553e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="mooncv focus frame and camera mark">
+      <span><b>mooncv</b><small data-zh="221B 贝克街 · 照片证据">221B Baker Street · Photographic Evidence</small></span>
+    </a>
+    <ul>
+      <li><a href="index.html"><i>I</i><span data-zh="总览">Overview</span></a></li>
+      <li><a href="guide.html"><i>II</i><span data-zh="指南">Guide</span></a></li>
+      <li><a href="lab.html"><i>III</i><span data-zh="实验台">Lab</span></a></li>
+      <li><a class="on" href="api.html"><i>IV</i><span data-zh="API">API</span></a></li>
+      <li><a class="gh-inline" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+    </ul>
+    <div class="controls">
+      <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">中文</button>
+      <details class="dial">
+        <summary aria-label="Reading light and time zone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 1 0 0 9c1-1.2 1.2-2.3.6-3.5-.8-1.6 0-3.2 1.8-4.2A4.5 4.5 0 0 0 8 1.5Z"/><path d="M8 12.2v2.3M3.6 11.2l-1 1M12.4 11.2l1 1"/></svg><span data-zh="灯">Lamp</span></summary>
+        <div class="dial-panel">
+          <h5 data-zh="阅读灯">Reading light</h5>
+          <label class="radio"><input type="radio" name="lamp" value="system" checked> <span data-zh="跟随系统">Follow the system</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="dark"> <span data-zh="煤气灯（深色）">Gaslight (dark)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="light"> <span data-zh="日光（浅色）">Daylight (light)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="scheduled"> <span data-zh="定时 07–19">Timed 07–19</span></label>
+          <div class="tz">
+            <label for="tz-select" data-zh="时区">Time zone</label>
+            <div class="sel"><select id="tz-select"></select></div>
+          </div>
+        </div>
+      </details>
+      <a class="gh gh-top" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-zh="案卷">Case File</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · API 索引">Case File CV–01 · The API Index</span></div>
+      <h1 data-zh="API <em>索引。</em>">The API <em>index.</em></h1>
+      <p class="sub" data-zh="按包归档的全部公开类型、函数、方法与重导出，由各包的 <code>pkg.generated.mbti</code> 与源码里的 <code>///</code> 注释生成。在左侧输入名字就能筛选整本索引。">Every public type, function, method and re-export, filed by package and generated from each <code>pkg.generated.mbti</code> plus the <code>///</code> comments in the sources. Type a name at the left to filter the whole index.</p>
+      <div class="meta"><span>packages: <b>7</b></span><span>entries: <b>149</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
+    </div>
+
+    <div class="api-layout">
+      <aside class="api-side">
+        <div class="api-search">
+          <label for="api-filter"><span data-zh="检索索引">Search the index</span></label>
+          <input id="api-filter" type="search" placeholder="gaussian_blur, Mat, Point2f…" autocomplete="off" spellcheck="false">
+          <span class="count" id="api-count">149 / 149 entries</span>
+        </div>
+        <nav class="api-nav" aria-label="Packages">
+          <h2 data-zh="在档包">Packages on file</h2>
+          <a class="pkg-link" href="#mooncv"><b>mooncv</b><span data-pkg-count="mooncv">63</span></a>
+<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">18</span></a>
+<a class="pkg-link" href="#imgproc"><b>imgproc</b><span data-pkg-count="imgproc">32</span></a>
+<a class="pkg-link" href="#features"><b>features</b><span data-pkg-count="features">10</span></a>
+<a class="pkg-link" href="#calib3d"><b>calib3d</b><span data-pkg-count="calib3d">10</span></a>
+<a class="pkg-link" href="#vision"><b>vision</b><span data-pkg-count="vision">11</span></a>
+<a class="pkg-link" href="#laws"><b>laws</b><span data-pkg-count="laws">5</span></a>
+          <p class="api-tip">Every entry is generated; rerun <code>scripts/gen_api.py</code> after changing an interface.</p>
+        </nav>
+      </aside>
+      <div class="api-main">
+        <section class="api-pkg" id="mooncv" data-pkg="moonbitstack/mooncv">
+<div class="api-pkg-head"><div><h2><em>mooncv</em></h2><div class="pkg-path">moonbitstack/mooncv</div></div><p class="pkg-intro" data-zh="统一入口：常用算子与类型在这里一次重导出。">The umbrella import: the common operators and types re-exported in one place.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="mooncv-approx_poly_dp" data-name="approx_poly_dp" data-kind="fn">
+<div class="api-item-top"><h4>approx_poly_dp</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-approx_poly_dp" aria-label="link to approx_poly_dp">#</a></div>
+<pre class="sig"><code>pub fn approx_poly_dp(Array[@imgproc.Point2i], Double, closed? : Bool) -&gt; Array[@imgproc.Point2i]</code></pre>
+<p class="doc">Ramer-Douglas-Peucker polyline simplification.</p>
+</article>
+<article class="api-item" id="mooncv-bf_match_hamming" data-name="bf_match_hamming" data-kind="fn">
+<div class="api-item-top"><h4>bf_match_hamming</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-bf_match_hamming" aria-label="link to bf_match_hamming">#</a></div>
+<pre class="sig"><code>pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double) -&gt; Array[@features.DMatch]</code></pre>
+</article>
+<article class="api-item" id="mooncv-bf_match_l2" data-name="bf_match_l2" data-kind="fn">
+<div class="api-item-top"><h4>bf_match_l2</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-bf_match_l2" aria-label="link to bf_match_l2">#</a></div>
+<pre class="sig"><code>pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -&gt; Array[@features.DMatch]</code></pre>
+</article>
+<article class="api-item" id="mooncv-bilateral_filter" data-name="bilateral_filter" data-kind="fn">
+<div class="api-item-top"><h4>bilateral_filter</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-bilateral_filter" aria-label="link to bilateral_filter">#</a></div>
+<pre class="sig"><code>pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-bounding_rect" data-name="bounding_rect" data-kind="fn">
+<div class="api-item-top"><h4>bounding_rect</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-bounding_rect" aria-label="link to bounding_rect">#</a></div>
+<pre class="sig"><code>pub fn bounding_rect(Array[@imgproc.Point2i]) -&gt; @imgproc.Rect</code></pre>
+</article>
+<article class="api-item" id="mooncv-box_blur" data-name="box_blur" data-kind="fn">
+<div class="api-item-top"><h4>box_blur</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-box_blur" aria-label="link to box_blur">#</a></div>
+<pre class="sig"><code>pub fn box_blur(@core.Mat, ksize? : Int32, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-calc_optical_flow_lk" data-name="calc_optical_flow_lk" data-kind="fn">
+<div class="api-item-top"><h4>calc_optical_flow_lk</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-calc_optical_flow_lk" aria-label="link to calc_optical_flow_lk">#</a></div>
+<pre class="sig"><code>pub fn calc_optical_flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -&gt; Array[(@imgproc.Point2f, Bool)] raise @core.Refused</code></pre>
+<p class="doc">Sparse Lucas-Kanade optical flow for tracked 2D points.</p>
+</article>
+<article class="api-item" id="mooncv-canny" data-name="canny" data-kind="fn">
+<div class="api-item-top"><h4>canny</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-canny" aria-label="link to canny">#</a></div>
+<pre class="sig"><code>pub fn canny(@core.Mat, Double, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Canny edge detector (Sobel gradients, non-maximum suppression, dual-threshold hysteresis).</p>
+</article>
+<article class="api-item" id="mooncv-convolve2d_tile" data-name="convolve2d_tile" data-kind="fn">
+<div class="api-item-top"><h4>convolve2d_tile</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-convolve2d_tile" aria-label="link to convolve2d_tile">#</a></div>
+<pre class="sig"><code>pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Execute 2D convolution through <code>moontile</code> (<code>conv2d_spec</code> + <code>TileBackend</code>).</p>
+</article>
+<article class="api-item" id="mooncv-cvt_color" data-name="cvt_color" data-kind="fn">
+<div class="api-item-top"><h4>cvt_color</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-cvt_color" aria-label="link to cvt_color">#</a></div>
+<pre class="sig"><code>pub fn cvt_color(@core.Mat, @core.ColorSpace, @core.ColorSpace) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Convert between <code>Rgb</code>, <code>Bgr</code>, <code>Gray</code>, <code>Hsv</code>, <code>Hls</code>, <code>Lab</code> and <code>YCrCb</code> (8-bit scale <code>[0..255]</code>).</p>
+</article>
+<article class="api-item" id="mooncv-fast_detect" data-name="fast_detect" data-kind="fn">
+<div class="api-item-top"><h4>fast_detect</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-fast_detect" aria-label="link to fast_detect">#</a></div>
+<pre class="sig"><code>pub fn fast_detect(@core.Mat, threshold? : Double, max_corners? : Int32) -&gt; Array[@features.KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-find_contours" data-name="find_contours" data-kind="fn">
+<div class="api-item-top"><h4>find_contours</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-find_contours" aria-label="link to find_contours">#</a></div>
+<pre class="sig"><code>pub fn find_contours(@core.Mat) -&gt; Array[Array[@imgproc.Point2i]] raise @core.Refused</code></pre>
+<p class="doc">Extract connected-component boundary contours from a binary image.</p>
+</article>
+<article class="api-item" id="mooncv-find_fundamental_mat" data-name="find_fundamental_mat" data-kind="fn">
+<div class="api-item-top"><h4>find_fundamental_mat</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-find_fundamental_mat" aria-label="link to find_fundamental_mat">#</a></div>
+<pre class="sig"><code>pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -&gt; Array[Double] raise @core.Refused</code></pre>
+<p class="doc">Normalized 8-point fundamental matrix with rank-2 enforcement.</p>
+</article>
+<article class="api-item" id="mooncv-find_homography" data-name="find_homography" data-kind="fn">
+<div class="api-item-top"><h4>find_homography</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-find_homography" aria-label="link to find_homography">#</a></div>
+<pre class="sig"><code>pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -&gt; (Array[Double], Array[Bool]) raise @core.Refused</code></pre>
+<p class="doc">Estimate 3x3 homography using normalized DLT + RANSAC.</p>
+</article>
+<article class="api-item" id="mooncv-flann_match" data-name="flann_match" data-kind="fn">
+<div class="api-item-top"><h4>flann_match</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-flann_match" aria-label="link to flann_match">#</a></div>
+<pre class="sig"><code>pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -&gt; Array[@features.DMatch]</code></pre>
+<p class="doc">Match float descriptors using <code>@moonvec/index.KdTree</code>.</p>
+</article>
+<article class="api-item" id="mooncv-gaussian_blur" data-name="gaussian_blur" data-kind="fn">
+<div class="api-item-top"><h4>gaussian_blur</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-gaussian_blur" aria-label="link to gaussian_blur">#</a></div>
+<pre class="sig"><code>pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-gaussian_kernel" data-name="gaussian_kernel" data-kind="fn">
+<div class="api-item-top"><h4>gaussian_kernel</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-gaussian_kernel" aria-label="link to gaussian_kernel">#</a></div>
+<pre class="sig"><code>pub fn gaussian_kernel(Int32, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-haar_like_response" data-name="haar_like_response" data-kind="fn">
+<div class="api-item-top"><h4>haar_like_response</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-haar_like_response" aria-label="link to haar_like_response">#</a></div>
+<pre class="sig"><code>pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -&gt; Double raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-harris_corners" data-name="harris_corners" data-kind="fn">
+<div class="api-item-top"><h4>harris_corners</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-harris_corners" aria-label="link to harris_corners">#</a></div>
+<pre class="sig"><code>pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corners? : Int32) -&gt; Array[@features.KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-hough_circles" data-name="hough_circles" data-kind="fn">
+<div class="api-item-top"><h4>hough_circles</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-hough_circles" aria-label="link to hough_circles">#</a></div>
+<pre class="sig"><code>pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -&gt; Array[(Int32, Int32, Int32, Int32)] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-hough_lines" data-name="hough_lines" data-kind="fn">
+<div class="api-item-top"><h4>hough_lines</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-hough_lines" aria-label="link to hough_lines">#</a></div>
+<pre class="sig"><code>pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -&gt; Array[(Double, Double, Int32)] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-integral_image" data-name="integral_image" data-kind="fn">
+<div class="api-item-top"><h4>integral_image</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-integral_image" aria-label="link to integral_image">#</a></div>
+<pre class="sig"><code>pub fn integral_image(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-laplacian" data-name="laplacian" data-kind="fn">
+<div class="api-item-top"><h4>laplacian</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-laplacian" aria-label="link to laplacian">#</a></div>
+<pre class="sig"><code>pub fn laplacian(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-line_follow_offset" data-name="line_follow_offset" data-kind="fn">
+<div class="api-item-top"><h4>line_follow_offset</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-line_follow_offset" aria-label="link to line_follow_offset">#</a></div>
+<pre class="sig"><code>pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Normalized lateral offset <code>[-1.0, 1.0]</code> of a dark/bright track along a scanline band.</p>
+</article>
+<article class="api-item" id="mooncv-match_template" data-name="match_template" data-kind="fn">
+<div class="api-item-top"><h4>match_template</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-match_template" aria-label="link to match_template">#</a></div>
+<pre class="sig"><code>pub fn match_template(@core.Mat, @core.Mat, method_? : @imgproc.MatchMethod) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-median_blur" data-name="median_blur" data-kind="fn">
+<div class="api-item-top"><h4>median_blur</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-median_blur" aria-label="link to median_blur">#</a></div>
+<pre class="sig"><code>pub fn median_blur(@core.Mat, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-min_area_rect" data-name="min_area_rect" data-kind="fn">
+<div class="api-item-top"><h4>min_area_rect</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-min_area_rect" aria-label="link to min_area_rect">#</a></div>
+<pre class="sig"><code>pub fn min_area_rect(Array[@imgproc.Point2i]) -&gt; (@imgproc.Point2f, Double, Double, Double)</code></pre>
+</article>
+<article class="api-item" id="mooncv-morphology_ex" data-name="morphology_ex" data-kind="fn">
+<div class="api-item-top"><h4>morphology_ex</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-morphology_ex" aria-label="link to morphology_ex">#</a></div>
+<pre class="sig"><code>pub fn morphology_ex(@core.Mat, @imgproc.MorphOp, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-orb_detect_and_compute" data-name="orb_detect_and_compute" data-kind="fn">
+<div class="api-item-top"><h4>orb_detect_and_compute</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-orb_detect_and_compute" aria-label="link to orb_detect_and_compute">#</a></div>
+<pre class="sig"><code>pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -&gt; (Array[@features.KeyPoint], Array[Array[Byte]]) raise @core.Refused</code></pre>
+<p class="doc">Detect FAST keypoints with intensity-centroid orientation and 256-bit rBRIEF descriptors.</p>
+</article>
+<article class="api-item" id="mooncv-order_quad_points" data-name="order_quad_points" data-kind="fn">
+<div class="api-item-top"><h4>order_quad_points</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-order_quad_points" aria-label="link to order_quad_points">#</a></div>
+<pre class="sig"><code>pub fn order_quad_points(Array[@imgproc.Point2f]) -&gt; Array[@imgproc.Point2f] raise @core.Refused</code></pre>
+<p class="doc">Order 4 quad corners as <code>[top_left, top_right, bottom_right, bottom_left]</code>.</p>
+</article>
+<article class="api-item" id="mooncv-rectify_document" data-name="rectify_document" data-kind="fn">
+<div class="api-item-top"><h4>rectify_document</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-rectify_document" aria-label="link to rectify_document">#</a></div>
+<pre class="sig"><code>pub fn rectify_document(@core.Mat, Array[@imgproc.Point2f], Int32, Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Perspective-rectify a quadrilateral region into an <code>(out_h, out_w)</code> document image.</p>
+</article>
+<article class="api-item" id="mooncv-remap" data-name="remap" data-kind="fn">
+<div class="api-item-top"><h4>remap</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-remap" aria-label="link to remap">#</a></div>
+<pre class="sig"><code>pub fn remap(@core.Mat, @core.Mat, @core.Mat, interp? : @imgproc.Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-reprojection_error" data-name="reprojection_error" data-kind="fn">
+<div class="api-item-top"><h4>reprojection_error</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-reprojection_error" aria-label="link to reprojection_error">#</a></div>
+<pre class="sig"><code>pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], @calib3d.Pose, @calib3d.CameraIntrinsics) -&gt; Double raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-resize" data-name="resize" data-kind="fn">
+<div class="api-item-top"><h4>resize</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-resize" aria-label="link to resize">#</a></div>
+<pre class="sig"><code>pub fn resize(@core.Mat, Int32, Int32, interp? : @imgproc.Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-scharr" data-name="scharr" data-kind="fn">
+<div class="api-item-top"><h4>scharr</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-scharr" aria-label="link to scharr">#</a></div>
+<pre class="sig"><code>pub fn scharr(@core.Mat, Int32, Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-shi_tomasi_corners" data-name="shi_tomasi_corners" data-kind="fn">
+<div class="api-item-top"><h4>shi_tomasi_corners</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-shi_tomasi_corners" aria-label="link to shi_tomasi_corners">#</a></div>
+<pre class="sig"><code>pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int32) -&gt; Array[@features.KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-sift_detect_and_compute" data-name="sift_detect_and_compute" data-kind="fn">
+<div class="api-item-top"><h4>sift_detect_and_compute</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-sift_detect_and_compute" aria-label="link to sift_detect_and_compute">#</a></div>
+<pre class="sig"><code>pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -&gt; (Array[@features.KeyPoint], Array[Array[Double]]) raise @core.Refused</code></pre>
+<p class="doc">Detect Shi-Tomasi keypoints and compute 128-D SIFT gradient-orientation histograms.</p>
+</article>
+<article class="api-item" id="mooncv-sobel" data-name="sobel" data-kind="fn">
+<div class="api-item-top"><h4>sobel</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-sobel" aria-label="link to sobel">#</a></div>
+<pre class="sig"><code>pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-solve_pnp" data-name="solve_pnp" data-kind="fn">
+<div class="api-item-top"><h4>solve_pnp</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-solve_pnp" aria-label="link to solve_pnp">#</a></div>
+<pre class="sig"><code>pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], @calib3d.CameraIntrinsics) -&gt; @calib3d.Pose raise @core.Refused</code></pre>
+<p class="doc">Planar/DLT Perspective-n-Point camera pose estimation.</p>
+</article>
+<article class="api-item" id="mooncv-stereo_disparity_bm" data-name="stereo_disparity_bm" data-kind="fn">
+<div class="api-item-top"><h4>stereo_disparity_bm</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-stereo_disparity_bm" aria-label="link to stereo_disparity_bm">#</a></div>
+<pre class="sig"><code>pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Block-matching stereo disparity map (SAD).</p>
+</article>
+<article class="api-item" id="mooncv-threshold" data-name="threshold" data-kind="fn">
+<div class="api-item-top"><h4>threshold</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-threshold" aria-label="link to threshold">#</a></div>
+<pre class="sig"><code>pub fn threshold(@core.Mat, Double, max_val? : Double, kind? : @imgproc.ThreshKind, block_size? : Int32, c_offset? : Double) -&gt; (Double, @core.Mat) raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-undistort" data-name="undistort" data-kind="fn">
+<div class="api-item-top"><h4>undistort</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-undistort" aria-label="link to undistort">#</a></div>
+<pre class="sig"><code>pub fn undistort(@core.Mat, @calib3d.CameraIntrinsics) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Undistort an entire image using inverse distortion mapping + bilinear remap.</p>
+</article>
+<article class="api-item" id="mooncv-undistort_points" data-name="undistort_points" data-kind="fn">
+<div class="api-item-top"><h4>undistort_points</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-undistort_points" aria-label="link to undistort_points">#</a></div>
+<pre class="sig"><code>pub fn undistort_points(Array[@imgproc.Point2f], @calib3d.CameraIntrinsics, iters? : Int32) -&gt; Array[@imgproc.Point2f]</code></pre>
+<p class="doc">Undistort 2D pixel coordinates using Brown-Conrady radial + tangential model.</p>
+</article>
+<article class="api-item" id="mooncv-warp_affine" data-name="warp_affine" data-kind="fn">
+<div class="api-item-top"><h4>warp_affine</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-warp_affine" aria-label="link to warp_affine">#</a></div>
+<pre class="sig"><code>pub fn warp_affine(@core.Mat, Array[Double], Int32, Int32, interp? : @imgproc.Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="mooncv-warp_perspective" data-name="warp_perspective" data-kind="fn">
+<div class="api-item-top"><h4>warp_perspective</h4><span class="kind">fn</span><a class="anchor" href="#mooncv-warp_perspective" aria-label="link to warp_perspective">#</a></div>
+<pre class="sig"><code>pub fn warp_perspective(@core.Mat, Array[Double], Int32, Int32, interp? : @imgproc.Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+</div></div>
+<div class="api-group" data-group="aliases">
+<h3><span data-zh="类型别名与重导出">Type aliases &amp; re-exports</span></h3>
+<div class="api-items">
+<article class="api-item" id="mooncv-cameraintrinsics" data-name="cameraintrinsics" data-kind="using">
+<div class="api-item-top"><h4>CameraIntrinsics</h4><span class="kind">using</span><a class="anchor" href="#mooncv-cameraintrinsics" aria-label="link to CameraIntrinsics">#</a></div>
+<pre class="sig"><code>pub using @calib3d {type CameraIntrinsics}</code></pre>
+</article>
+<article class="api-item" id="mooncv-colorspace" data-name="colorspace" data-kind="using">
+<div class="api-item-top"><h4>ColorSpace</h4><span class="kind">using</span><a class="anchor" href="#mooncv-colorspace" aria-label="link to ColorSpace">#</a></div>
+<pre class="sig"><code>pub using @core {type ColorSpace}</code></pre>
+</article>
+<article class="api-item" id="mooncv-dmatch" data-name="dmatch" data-kind="using">
+<div class="api-item-top"><h4>DMatch</h4><span class="kind">using</span><a class="anchor" href="#mooncv-dmatch" aria-label="link to DMatch">#</a></div>
+<pre class="sig"><code>pub using @features {type DMatch}</code></pre>
+</article>
+<article class="api-item" id="mooncv-depth" data-name="depth" data-kind="using">
+<div class="api-item-top"><h4>Depth</h4><span class="kind">using</span><a class="anchor" href="#mooncv-depth" aria-label="link to Depth">#</a></div>
+<pre class="sig"><code>pub using @core {type Depth}</code></pre>
+</article>
+<article class="api-item" id="mooncv-interp" data-name="interp" data-kind="using">
+<div class="api-item-top"><h4>Interp</h4><span class="kind">using</span><a class="anchor" href="#mooncv-interp" aria-label="link to Interp">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type Interp}</code></pre>
+</article>
+<article class="api-item" id="mooncv-kalmantracker2d" data-name="kalmantracker2d" data-kind="using">
+<div class="api-item-top"><h4>KalmanTracker2D</h4><span class="kind">using</span><a class="anchor" href="#mooncv-kalmantracker2d" aria-label="link to KalmanTracker2D">#</a></div>
+<pre class="sig"><code>pub using @vision {type KalmanTracker2D}</code></pre>
+<p class="doc">Constant-velocity 2D Kalman tracker <code>[x, y, vx, vy]</code>.</p>
+</article>
+<article class="api-item" id="mooncv-keypoint" data-name="keypoint" data-kind="using">
+<div class="api-item-top"><h4>KeyPoint</h4><span class="kind">using</span><a class="anchor" href="#mooncv-keypoint" aria-label="link to KeyPoint">#</a></div>
+<pre class="sig"><code>pub using @features {type KeyPoint}</code></pre>
+</article>
+<article class="api-item" id="mooncv-mat" data-name="mat" data-kind="using">
+<div class="api-item-top"><h4>Mat</h4><span class="kind">using</span><a class="anchor" href="#mooncv-mat" aria-label="link to Mat">#</a></div>
+<pre class="sig"><code>pub using @core {type Mat}</code></pre>
+<p class="doc">Row-major image container backed by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
+</article>
+<article class="api-item" id="mooncv-matchmethod" data-name="matchmethod" data-kind="using">
+<div class="api-item-top"><h4>MatchMethod</h4><span class="kind">using</span><a class="anchor" href="#mooncv-matchmethod" aria-label="link to MatchMethod">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type MatchMethod}</code></pre>
+</article>
+<article class="api-item" id="mooncv-morphop" data-name="morphop" data-kind="using">
+<div class="api-item-top"><h4>MorphOp</h4><span class="kind">using</span><a class="anchor" href="#mooncv-morphop" aria-label="link to MorphOp">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type MorphOp}</code></pre>
+</article>
+<article class="api-item" id="mooncv-point2f" data-name="point2f" data-kind="using">
+<div class="api-item-top"><h4>Point2f</h4><span class="kind">using</span><a class="anchor" href="#mooncv-point2f" aria-label="link to Point2f">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type Point2f}</code></pre>
+</article>
+<article class="api-item" id="mooncv-point2i" data-name="point2i" data-kind="using">
+<div class="api-item-top"><h4>Point2i</h4><span class="kind">using</span><a class="anchor" href="#mooncv-point2i" aria-label="link to Point2i">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type Point2i}</code></pre>
+</article>
+<article class="api-item" id="mooncv-pose" data-name="pose" data-kind="using">
+<div class="api-item-top"><h4>Pose</h4><span class="kind">using</span><a class="anchor" href="#mooncv-pose" aria-label="link to Pose">#</a></div>
+<pre class="sig"><code>pub using @calib3d {type Pose}</code></pre>
+</article>
+<article class="api-item" id="mooncv-rect" data-name="rect" data-kind="using">
+<div class="api-item-top"><h4>Rect</h4><span class="kind">using</span><a class="anchor" href="#mooncv-rect" aria-label="link to Rect">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type Rect}</code></pre>
+</article>
+<article class="api-item" id="mooncv-refused" data-name="refused" data-kind="using">
+<div class="api-item-top"><h4>Refused</h4><span class="kind">using</span><a class="anchor" href="#mooncv-refused" aria-label="link to Refused">#</a></div>
+<pre class="sig"><code>pub using @core {type Refused}</code></pre>
+</article>
+<article class="api-item" id="mooncv-threshkind" data-name="threshkind" data-kind="using">
+<div class="api-item-top"><h4>ThreshKind</h4><span class="kind">using</span><a class="anchor" href="#mooncv-threshkind" aria-label="link to ThreshKind">#</a></div>
+<pre class="sig"><code>pub using @imgproc {type ThreshKind}</code></pre>
+</article>
+<article class="api-item" id="mooncv-visionmodel" data-name="visionmodel" data-kind="using">
+<div class="api-item-top"><h4>VisionModel</h4><span class="kind">using</span><a class="anchor" href="#mooncv-visionmodel" aria-label="link to VisionModel">#</a></div>
+<pre class="sig"><code>pub using @vision {type VisionModel}</code></pre>
+<p class="doc">Vision model bridging <code>@onnx_proto.ModelProto</code> -&gt; <code>@onnx_lower.to_ggml</code> -&gt; <code>@sched.Sched</code>.</p>
+</article>
+<article class="api-item" id="mooncv-customfilter" data-name="customfilter" data-kind="using">
+<div class="api-item-top"><h4>CustomFilter</h4><span class="kind">using</span><a class="anchor" href="#mooncv-customfilter" aria-label="link to CustomFilter">#</a></div>
+<pre class="sig"><code>pub using @core {trait CustomFilter}</code></pre>
+<p class="doc">Open custom image filter contract.</p>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="core" data-pkg="moonbitstack/mooncv/core">
+<div class="api-pkg-head"><div><h2><em>core</em></h2><div class="pkg-path">moonbitstack/mooncv/core</div></div><p class="pkg-intro" data-zh="底片本体：基于 moonvec.NDArray 的 Mat、零拷贝 ROI 视图、色彩空间转换与自定义滤波器。">The plate itself: Mat over moonvec.NDArray, zero-copy ROI views, colour conversion and custom filters.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="core-cvt_color" data-name="cvt_color" data-kind="fn">
+<div class="api-item-top"><h4>cvt_color</h4><span class="kind">fn</span><a class="anchor" href="#core-cvt_color" aria-label="link to cvt_color">#</a></div>
+<pre class="sig"><code>pub fn cvt_color(Mat, ColorSpace, ColorSpace) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Convert between <code>Rgb</code>, <code>Bgr</code>, <code>Gray</code>, <code>Hsv</code>, <code>Hls</code>, <code>Lab</code> and <code>YCrCb</code> (8-bit scale <code>[0..255]</code>).</p>
+</article>
+</div></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="core-colorspace" data-name="colorspace" data-kind="enum">
+<div class="api-item-top"><h4>ColorSpace</h4><span class="kind">enum</span><a class="anchor" href="#core-colorspace" aria-label="link to ColorSpace">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum ColorSpace {
+  Rgb
+  Bgr
+  Gray
+  Hsv
+  Hls
+  Lab
+  YCrCb
+}</code></pre>
+</article>
+<article class="api-item" id="core-depth" data-name="depth" data-kind="enum">
+<div class="api-item-top"><h4>Depth</h4><span class="kind">enum</span><a class="anchor" href="#core-depth" aria-label="link to Depth">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum Depth {
+  U8
+  U16
+  I32
+  F32
+  F64
+}</code></pre>
+</article>
+<article class="api-item" id="core-mat" data-name="mat" data-kind="struct">
+<div class="api-item-top"><h4>Mat</h4><span class="kind">struct</span><a class="anchor" href="#core-mat" aria-label="link to Mat">#</a></div>
+<pre class="sig"><code>pub struct Mat {
+  array : @moonvec.NDArray
+  buf : Array[Double]
+  rows : Int32
+  cols : Int32
+  channels : Int32
+  depth : Depth
+  offset : Int32
+  row_stride : Int32
+}</code></pre>
+<p class="doc">Row-major image container backed by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
+</article>
+<article class="api-item" id="core-customfilter" data-name="customfilter" data-kind="trait">
+<div class="api-item-top"><h4>CustomFilter</h4><span class="kind">trait</span><a class="anchor" href="#core-customfilter" aria-label="link to CustomFilter">#</a></div>
+<pre class="sig"><code>pub(open) trait CustomFilter {
+  fn apply(Self, Mat) -&gt; Mat raise Refused
+}</code></pre>
+<p class="doc">Open custom image filter contract.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="methods">
+<h3><span data-zh="方法">Methods</span></h3>
+<div class="api-items">
+<article class="api-item" id="core-mat-at" data-name="mat::at" data-kind="method">
+<div class="api-item-top"><h4>Mat::at</h4><span class="kind">method</span><a class="anchor" href="#core-mat-at" aria-label="link to Mat::at">#</a></div>
+<pre class="sig"><code>pub fn Mat::at(Self, Int32, Int32, c? : Int32) -&gt; Double raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-clone" data-name="mat::clone" data-kind="method">
+<div class="api-item-top"><h4>Mat::clone</h4><span class="kind">method</span><a class="anchor" href="#core-mat-clone" aria-label="link to Mat::clone">#</a></div>
+<pre class="sig"><code>pub fn Mat::clone(Self) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-from_doubles" data-name="mat::from_doubles" data-kind="method">
+<div class="api-item-top"><h4>Mat::from_doubles</h4><span class="kind">method</span><a class="anchor" href="#core-mat-from_doubles" aria-label="link to Mat::from_doubles">#</a></div>
+<pre class="sig"><code>pub fn Mat::from_doubles(Int32, Int32, Int32, Array[Double], depth? : Depth) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-from_image" data-name="mat::from_image" data-kind="method">
+<div class="api-item-top"><h4>Mat::from_image</h4><span class="kind">method</span><a class="anchor" href="#core-mat-from_image" aria-label="link to Mat::from_image">#</a></div>
+<pre class="sig"><code>pub fn Mat::from_image(@raster.Image) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-from_ndarray" data-name="mat::from_ndarray" data-kind="method">
+<div class="api-item-top"><h4>Mat::from_ndarray</h4><span class="kind">method</span><a class="anchor" href="#core-mat-from_ndarray" aria-label="link to Mat::from_ndarray">#</a></div>
+<pre class="sig"><code>pub fn Mat::from_ndarray(@moonvec.NDArray, depth? : Depth) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-pixel_color" data-name="mat::pixel_color" data-kind="method">
+<div class="api-item-top"><h4>Mat::pixel_color</h4><span class="kind">method</span><a class="anchor" href="#core-mat-pixel_color" aria-label="link to Mat::pixel_color">#</a></div>
+<pre class="sig"><code>pub fn Mat::pixel_color(Self, Int32, Int32) -&gt; @moonrgba.Color raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-roi" data-name="mat::roi" data-kind="method">
+<div class="api-item-top"><h4>Mat::roi</h4><span class="kind">method</span><a class="anchor" href="#core-mat-roi" aria-label="link to Mat::roi">#</a></div>
+<pre class="sig"><code>pub fn Mat::roi(Self, Int32, Int32, Int32, Int32) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-set" data-name="mat::set" data-kind="method">
+<div class="api-item-top"><h4>Mat::set</h4><span class="kind">method</span><a class="anchor" href="#core-mat-set" aria-label="link to Mat::set">#</a></div>
+<pre class="sig"><code>pub fn Mat::set(Self, Int32, Int32, Double, c? : Int32) -&gt; Unit raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-to_doubles" data-name="mat::to_doubles" data-kind="method">
+<div class="api-item-top"><h4>Mat::to_doubles</h4><span class="kind">method</span><a class="anchor" href="#core-mat-to_doubles" aria-label="link to Mat::to_doubles">#</a></div>
+<pre class="sig"><code>pub fn Mat::to_doubles(Self) -&gt; Array[Double]</code></pre>
+</article>
+<article class="api-item" id="core-mat-to_image" data-name="mat::to_image" data-kind="method">
+<div class="api-item-top"><h4>Mat::to_image</h4><span class="kind">method</span><a class="anchor" href="#core-mat-to_image" aria-label="link to Mat::to_image">#</a></div>
+<pre class="sig"><code>pub fn Mat::to_image(Self) -&gt; @raster.Image raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-to_ndarray" data-name="mat::to_ndarray" data-kind="method">
+<div class="api-item-top"><h4>Mat::to_ndarray</h4><span class="kind">method</span><a class="anchor" href="#core-mat-to_ndarray" aria-label="link to Mat::to_ndarray">#</a></div>
+<pre class="sig"><code>pub fn Mat::to_ndarray(Self) -&gt; @moonvec.NDArray raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-mat-zeros" data-name="mat::zeros" data-kind="method">
+<div class="api-item-top"><h4>Mat::zeros</h4><span class="kind">method</span><a class="anchor" href="#core-mat-zeros" aria-label="link to Mat::zeros">#</a></div>
+<pre class="sig"><code>pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -&gt; Self raise Refused</code></pre>
+</article>
+</div></div>
+<div class="api-group" data-group="errors">
+<h3><span data-zh="错误">Errors</span></h3>
+<div class="api-items">
+<article class="api-item" id="core-refused" data-name="refused" data-kind="suberror">
+<div class="api-item-top"><h4>Refused</h4><span class="kind">error</span><a class="anchor" href="#core-refused" aria-label="link to Refused">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Shape(String)
+  Bounds(String)
+  Channel(String)
+  Singular(String)
+  Runtime(String)
+}
+pub impl Show for Refused</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="imgproc" data-pkg="moonbitstack/mooncv/imgproc">
+<div class="api-pkg-head"><div><h2><em>imgproc</em></h2><div class="pkg-path">moonbitstack/mooncv/imgproc</div></div><p class="pkg-intro" data-zh="经 moontile 编译的卷积滤波、形态学、边缘、阈值、几何变换、轮廓与模板匹配。">Tile-compiled convolution filters, morphology, edges, thresholding, warps, contours and template matching.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="imgproc-approx_poly_dp" data-name="approx_poly_dp" data-kind="fn">
+<div class="api-item-top"><h4>approx_poly_dp</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-approx_poly_dp" aria-label="link to approx_poly_dp">#</a></div>
+<pre class="sig"><code>pub fn approx_poly_dp(Array[Point2i], Double, closed? : Bool) -&gt; Array[Point2i]</code></pre>
+<p class="doc">Ramer-Douglas-Peucker polyline simplification.</p>
+</article>
+<article class="api-item" id="imgproc-bilateral_filter" data-name="bilateral_filter" data-kind="fn">
+<div class="api-item-top"><h4>bilateral_filter</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-bilateral_filter" aria-label="link to bilateral_filter">#</a></div>
+<pre class="sig"><code>pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-bounding_rect" data-name="bounding_rect" data-kind="fn">
+<div class="api-item-top"><h4>bounding_rect</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-bounding_rect" aria-label="link to bounding_rect">#</a></div>
+<pre class="sig"><code>pub fn bounding_rect(Array[Point2i]) -&gt; Rect</code></pre>
+</article>
+<article class="api-item" id="imgproc-box_blur" data-name="box_blur" data-kind="fn">
+<div class="api-item-top"><h4>box_blur</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-box_blur" aria-label="link to box_blur">#</a></div>
+<pre class="sig"><code>pub fn box_blur(@core.Mat, ksize? : Int32, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-canny" data-name="canny" data-kind="fn">
+<div class="api-item-top"><h4>canny</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-canny" aria-label="link to canny">#</a></div>
+<pre class="sig"><code>pub fn canny(@core.Mat, Double, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Canny edge detector (Sobel gradients, non-maximum suppression, dual-threshold hysteresis).</p>
+</article>
+<article class="api-item" id="imgproc-convolve2d_tile" data-name="convolve2d_tile" data-kind="fn">
+<div class="api-item-top"><h4>convolve2d_tile</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-convolve2d_tile" aria-label="link to convolve2d_tile">#</a></div>
+<pre class="sig"><code>pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Execute 2D convolution through <code>moontile</code> (<code>conv2d_spec</code> + <code>TileBackend</code>).</p>
+</article>
+<article class="api-item" id="imgproc-find_contours" data-name="find_contours" data-kind="fn">
+<div class="api-item-top"><h4>find_contours</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-find_contours" aria-label="link to find_contours">#</a></div>
+<pre class="sig"><code>pub fn find_contours(@core.Mat) -&gt; Array[Array[Point2i]] raise @core.Refused</code></pre>
+<p class="doc">Extract connected-component boundary contours from a binary image.</p>
+</article>
+<article class="api-item" id="imgproc-gaussian_blur" data-name="gaussian_blur" data-kind="fn">
+<div class="api-item-top"><h4>gaussian_blur</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-gaussian_blur" aria-label="link to gaussian_blur">#</a></div>
+<pre class="sig"><code>pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-gaussian_kernel" data-name="gaussian_kernel" data-kind="fn">
+<div class="api-item-top"><h4>gaussian_kernel</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-gaussian_kernel" aria-label="link to gaussian_kernel">#</a></div>
+<pre class="sig"><code>pub fn gaussian_kernel(Int32, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-hough_circles" data-name="hough_circles" data-kind="fn">
+<div class="api-item-top"><h4>hough_circles</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-hough_circles" aria-label="link to hough_circles">#</a></div>
+<pre class="sig"><code>pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -&gt; Array[(Int32, Int32, Int32, Int32)] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-hough_lines" data-name="hough_lines" data-kind="fn">
+<div class="api-item-top"><h4>hough_lines</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-hough_lines" aria-label="link to hough_lines">#</a></div>
+<pre class="sig"><code>pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -&gt; Array[(Double, Double, Int32)] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-laplacian" data-name="laplacian" data-kind="fn">
+<div class="api-item-top"><h4>laplacian</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-laplacian" aria-label="link to laplacian">#</a></div>
+<pre class="sig"><code>pub fn laplacian(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-match_template" data-name="match_template" data-kind="fn">
+<div class="api-item-top"><h4>match_template</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-match_template" aria-label="link to match_template">#</a></div>
+<pre class="sig"><code>pub fn match_template(@core.Mat, @core.Mat, method_? : MatchMethod) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-median_blur" data-name="median_blur" data-kind="fn">
+<div class="api-item-top"><h4>median_blur</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-median_blur" aria-label="link to median_blur">#</a></div>
+<pre class="sig"><code>pub fn median_blur(@core.Mat, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-min_area_rect" data-name="min_area_rect" data-kind="fn">
+<div class="api-item-top"><h4>min_area_rect</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-min_area_rect" aria-label="link to min_area_rect">#</a></div>
+<pre class="sig"><code>pub fn min_area_rect(Array[Point2i]) -&gt; (Point2f, Double, Double, Double)</code></pre>
+</article>
+<article class="api-item" id="imgproc-morphology_ex" data-name="morphology_ex" data-kind="fn">
+<div class="api-item-top"><h4>morphology_ex</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-morphology_ex" aria-label="link to morphology_ex">#</a></div>
+<pre class="sig"><code>pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-order_quad_points" data-name="order_quad_points" data-kind="fn">
+<div class="api-item-top"><h4>order_quad_points</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-order_quad_points" aria-label="link to order_quad_points">#</a></div>
+<pre class="sig"><code>pub fn order_quad_points(Array[Point2f]) -&gt; Array[Point2f] raise @core.Refused</code></pre>
+<p class="doc">Order 4 quad corners as <code>[top_left, top_right, bottom_right, bottom_left]</code>.</p>
+</article>
+<article class="api-item" id="imgproc-rectify_document" data-name="rectify_document" data-kind="fn">
+<div class="api-item-top"><h4>rectify_document</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-rectify_document" aria-label="link to rectify_document">#</a></div>
+<pre class="sig"><code>pub fn rectify_document(@core.Mat, Array[Point2f], Int32, Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Perspective-rectify a quadrilateral region into an <code>(out_h, out_w)</code> document image.</p>
+</article>
+<article class="api-item" id="imgproc-remap" data-name="remap" data-kind="fn">
+<div class="api-item-top"><h4>remap</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-remap" aria-label="link to remap">#</a></div>
+<pre class="sig"><code>pub fn remap(@core.Mat, @core.Mat, @core.Mat, interp? : Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-resize" data-name="resize" data-kind="fn">
+<div class="api-item-top"><h4>resize</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-resize" aria-label="link to resize">#</a></div>
+<pre class="sig"><code>pub fn resize(@core.Mat, Int32, Int32, interp? : Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-scharr" data-name="scharr" data-kind="fn">
+<div class="api-item-top"><h4>scharr</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-scharr" aria-label="link to scharr">#</a></div>
+<pre class="sig"><code>pub fn scharr(@core.Mat, Int32, Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-sobel" data-name="sobel" data-kind="fn">
+<div class="api-item-top"><h4>sobel</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-sobel" aria-label="link to sobel">#</a></div>
+<pre class="sig"><code>pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-threshold" data-name="threshold" data-kind="fn">
+<div class="api-item-top"><h4>threshold</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-threshold" aria-label="link to threshold">#</a></div>
+<pre class="sig"><code>pub fn threshold(@core.Mat, Double, max_val? : Double, kind? : ThreshKind, block_size? : Int32, c_offset? : Double) -&gt; (Double, @core.Mat) raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-warp_affine" data-name="warp_affine" data-kind="fn">
+<div class="api-item-top"><h4>warp_affine</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-warp_affine" aria-label="link to warp_affine">#</a></div>
+<pre class="sig"><code>pub fn warp_affine(@core.Mat, Array[Double], Int32, Int32, interp? : Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="imgproc-warp_perspective" data-name="warp_perspective" data-kind="fn">
+<div class="api-item-top"><h4>warp_perspective</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-warp_perspective" aria-label="link to warp_perspective">#</a></div>
+<pre class="sig"><code>pub fn warp_perspective(@core.Mat, Array[Double], Int32, Int32, interp? : Interp) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+</div></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="imgproc-interp" data-name="interp" data-kind="enum">
+<div class="api-item-top"><h4>Interp</h4><span class="kind">enum</span><a class="anchor" href="#imgproc-interp" aria-label="link to Interp">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum Interp {
+  Nearest
+  Bilinear
+  Bicubic
+  Lanczos4
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-matchmethod" data-name="matchmethod" data-kind="enum">
+<div class="api-item-top"><h4>MatchMethod</h4><span class="kind">enum</span><a class="anchor" href="#imgproc-matchmethod" aria-label="link to MatchMethod">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum MatchMethod {
+  SqDiff
+  Ncc
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-morphop" data-name="morphop" data-kind="enum">
+<div class="api-item-top"><h4>MorphOp</h4><span class="kind">enum</span><a class="anchor" href="#imgproc-morphop" aria-label="link to MorphOp">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum MorphOp {
+  Erode
+  Dilate
+  Open
+  Close
+  Gradient
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-point2f" data-name="point2f" data-kind="struct">
+<div class="api-item-top"><h4>Point2f</h4><span class="kind">struct</span><a class="anchor" href="#imgproc-point2f" aria-label="link to Point2f">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct Point2f {
+  x : Double
+  y : Double
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-point2i" data-name="point2i" data-kind="struct">
+<div class="api-item-top"><h4>Point2i</h4><span class="kind">struct</span><a class="anchor" href="#imgproc-point2i" aria-label="link to Point2i">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct Point2i {
+  x : Int32
+  y : Int32
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-rect" data-name="rect" data-kind="struct">
+<div class="api-item-top"><h4>Rect</h4><span class="kind">struct</span><a class="anchor" href="#imgproc-rect" aria-label="link to Rect">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}</code></pre>
+</article>
+<article class="api-item" id="imgproc-threshkind" data-name="threshkind" data-kind="enum">
+<div class="api-item-top"><h4>ThreshKind</h4><span class="kind">enum</span><a class="anchor" href="#imgproc-threshkind" aria-label="link to ThreshKind">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) enum ThreshKind {
+  Binary
+  BinaryInv
+  Otsu
+  AdaptiveMean
+}</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="features" data-pkg="moonbitstack/mooncv/features">
+<div class="api-pkg-head"><div><h2><em>features</em></h2><div class="pkg-path">moonbitstack/mooncv/features</div></div><p class="pkg-intro" data-zh="关键点与描述子：FAST、Harris、Shi-Tomasi、ORB、SIFT 以及暴力 / FLANN 匹配。">Keypoints and descriptors: FAST, Harris, Shi-Tomasi, ORB, SIFT and brute-force or FLANN matching.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="features-bf_match_hamming" data-name="bf_match_hamming" data-kind="fn">
+<div class="api-item-top"><h4>bf_match_hamming</h4><span class="kind">fn</span><a class="anchor" href="#features-bf_match_hamming" aria-label="link to bf_match_hamming">#</a></div>
+<pre class="sig"><code>pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double) -&gt; Array[DMatch]</code></pre>
+</article>
+<article class="api-item" id="features-bf_match_l2" data-name="bf_match_l2" data-kind="fn">
+<div class="api-item-top"><h4>bf_match_l2</h4><span class="kind">fn</span><a class="anchor" href="#features-bf_match_l2" aria-label="link to bf_match_l2">#</a></div>
+<pre class="sig"><code>pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -&gt; Array[DMatch]</code></pre>
+</article>
+<article class="api-item" id="features-fast_detect" data-name="fast_detect" data-kind="fn">
+<div class="api-item-top"><h4>fast_detect</h4><span class="kind">fn</span><a class="anchor" href="#features-fast_detect" aria-label="link to fast_detect">#</a></div>
+<pre class="sig"><code>pub fn fast_detect(@core.Mat, threshold? : Double, max_corners? : Int32) -&gt; Array[KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="features-flann_match" data-name="flann_match" data-kind="fn">
+<div class="api-item-top"><h4>flann_match</h4><span class="kind">fn</span><a class="anchor" href="#features-flann_match" aria-label="link to flann_match">#</a></div>
+<pre class="sig"><code>pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -&gt; Array[DMatch]</code></pre>
+<p class="doc">Match float descriptors using <code>@moonvec/index.KdTree</code>.</p>
+</article>
+<article class="api-item" id="features-harris_corners" data-name="harris_corners" data-kind="fn">
+<div class="api-item-top"><h4>harris_corners</h4><span class="kind">fn</span><a class="anchor" href="#features-harris_corners" aria-label="link to harris_corners">#</a></div>
+<pre class="sig"><code>pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corners? : Int32) -&gt; Array[KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="features-orb_detect_and_compute" data-name="orb_detect_and_compute" data-kind="fn">
+<div class="api-item-top"><h4>orb_detect_and_compute</h4><span class="kind">fn</span><a class="anchor" href="#features-orb_detect_and_compute" aria-label="link to orb_detect_and_compute">#</a></div>
+<pre class="sig"><code>pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -&gt; (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused</code></pre>
+<p class="doc">Detect FAST keypoints with intensity-centroid orientation and 256-bit rBRIEF descriptors.</p>
+</article>
+<article class="api-item" id="features-shi_tomasi_corners" data-name="shi_tomasi_corners" data-kind="fn">
+<div class="api-item-top"><h4>shi_tomasi_corners</h4><span class="kind">fn</span><a class="anchor" href="#features-shi_tomasi_corners" aria-label="link to shi_tomasi_corners">#</a></div>
+<pre class="sig"><code>pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int32) -&gt; Array[KeyPoint] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="features-sift_detect_and_compute" data-name="sift_detect_and_compute" data-kind="fn">
+<div class="api-item-top"><h4>sift_detect_and_compute</h4><span class="kind">fn</span><a class="anchor" href="#features-sift_detect_and_compute" aria-label="link to sift_detect_and_compute">#</a></div>
+<pre class="sig"><code>pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -&gt; (Array[KeyPoint], Array[Array[Double]]) raise @core.Refused</code></pre>
+<p class="doc">Detect Shi-Tomasi keypoints and compute 128-D SIFT gradient-orientation histograms.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="features-dmatch" data-name="dmatch" data-kind="struct">
+<div class="api-item-top"><h4>DMatch</h4><span class="kind">struct</span><a class="anchor" href="#features-dmatch" aria-label="link to DMatch">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct DMatch {
+  query_idx : Int32
+  train_idx : Int32
+  distance : Double
+}</code></pre>
+</article>
+<article class="api-item" id="features-keypoint" data-name="keypoint" data-kind="struct">
+<div class="api-item-top"><h4>KeyPoint</h4><span class="kind">struct</span><a class="anchor" href="#features-keypoint" aria-label="link to KeyPoint">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct KeyPoint {
+  x : Double
+  y : Double
+  size : Double
+  angle : Double
+  response : Double
+  octave : Int32
+}</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="calib3d" data-pkg="moonbitstack/mooncv/calib3d">
+<div class="api-pkg-head"><div><h2><em>calib3d</em></h2><div class="pkg-path">moonbitstack/mooncv/calib3d</div></div><p class="pkg-intro" data-zh="相机几何：RANSAC 单应、基础矩阵、PnP 位姿、去畸变与立体匹配。">Camera geometry: RANSAC homography, fundamental matrix, PnP pose, undistortion and stereo matching.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="calib3d-find_fundamental_mat" data-name="find_fundamental_mat" data-kind="fn">
+<div class="api-item-top"><h4>find_fundamental_mat</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-find_fundamental_mat" aria-label="link to find_fundamental_mat">#</a></div>
+<pre class="sig"><code>pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -&gt; Array[Double] raise @core.Refused</code></pre>
+<p class="doc">Normalized 8-point fundamental matrix with rank-2 enforcement.</p>
+</article>
+<article class="api-item" id="calib3d-find_homography" data-name="find_homography" data-kind="fn">
+<div class="api-item-top"><h4>find_homography</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-find_homography" aria-label="link to find_homography">#</a></div>
+<pre class="sig"><code>pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -&gt; (Array[Double], Array[Bool]) raise @core.Refused</code></pre>
+<p class="doc">Estimate 3x3 homography using normalized DLT + RANSAC.</p>
+</article>
+<article class="api-item" id="calib3d-reprojection_error" data-name="reprojection_error" data-kind="fn">
+<div class="api-item-top"><h4>reprojection_error</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-reprojection_error" aria-label="link to reprojection_error">#</a></div>
+<pre class="sig"><code>pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics) -&gt; Double raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="calib3d-solve_pnp" data-name="solve_pnp" data-kind="fn">
+<div class="api-item-top"><h4>solve_pnp</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-solve_pnp" aria-label="link to solve_pnp">#</a></div>
+<pre class="sig"><code>pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics) -&gt; Pose raise @core.Refused</code></pre>
+<p class="doc">Planar/DLT Perspective-n-Point camera pose estimation.</p>
+</article>
+<article class="api-item" id="calib3d-stereo_disparity_bm" data-name="stereo_disparity_bm" data-kind="fn">
+<div class="api-item-top"><h4>stereo_disparity_bm</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-stereo_disparity_bm" aria-label="link to stereo_disparity_bm">#</a></div>
+<pre class="sig"><code>pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Block-matching stereo disparity map (SAD).</p>
+</article>
+<article class="api-item" id="calib3d-undistort" data-name="undistort" data-kind="fn">
+<div class="api-item-top"><h4>undistort</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-undistort" aria-label="link to undistort">#</a></div>
+<pre class="sig"><code>pub fn undistort(@core.Mat, CameraIntrinsics) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Undistort an entire image using inverse distortion mapping + bilinear remap.</p>
+</article>
+<article class="api-item" id="calib3d-undistort_points" data-name="undistort_points" data-kind="fn">
+<div class="api-item-top"><h4>undistort_points</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-undistort_points" aria-label="link to undistort_points">#</a></div>
+<pre class="sig"><code>pub fn undistort_points(Array[@imgproc.Point2f], CameraIntrinsics, iters? : Int32) -&gt; Array[@imgproc.Point2f]</code></pre>
+<p class="doc">Undistort 2D pixel coordinates using Brown-Conrady radial + tangential model.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="calib3d-cameraintrinsics" data-name="cameraintrinsics" data-kind="struct">
+<div class="api-item-top"><h4>CameraIntrinsics</h4><span class="kind">struct</span><a class="anchor" href="#calib3d-cameraintrinsics" aria-label="link to CameraIntrinsics">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct CameraIntrinsics {
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  k1 : Double
+  k2 : Double
+  p1 : Double
+  p2 : Double
+  k3 : Double
+}</code></pre>
+</article>
+<article class="api-item" id="calib3d-pose" data-name="pose" data-kind="struct">
+<div class="api-item-top"><h4>Pose</h4><span class="kind">struct</span><a class="anchor" href="#calib3d-pose" aria-label="link to Pose">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct Pose {
+  rvec : @f64.Vec3
+  tvec : @f64.Vec3
+  rmat : Array[Double]
+}</code></pre>
+</article>
+</div></div>
+<div class="api-group" data-group="methods">
+<h3><span data-zh="方法">Methods</span></h3>
+<div class="api-items">
+<article class="api-item" id="calib3d-cameraintrinsics-new" data-name="cameraintrinsics::new" data-kind="method">
+<div class="api-item-top"><h4>CameraIntrinsics::new</h4><span class="kind">method</span><a class="anchor" href="#calib3d-cameraintrinsics-new" aria-label="link to CameraIntrinsics::new">#</a></div>
+<pre class="sig"><code>pub fn CameraIntrinsics::new(fx~ : Double, fy~ : Double, cx~ : Double, cy~ : Double, k1? : Double, k2? : Double, p1? : Double, p2? : Double, k3? : Double) -&gt; Self</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="vision" data-pkg="moonbitstack/mooncv/vision">
+<div class="api-pkg-head"><div><h2><em>vision</em></h2><div class="pkg-path">moonbitstack/mooncv/vision</div></div><p class="pkg-intro" data-zh="跟踪与桥接：Lucas-Kanade 光流、卡尔曼跟踪、循线、积分图与 ONNX 视觉模型。">Tracking and bridge helpers: Lucas-Kanade flow, Kalman tracking, line following, integral images and ONNX models.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="vision-calc_optical_flow_lk" data-name="calc_optical_flow_lk" data-kind="fn">
+<div class="api-item-top"><h4>calc_optical_flow_lk</h4><span class="kind">fn</span><a class="anchor" href="#vision-calc_optical_flow_lk" aria-label="link to calc_optical_flow_lk">#</a></div>
+<pre class="sig"><code>pub fn calc_optical_flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -&gt; Array[(@imgproc.Point2f, Bool)] raise @core.Refused</code></pre>
+<p class="doc">Sparse Lucas-Kanade optical flow for tracked 2D points.</p>
+</article>
+<article class="api-item" id="vision-haar_like_response" data-name="haar_like_response" data-kind="fn">
+<div class="api-item-top"><h4>haar_like_response</h4><span class="kind">fn</span><a class="anchor" href="#vision-haar_like_response" aria-label="link to haar_like_response">#</a></div>
+<pre class="sig"><code>pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -&gt; Double raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="vision-integral_image" data-name="integral_image" data-kind="fn">
+<div class="api-item-top"><h4>integral_image</h4><span class="kind">fn</span><a class="anchor" href="#vision-integral_image" aria-label="link to integral_image">#</a></div>
+<pre class="sig"><code>pub fn integral_image(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="vision-line_follow_offset" data-name="line_follow_offset" data-kind="fn">
+<div class="api-item-top"><h4>line_follow_offset</h4><span class="kind">fn</span><a class="anchor" href="#vision-line_follow_offset" aria-label="link to line_follow_offset">#</a></div>
+<pre class="sig"><code>pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Normalized lateral offset <code>[-1.0, 1.0]</code> of a dark/bright track along a scanline band.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="vision-kalmantracker2d" data-name="kalmantracker2d" data-kind="struct">
+<div class="api-item-top"><h4>KalmanTracker2D</h4><span class="kind">struct</span><a class="anchor" href="#vision-kalmantracker2d" aria-label="link to KalmanTracker2D">#</a></div>
+<pre class="sig"><code>pub struct KalmanTracker2D {
+  state : Array[Double]
+  cov : Array[Double]
+  q_noise : Double
+  r_noise : Double
+}</code></pre>
+<p class="doc">Constant-velocity 2D Kalman tracker <code>[x, y, vx, vy]</code>.</p>
+</article>
+<article class="api-item" id="vision-visionmodel" data-name="visionmodel" data-kind="struct">
+<div class="api-item-top"><h4>VisionModel</h4><span class="kind">struct</span><a class="anchor" href="#vision-visionmodel" aria-label="link to VisionModel">#</a></div>
+<pre class="sig"><code>pub struct VisionModel {
+  proto : @proto.ModelProto
+  input_name : String
+  output_name : String
+}</code></pre>
+<p class="doc">Vision model bridging <code>@onnx_proto.ModelProto</code> -&gt; <code>@onnx_lower.to_ggml</code> -&gt; <code>@sched.Sched</code>.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="methods">
+<h3><span data-zh="方法">Methods</span></h3>
+<div class="api-items">
+<article class="api-item" id="vision-kalmantracker2d-new" data-name="kalmantracker2d::new" data-kind="method">
+<div class="api-item-top"><h4>KalmanTracker2D::new</h4><span class="kind">method</span><a class="anchor" href="#vision-kalmantracker2d-new" aria-label="link to KalmanTracker2D::new">#</a></div>
+<pre class="sig"><code>pub fn KalmanTracker2D::new(x0? : Double, y0? : Double, q_noise? : Double, r_noise? : Double) -&gt; Self</code></pre>
+</article>
+<article class="api-item" id="vision-kalmantracker2d-predict" data-name="kalmantracker2d::predict" data-kind="method">
+<div class="api-item-top"><h4>KalmanTracker2D::predict</h4><span class="kind">method</span><a class="anchor" href="#vision-kalmantracker2d-predict" aria-label="link to KalmanTracker2D::predict">#</a></div>
+<pre class="sig"><code>pub fn KalmanTracker2D::predict(Self, dt? : Double) -&gt; @imgproc.Point2f</code></pre>
+</article>
+<article class="api-item" id="vision-kalmantracker2d-update" data-name="kalmantracker2d::update" data-kind="method">
+<div class="api-item-top"><h4>KalmanTracker2D::update</h4><span class="kind">method</span><a class="anchor" href="#vision-kalmantracker2d-update" aria-label="link to KalmanTracker2D::update">#</a></div>
+<pre class="sig"><code>pub fn KalmanTracker2D::update(Self, Double, Double) -&gt; @imgproc.Point2f</code></pre>
+</article>
+<article class="api-item" id="vision-visionmodel-forward" data-name="visionmodel::forward" data-kind="method">
+<div class="api-item-top"><h4>VisionModel::forward</h4><span class="kind">method</span><a class="anchor" href="#vision-visionmodel-forward" aria-label="link to VisionModel::forward">#</a></div>
+<pre class="sig"><code>pub fn VisionModel::forward(Self, @core.Mat, backend? : &amp;@backend.Backend) -&gt; Array[Double] raise @core.Refused</code></pre>
+</article>
+<article class="api-item" id="vision-visionmodel-from_onnx" data-name="visionmodel::from_onnx" data-kind="method">
+<div class="api-item-top"><h4>VisionModel::from_onnx</h4><span class="kind">method</span><a class="anchor" href="#vision-visionmodel-from_onnx" aria-label="link to VisionModel::from_onnx">#</a></div>
+<pre class="sig"><code>pub fn VisionModel::from_onnx(@proto.ModelProto, input_name~ : String, output_name~ : String) -&gt; Self</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="laws" data-pkg="moonbitstack/mooncv/laws">
+<div class="api-pkg-head"><div><h2><em>laws</em></h2><div class="pkg-path">moonbitstack/mooncv/laws</div></div><p class="pkg-intro" data-zh="经形式化证明的像素边界、坐标钳制与线性下标定律。">Formally proved pixel bounds, coordinate clamping and linear-index laws.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="laws-clamp_coord" data-name="clamp_coord" data-kind="fn">
+<div class="api-item-top"><h4>clamp_coord</h4><span class="kind">fn</span><a class="anchor" href="#laws-clamp_coord" aria-label="link to clamp_coord">#</a></div>
+<pre class="sig"><code>pub fn clamp_coord(Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-item" id="laws-clamp_u8_val" data-name="clamp_u8_val" data-kind="fn">
+<div class="api-item-top"><h4>clamp_u8_val</h4><span class="kind">fn</span><a class="anchor" href="#laws-clamp_u8_val" aria-label="link to clamp_u8_val">#</a></div>
+<pre class="sig"><code>pub fn clamp_u8_val(Int32) -&gt; Int32</code></pre>
+<p class="doc">Formally proved pixel bounds, clamping and homography invariants.</p>
+</article>
+<article class="api-item" id="laws-iou_nonneg" data-name="iou_nonneg" data-kind="fn">
+<div class="api-item-top"><h4>iou_nonneg</h4><span class="kind">fn</span><a class="anchor" href="#laws-iou_nonneg" aria-label="link to iou_nonneg">#</a></div>
+<pre class="sig"><code>pub fn iou_nonneg(Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-item" id="laws-linear_index" data-name="linear_index" data-kind="fn">
+<div class="api-item-top"><h4>linear_index</h4><span class="kind">fn</span><a class="anchor" href="#laws-linear_index" aria-label="link to linear_index">#</a></div>
+<pre class="sig"><code>pub fn linear_index(Int32, Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-item" id="laws-reflect_coord" data-name="reflect_coord" data-kind="fn">
+<div class="api-item-top"><h4>reflect_coord</h4><span class="kind">fn</span><a class="anchor" href="#laws-reflect_coord" aria-label="link to reflect_coord">#</a></div>
+<pre class="sig"><code>pub fn reflect_coord(Int32, Int32) -&gt; Int32</code></pre>
+</article>
+</div></div>
+</section>
+        <div class="api-empty" id="api-empty" hidden>No exhibit matches that search.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="">
+      <div><b data-zh="案子开始了。">The game is afoot.</b><span>mooncv · 221B Baker Street · Pure MoonBit Computer Vision</span></div>
+    </div>
+    <div class="foot-links"><a href="index.html" data-zh="总览">Overview</a><a href="guide.html" data-zh="指南">Guide</a><a href="lab.html" data-zh="实验台">Lab</a><a href="api.html">API</a><a href="https://mooncakes.io/docs/moonbitstack/mooncv">mooncakes</a><a href="https://github.com/moonbitstack/mooncv">GitHub</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const input = document.getElementById('api-filter');
+  const count = document.getElementById('api-count');
+  const empty = document.getElementById('api-empty');
+  const items = [...document.querySelectorAll('.api-item')];
+  const pkgs = [...document.querySelectorAll('.api-pkg')];
+  const total = items.length;
+  const label = () => (document.documentElement.lang || 'en').startsWith('zh') ? ' 条结果' : ' entries';
+  function apply() {
+    const q = (input.value || '').trim().toLowerCase();
+    let shown = 0;
+    for (const item of items) {
+      const hay = (item.dataset.name || '') + ' ' + item.textContent.toLowerCase();
+      const hit = !q || hay.includes(q);
+      item.hidden = !hit;
+      if (hit) shown++;
+    }
+    for (const pkg of pkgs) {
+      let visible = 0;
+      for (const group of pkg.querySelectorAll('.api-group')) {
+        const any = [...group.querySelectorAll('.api-item')].some(x => !x.hidden);
+        group.hidden = !any;
+        if (any) visible++;
+      }
+      pkg.hidden = visible === 0;
+    }
+    count.textContent = q ? `${shown} / ${total}${label()}` : `${total}${label()}`;
+    empty.hidden = shown !== 0;
+  }
+  input.addEventListener('input', apply);
+  document.addEventListener('mooncv:lang', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

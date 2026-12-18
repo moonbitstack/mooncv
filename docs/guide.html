@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-zh="mooncv — 实地指南">mooncv — The Field Guide</title>
+<meta name="description" content="A progressive guide to mooncv: Mat and pixels, filters and morphology, edges and contours, keypoints and matching, homography and undistortion, tracking and scanlines.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none'%3E%3Cpath d='M34 16H24a8 8 0 0 0-8 8v10M62 16h10a8 8 0 0 1 8 8v10M80 62v10a8 8 0 0 1-8 8H62M16 62v10a8 8 0 0 0 8 8h10' stroke='%23efb269' stroke-width='5.6' stroke-linecap='round'/%3E%3Cpath d='M37.4 35.4l2.4-5a3 3 0 0 1 2.7-1.7h11a3 3 0 0 1 2.7 1.7l2.4 5Z' fill='%23f2e6cd'/%3E%3Crect x='26' y='34.5' width='44' height='28' rx='5' fill='%23f2e6cd'/%3E%3Ccircle cx='48' cy='48.5' r='9.6' fill='%230c151d'/%3E%3Ccircle cx='48' cy='48.5' r='4.5' fill='%23c8553e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="mooncv focus frame and camera mark">
+      <span><b>mooncv</b><small data-zh="221B 贝克街 · 照片证据">221B Baker Street · Photographic Evidence</small></span>
+    </a>
+    <ul>
+      <li><a href="index.html"><i>I</i><span data-zh="总览">Overview</span></a></li>
+      <li><a class="on" href="guide.html"><i>II</i><span data-zh="指南">Guide</span></a></li>
+      <li><a href="lab.html"><i>III</i><span data-zh="实验台">Lab</span></a></li>
+      <li><a href="api.html"><i>IV</i><span data-zh="API">API</span></a></li>
+      <li><a class="gh-inline" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+    </ul>
+    <div class="controls">
+      <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch language">中文</button>
+      <details class="dial">
+        <summary aria-label="Reading light and time zone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 1 0 0 9c1-1.2 1.2-2.3.6-3.5-.8-1.6 0-3.2 1.8-4.2A4.5 4.5 0 0 0 8 1.5Z"/><path d="M8 12.2v2.3M3.6 11.2l-1 1M12.4 11.2l1 1"/></svg><span data-zh="灯">Lamp</span></summary>
+        <div class="dial-panel">
+          <h5 data-zh="阅读灯">Reading light</h5>
+          <label class="radio"><input type="radio" name="lamp" value="system" checked> <span data-zh="跟随系统">Follow the system</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="dark"> <span data-zh="煤气灯（深色）">Gaslight (dark)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="light"> <span data-zh="日光（浅色）">Daylight (light)</span></label>
+          <label class="radio"><input type="radio" name="lamp" value="scheduled"> <span data-zh="定时 07–19">Timed 07–19</span></label>
+          <div class="tz">
+            <label for="tz-select" data-zh="时区">Time zone</label>
+            <div class="sel"><select id="tz-select"></select></div>
+          </div>
+        </div>
+      </details>
+      <a class="gh gh-top" href="https://github.com/moonbitstack/mooncv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-zh="案卷">Case File</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · 实地指南">Case File CV–01 · The Field Guide</span></div>
+      <h1 data-zh="实地<em>指南。</em>">The field <em>guide.</em></h1>
+      <p class="sub" data-zh="七章，从第一张 <b>Mat</b> 到特征匹配与相机标定。每个代码块都在本仓当前源码上通过 <code>moon check --target all</code>，下面的输出取自一次真实运行。">Seven chapters, from the first <b>Mat</b> to feature matching and camera geometry. Every code block is checked against the current sources on all targets, and each output below is copied from a real run.</p>
+      <div class="meta"><span>checked: <b>python3 scripts/check_snippets.py</b></span><span>import: <b>moonbitstack/mooncv</b></span><span>targets: <b>wasm · wasm-gc · js · native</b></span></div>
+    </div>
+
+    <div class="guide-layout">
+      <aside class="toc" aria-label="Chapters">
+        <h2>The chapters</h2>
+        <ol>
+          <li><a href="#ch-01"><b>01</b><span data-zh="安装与第一次检验">Install &amp; first inspection</span></a></li>
+          <li><a href="#ch-02"><b>02</b><span data-zh="Mat、通道与 ROI">Mat, channels &amp; ROI</span></a></li>
+          <li><a href="#ch-03"><b>03</b><span data-zh="卷积滤波与形态学">Filters &amp; morphology</span></a></li>
+          <li><a href="#ch-04"><b>04</b><span data-zh="边缘、轮廓与模板">Edges, contours &amp; templates</span></a></li>
+          <li><a href="#ch-05"><b>05</b><span data-zh="特征点与匹配">Keypoints &amp; matching</span></a></li>
+          <li><a href="#ch-06"><b>06</b><span data-zh="单应与相机几何">Homography &amp; geometry</span></a></li>
+          <li><a href="#ch-07"><b>07</b><span data-zh="跟踪与扫描线">Tracking &amp; scanlines</span></a></li>
+        </ol>
+        <div class="toc-note">— work the case in order, or jump to the exhibit you need.</div>
+      </aside>
+
+      <div class="guide-chapters">
+        <section class="chapter" id="ch-01" data-chapter="EXHIBIT 01">
+          <div class="ch-kicker" data-zh="第一章 · 安装">Chapter 01 · Install</div>
+          <h2 data-zh="安装，<em>看第一眼。</em>">Install, and take <em>the first look.</em></h2>
+          <p data-zh="把包装进工程，再建一张 12×12 的灰度底片：中央 6×6 是亮块。先高斯模糊，再跑 Canny，边缘图就是这一页的第一个结论。">Add the package to your project, then make a 12×12 grayscale plate with a bright 6×6 square in the middle. Blur it and run Canny; the edge map is the first verdict of the case.</p>
+          <div class="codeblock" data-label="moon.pkg">
+<pre data-lang="moonbit">import {
+  "moonbitstack/mooncv",
+}</pre>
+          </div>
+          <div class="codeblock" data-label="first.mbt">
+<pre data-lang="mbt">test "first inspection" {
+  let img = @mooncv.Mat::zeros(12, 12, channels=1)
+  for y = 3; y &lt;= 8; y = y + 1 {
+    for x = 3; x &lt;= 8; x = x + 1 {
+      img.set(y, x, 220.0)
+    }
+  }
+  let blurred = @mooncv.gaussian_blur(img, ksize=3, sigma=1.0)
+  let edges = @mooncv.canny(blurred, 50.0, 150.0)
+  assert_eq(edges.rows, 12)
+  assert_eq(edges.cols, 12)
+  assert_true((blurred.at(5, 5) - 220.0).abs() &lt; 1.0e-9)
+  assert_eq(edges.at(3, 3), 255.0)
+  assert_eq(edges.at(4, 5), 0.0)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>blurred.at(5, 5) = 220
+edges.at(3, 3)   = 255
+edges.at(4, 5)   = 0
+edges shape      = 12 × 12</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-02" data-chapter="EXHIBIT 02">
+          <div class="ch-kicker" data-zh="第二章 · Mat 与像素">Chapter 02 · Mat and pixels</div>
+          <h2 data-zh="Mat、通道 <em>与零拷贝 ROI。</em>">Mat, channels <em>and zero-copy ROI.</em></h2>
+          <p data-zh="<code>Mat</code> 是行主序的 [rows, cols, channels] 图像，底下是 moonvec.NDArray。ROI 只是往同一块缓冲里挪了偏移，不会复制像素；<code>cvt_color</code> 负责色彩空间之间的换算。">A <code>Mat</code> is a row-major <code>[rows, cols, channels]</code> image backed by <code>moonvec.NDArray</code>. An ROI is a view into the same buffer with a new origin, so it copies nothing; <code>cvt_color</code> moves between colour spaces.</p>
+          <div class="codeblock" data-label="mat.mbt">
+<pre data-lang="mbt">test "mat and roi" {
+  let rgb = @mooncv.Mat::zeros(4, 4, channels=3)
+  rgb.set(1, 2, 200.0, c=0)
+  rgb.set(1, 2, 100.0, c=1)
+  rgb.set(1, 2, 50.0, c=2)
+  let gray = @mooncv.cvt_color(rgb, @core.Rgb, @core.Gray)
+  assert_true((gray.at(1, 2) - 124.2).abs() &lt; 1.0e-9)
+  let roi = rgb.roi(1, 2, 2, 2)
+  assert_eq(roi.rows, 2)
+  assert_eq(roi.cols, 2)
+  assert_eq(roi.at(0, 0, c=0), 200.0)
+  let px = gray.pixel_color(1, 2)
+  assert_eq(px.rgb8(), (124, 124, 124))
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>gray.at(1, 2)      = 124.2
+roi shape          = 2 × 2
+roi.at(0, 0, c=0)  = 200
+pixel (r, g, b)    = (124, 124, 124)</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-03" data-chapter="EXHIBIT 03">
+          <div class="ch-kicker" data-zh="第三章 · 滤波与形态学">Chapter 03 · Filters and morphology</div>
+          <h2 data-zh="卷积滤波 <em>与形态学。</em>">Filters and <em>morphology.</em></h2>
+          <p data-zh="<code>gaussian_blur</code> 先算出可分离的二维高斯核，再经 <code>moontile</code> 的执行器做二维卷积；<code>sobel</code> 与 <code>convolve2d_tile</code> 共用同一条路径，<code>morphology_ex</code> 负责腐蚀、膨胀、开闭与梯度，阈值则可以用 Otsu 自动取。">Gaussian blur builds a normalised kernel and runs 2D convolution through the <code>moontile</code> executor; <code>sobel</code> and <code>convolve2d_tile</code> share that path, <code>morphology_ex</code> covers erode, dilate, open, close and gradient, and threshold can pick its own cut with Otsu.</p>
+          <div class="codeblock" data-label="filters.mbt">
+<pre data-lang="mbt">test "filters and morphology" {
+  let img = @mooncv.Mat::from_doubles(6, 6, 1, [
+    10.0, 20.0, 30.0, 40.0, 50.0, 60.0,
+    15.0, 25.0, 35.0, 200.0, 210.0, 220.0,
+    20.0, 30.0, 40.0, 200.0, 220.0, 240.0,
+    25.0, 35.0, 45.0, 205.0, 215.0, 230.0,
+    30.0, 40.0, 50.0, 60.0, 70.0, 80.0,
+    35.0, 45.0, 55.0, 65.0, 75.0, 85.0,
+  ])
+  let blur = @mooncv.gaussian_blur(img, ksize=3, sigma=1.0)
+  let sx = @mooncv.sobel(img, 1, 0)
+  let er = @mooncv.morphology_ex(img, @imgproc.Erode, ksize=3)
+  let (otsu_t, _) = @mooncv.threshold(img, 0.0, kind=@imgproc.Otsu)
+  assert_true((blur.at(2, 3) - 161.12289622788563).abs() &lt; 1.0e-9)
+  assert_eq(sx.at(2, 3), 705.0)
+  assert_eq(er.at(2, 3), 35.0)
+  assert_eq(otsu_t, 85.0)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>blur.at(2, 3)   = 161.12
+sobel.at(2, 3)  = 705
+erode.at(2, 3)  = 35
+otsu threshold  = 85</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-04" data-chapter="EXHIBIT 04">
+          <div class="ch-kicker" data-zh="第四章 · 边缘、轮廓与模板">Chapter 04 · Edges, contours, templates</div>
+          <h2 data-zh="边缘、轮廓，<em>与模板匹配。</em>">Edges, contours, <em>and template matching.</em></h2>
+          <p data-zh="Canny 已经会在边缘图上留下 255 的连通边界；把二值图交给 <code>find_contours</code> 可以拿到每条连通域的外轮廓，<code>bounding_rect</code> 给出外接矩形。<code>match_template</code> 用归一化互相关（NCC）在整张图里找小块模板，返回值最大处就是峰值。">Canny leaves 255 along connected edges. Hand a binary mask to <code>find_contours</code> to get the boundary of each component, and <code>bounding_rect</code> for its box. <code>match_template</code> slides a small template across the image with normalised cross-correlation; the highest score is the peak.</p>
+          <div class="codeblock" data-label="edges.mbt">
+<pre data-lang="mbt">test "edges, contours and templates" {
+  let img = @mooncv.Mat::zeros(16, 16, channels=1)
+  for y = 3; y &lt;= 12; y = y + 1 {
+    for x = 3; x &lt;= 12; x = x + 1 {
+      img.set(y, x, 220.0)
+    }
+  }
+  let edges = @mooncv.canny(img, 50.0, 150.0)
+  let (_, bin) = @mooncv.threshold(img, 0.0, kind=@imgproc.Otsu)
+  let contours = @mooncv.find_contours(bin)
+  let rect = @mooncv.bounding_rect(contours[0])
+  assert_eq(contours.length(), 1)
+  assert_eq(edges.at(3, 8), 255.0)
+  assert_eq(rect.x, 3)
+  assert_eq(rect.y, 3)
+  assert_eq(rect.width, 10)
+  assert_eq(rect.height, 10)
+  let templ = img.roi(2, 2, 3, 3).clone()
+  let score = @mooncv.match_template(img, templ, method_=@imgproc.Ncc)
+  assert_eq(score.rows, 14)
+  assert_eq(score.cols, 14)
+  let mut best = -2.0
+  let mut bx = 0
+  let mut by = 0
+  for y = 0; y &lt; score.rows; y = y + 1 {
+    for x = 0; x &lt; score.cols; x = x + 1 {
+      if score.at(y, x) > best {
+        best = score.at(y, x)
+        bx = x
+        by = y
+      }
+    }
+  }
+  assert_eq(bx, 2)
+  assert_eq(by, 2)
+  assert_true((best - 1.0).abs() &lt; 1.0e-9)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>edges.at(3, 8)    = 255
+contours          = 1
+bounding_rect     = (x 3, y 3, 10 × 10)
+score shape       = 14 × 14
+peak NCC          = 1.0 at (2, 2)</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-05" data-chapter="EXHIBIT 05">
+          <div class="ch-kicker" data-zh="第五章 · 特征点与匹配">Chapter 05 · Keypoints and matching</div>
+          <h2 data-zh="特征点，<em>与描述子匹配。</em>">Keypoints, and <em>matching descriptors.</em></h2>
+          <p data-zh="<code>fast_detect</code> 在强度圆环上找角点；<code>orb_detect_and_compute</code> 在模糊后的灰度图上取 FAST 关键点，并按强度质心定方向、提取 256 位 rBRIEF 描述子（32 字节）。<code>bf_match_hamming</code> 用汉明距离做暴力匹配并带比率检验；SIFT 的 128 维浮点描述子可以走 <code>flann_match</code>。">FAST finds corners on the Bresenham circle; <code>orb_detect_and_compute</code> adds orientation from the intensity centroid and a 256-bit rBRIEF descriptor (32 bytes). <code>bf_match_hamming</code> matches with Hamming distance and a ratio test, while SIFT's 128-D float descriptors can go through <code>flann_match</code>.</p>
+          <div class="codeblock" data-label="features.mbt">
+<pre data-lang="mbt">test "keypoints and matching" {
+  let img = @mooncv.Mat::zeros(40, 40, channels=1)
+  for y = 12; y &lt; 28; y = y + 1 {
+    for x = 10; x &lt; 30; x = x + 1 {
+      img.set(y, x, if x &lt; 20 &amp;&amp; y &lt; 20 { 230.0 } else { 140.0 })
+    }
+  }
+  let corners = @mooncv.fast_detect(img, threshold=20.0, max_corners=40)
+  let (kps, descs) = @mooncv.orb_detect_and_compute(
+    img,
+    max_features=60,
+    fast_thresh=16.0,
+  )
+  let matches = @mooncv.bf_match_hamming(descs, descs, ratio=0.75)
+  assert_eq(corners.length(), 40)
+  assert_eq(kps.length(), 60)
+  assert_eq(descs.length(), 60)
+  assert_eq(descs[0].length(), 32)
+  assert_eq(matches.length(), 60)
+  let (_, sift_descs) = @mooncv.sift_detect_and_compute(img, max_features=20)
+  let flann = @mooncv.flann_match(sift_descs, sift_descs)
+  assert_eq(sift_descs.length(), 7)
+  assert_eq(flann.length(), 7)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>fast_detect          = 40 keypoints
+orb                  = 60 keypoints, 60 descriptors
+descriptor           = 32 bytes (256-bit rBRIEF)
+hamming self-matches = 60
+sift                 = 7 keypoints, 7 descriptors
+flann self-matches   = 7</pre>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-06" data-chapter="EXHIBIT 06">
+          <div class="ch-kicker" data-zh="第六章 · 单应与相机几何">Chapter 06 · Homography and geometry</div>
+          <h2 data-zh="单应矩阵，<em>与相机几何。</em>">Homography, <em>and camera geometry.</em></h2>
+          <p data-zh="<code>find_homography</code> 先做归一化 DLT，再用 RANSAC 把离群点剔掉，返回 3×3 矩阵与内点掩码；<code>undistort_points</code> 按 Brown–Conrady 径向与切向模型把像素坐标拉回理想平面的位置。">Normalised DLT proposes a plane-to-plane mapping and RANSAC rejects the outlier: <code>find_homography</code> returns a 3×3 matrix and an inlier mask. <code>undistort_points</code> pulls pixel coordinates back through the inverse of the Brown–Conrady radial and tangential model.</p>
+          <div class="codeblock" data-label="geometry.mbt">
+<pre data-lang="mbt">test "homography and undistortion" {
+  let src_pts : Array[@imgproc.Point2f] = [
+    { x: 0.0, y: 0.0 }, { x: 10.0, y: 0.0 }, { x: 10.0, y: 10.0 },
+    { x: 0.0, y: 10.0 }, { x: 5.0, y: 5.0 }, { x: 2.0, y: 8.0 },
+    { x: 1.0, y: 1.0 },
+  ]
+  let dst_pts : Array[@imgproc.Point2f] = [
+    { x: 2.0, y: 3.0 }, { x: 14.0, y: 3.5 }, { x: 14.5, y: 15.0 },
+    { x: 1.5, y: 14.0 }, { x: 8.0, y: 9.0 }, { x: 4.0, y: 12.2 },
+    { x: 90.0, y: 95.0 },
+  ]
+  let (h, mask) = @mooncv.find_homography(
+    src_pts,
+    dst_pts,
+    ransac_thresh=3.0,
+  )
+  assert_eq(mask, [true, true, true, true, true, true, false])
+  assert_eq(h.length(), 9)
+  assert_true((h[0] - 1.1755967291447074).abs() &lt; 2.0e-2)
+  let cam = @calib3d.CameraIntrinsics::new(
+    fx=500.0,
+    fy=500.0,
+    cx=320.0,
+    cy=240.0,
+    k1=-0.2,
+    k2=0.05,
+  )
+  let undist = @mooncv.undistort_points([{ x: 420.0, y: 340.0 }], cam)
+  assert_true((undist[0].x - 421.64557338772613).abs() &lt; 1.0e-6)
+  assert_true((undist[0].y - 341.64557338772613).abs() &lt; 1.0e-6)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>inliers               = 6 / 7
+h[0]                  = 1.18
+undistort (420, 340)  = (421.65, 341.65)</pre>
+          </div>
+          <p data-zh="同一个 <code>calib3d</code> 包里还有 <code>solve_pnp</code>、<code>reprojection_error</code>、<code>find_fundamental_mat</code>、<code>stereo_disparity_bm</code> 与整图去畸变 <code>undistort</code>；完整列表见 <a href="api.html">API 参考</a>。">The same <code>calib3d</code> package also carries <code>solve_pnp</code>, <code>reprojection_error</code>, <code>find_fundamental_mat</code>, <code>stereo_disparity_bm</code> and the full-image <code>undistort</code>; see the <a href="api.html">API reference</a> for the complete list.</p>
+        </section>
+
+        <section class="chapter" id="ch-07" data-chapter="EXHIBIT 07">
+          <div class="ch-kicker" data-zh="第七章 · 跟踪与扫描线">Chapter 07 · Tracking and scanlines</div>
+          <h2 data-zh="跟踪、循线，<em>与视觉积分。</em>">Tracking, line following, <em>and vision integrals.</em></h2>
+          <p data-zh="<code>KalmanTracker2D</code> 维护 [x, y, vx, vy] 状态与协方差；<code>line_follow_offset</code> 在某条扫描带上找暗线或亮线相对中心的偏移；<code>integral_image</code> 与 <code>haar_like_response</code> 是传统检测器的两块积木。">A <code>KalmanTracker2D</code> keeps an <code>[x, y, vx, vy]</code> state and covariance; <code>line_follow_offset</code> measures how far a dark or bright track sits from the centre of a scanline band; <code>integral_image</code> and <code>haar_like_response</code> are the two building blocks under classic detectors.</p>
+          <div class="codeblock" data-label="vision.mbt">
+<pre data-lang="mbt">test "tracking and scanlines" {
+  let patch = @mooncv.Mat::zeros(24, 24, channels=1)
+  for y = 8; y &lt; 16; y = y + 1 {
+    for x = 8; x &lt; 16; x = x + 1 {
+      patch.set(y, x, 200.0)
+    }
+  }
+  let tracker = @mooncv.KalmanTracker2D::new(x0=10.0, y0=10.0)
+  let pred = tracker.predict()
+  assert_eq(pred.x, 10.0)
+  assert_eq(pred.y, 10.0)
+  let upd = tracker.update(12.0, 10.0)
+  assert_true(upd.x > 10.0)
+  let offset = @mooncv.line_follow_offset(patch, row_ratio=0.5, thresh=100.0)
+  assert_true(offset.abs() &lt; 0.2)
+  let integral = @mooncv.integral_image(patch)
+  assert_eq(integral.at(16, 16), 12800.0)
+  let response = @mooncv.haar_like_response(patch, 4, 4, 16, 16)
+  assert_eq(response, 0.0)
+}</pre>
+          </div>
+          <div class="codeblock out" data-label="real output · native">
+<pre>predict               = (10, 10)
+update(12, 10)        = (11.35, 10)
+line_follow_offset    = 0
+integral_image[16, 16] = 12800
+haar_like_response    = 0</pre>
+          </div>
+          <p data-zh="想继续深入？回到 <a href="index.html">总览页</a> 动手调检验台，或去 <a href="lab.html">实验台</a> 看 ORB 把两张错位的底片连起来。">Want to go further? Head back to the <a href="index.html">overview</a> and try the examination desk, or open the <a href="lab.html">matching bench</a> to watch ORB link two misaligned plates.</p>
+          <div class="chapter-links">
+            <a href="index.html">← Overview</a>
+            <a href="lab.html">Matching bench →</a>
+            <a href="api.html">API reference →</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img data-logo src="assets/logo.svg" data-logo-dark="assets/logo.svg" data-logo-light="assets/logo-light.svg" alt="">
+      <div><b data-zh="案子开始了。">The game is afoot.</b><span>mooncv · 221B Baker Street · Pure MoonBit Computer Vision</span></div>
+    </div>
+    <div class="foot-links"><a href="index.html" data-zh="总览">Overview</a><a href="guide.html" data-zh="指南">Guide</a><a href="lab.html" data-zh="实验台">Lab</a><a href="api.html">API</a><a href="https://mooncakes.io/docs/moonbitstack/mooncv">mooncakes</a><a href="https://github.com/moonbitstack/mooncv">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>
