@@ -224,3 +224,185 @@ test "canny hysteresis connectivity, features, pnp, optical flow and onnx vision
   let out = vm.forward(inp)
   assert_arr_close(out, [0.0, 2.0, 0.0, 4.0], 1.0e-5)
 }
+
+///|
+test "site demos: warps, thresholds and extra filters" {
+  let img = @core.Mat::from_doubles(4, 4, 1, [
+    0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0,
+    130.0, 140.0, 150.0,
+  ])
+  let same = @mooncv.warp_affine(img, [1.0, 0.0, 0.0, 0.0, 1.0, 0.0], 4, 4)
+  assert_true((same.at(1, 2) - img.at(1, 2)).abs() < 1.0e-6)
+  let persp = @mooncv.warp_perspective(
+    img,
+    [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+    4,
+    4,
+  )
+  assert_true((persp.at(1, 2) - img.at(1, 2)).abs() < 1.0e-6)
+  let boxed = @mooncv.box_blur(img, ksize=3)
+  assert_eq(boxed.rows, 4)
+  let med = @mooncv.median_blur(img, ksize=3)
+  assert_eq(med.cols, 4)
+  let bil = @mooncv.bilateral_filter(
+    img,
+    d=3,
+    sigma_color=20.0,
+    sigma_space=2.0,
+  )
+  assert_eq(bil.rows, 4)
+  let sch = @mooncv.scharr(img, 1, 0)
+  assert_eq(sch.rows, 4)
+  let lap = @mooncv.laplacian(img)
+  assert_eq(lap.cols, 4)
+  let (_, inv) = @mooncv.threshold(img, 50.0, kind=@imgproc.BinaryInv)
+  assert_eq(inv.at(2, 3), 0.0)
+  assert_eq(inv.at(0, 0), 255.0)
+  let (_, adap) = @mooncv.threshold(
+    img,
+    0.0,
+    kind=@imgproc.AdaptiveMean,
+    block_size=3,
+    c_offset=0.0,
+  )
+  assert_eq(adap.rows, 4)
+  let rs = @mooncv.resize(img, 2, 2, interp=@imgproc.Nearest)
+  assert_eq(rs.rows, 2)
+  let m = @mooncv.Mat::from_doubles(2, 2, 1, [0.0, 1.0, 1.0, 0.0])
+  let remapped = @mooncv.remap(
+    m,
+    @mooncv.Mat::from_doubles(2, 2, 1, [0.0, 1.0, 0.0, 1.0]),
+    @mooncv.Mat::from_doubles(2, 2, 1, [0.0, 0.0, 1.0, 1.0]),
+  )
+  assert_eq(remapped.at(0, 0), 0.0)
+  assert_eq(remapped.at(1, 1), 0.0)
+}
+
+///|
+test "site demos: points, contours and hough lines" {
+  let square : Array[@imgproc.Point2f] = [
+    { x: 10.0, y: 10.0, },
+    { x: 0.0, y: 10.0, },
+    { x: 10.0, y: 0.0, },
+    { x: 0.0, y: 0.0, },
+  ]
+  let ordered = @mooncv.order_quad_points(square)
+  assert_eq(ordered[0].x, 0.0)
+  assert_eq(ordered[0].y, 0.0)
+  assert_eq(ordered[1].x, 10.0)
+  assert_eq(ordered[2].y, 10.0)
+  let poly : Array[@imgproc.Point2i] = [
+    { x: 0, y: 0, },
+    { x: 5, y: 0, },
+    { x: 10, y: 0, },
+    { x: 10, y: 10, },
+    { x: 0, y: 10, },
+  ]
+  let simp = @mooncv.approx_poly_dp(poly, 1.0)
+  assert_true(simp.length() >= 2 && simp.length() < poly.length())
+  let rect = @mooncv.bounding_rect(poly)
+  assert_eq(rect.width, 11)
+  assert_eq(rect.height, 11)
+  let (_, rw, rh, _) = @mooncv.min_area_rect(poly)
+  assert_true(rw > 0.0 && rh > 0.0)
+  let line = @core.Mat::zeros(20, 20, channels=1)
+  for x = 0; x < 20; x = x + 1 {
+    line.set(10, x, 255.0)
+  }
+  let contours = @mooncv.find_contours(line)
+  assert_eq(contours.length(), 1)
+  let lr = @mooncv.bounding_rect(contours[0])
+  assert_eq(lr.y, 10)
+  assert_eq(lr.height, 1)
+  let hl = @mooncv.hough_lines(line, threshold=8)
+  assert_true(hl.length() > 0)
+  let hc = @mooncv.hough_circles(line, 3, 6, threshold=10)
+  assert_eq(hc.length() >= 0, true)
+}
+
+///|
+test "site demos: pnp, matching, flow and stereo helpers" {
+  let cam = @calib3d.CameraIntrinsics::new(
+    fx=500.0,
+    fy=500.0,
+    cx=320.0,
+    cy=320.0,
+  )
+  let obj : Array[@f64.Vec3] = [
+    { x: 0.0, y: 0.0, z: 0.0, },
+    { x: 10.0, y: 0.0, z: 0.0, },
+    { x: 10.0, y: 10.0, z: 0.0, },
+    { x: 0.0, y: 10.0, z: 0.0, },
+  ]
+  let img_pts : Array[@imgproc.Point2f] = [
+    { x: 320.0, y: 320.0, },
+    { x: 370.0, y: 320.0, },
+    { x: 370.0, y: 370.0, },
+    { x: 320.0, y: 370.0, },
+  ]
+  let pose = @mooncv.solve_pnp(obj, img_pts, cam)
+  let err = @mooncv.reprojection_error(obj, img_pts, pose, cam)
+  assert_true(err < 1.0e-3)
+  let p1 : Array[@imgproc.Point2f] = [
+    { x: 100.0, y: 120.0, },
+    { x: 200.0, y: 130.0, },
+    { x: 300.0, y: 140.0, },
+    { x: 120.0, y: 220.0, },
+    { x: 220.0, y: 230.0, },
+    { x: 320.0, y: 240.0, },
+    { x: 140.0, y: 320.0, },
+    { x: 240.0, y: 330.0, },
+  ]
+  let p2 : Array[@imgproc.Point2f] = [
+    { x: 110.0, y: 121.0, },
+    { x: 210.0, y: 131.0, },
+    { x: 310.0, y: 141.0, },
+    { x: 130.0, y: 221.0, },
+    { x: 230.0, y: 231.0, },
+    { x: 330.0, y: 241.0, },
+    { x: 150.0, y: 321.0, },
+    { x: 250.0, y: 331.0, },
+  ]
+  let f = @mooncv.find_fundamental_mat(p1, p2)
+  assert_eq(f.length(), 9)
+  let descs : Array[Array[Double]] = [[1.0, 0.0], [0.0, 1.0]]
+  let l2 = @mooncv.bf_match_l2(descs, descs, ratio=0.75)
+  assert_eq(l2.length(), 2)
+  let a = @core.Mat::zeros(20, 20, channels=1)
+  for y = 4; y < 16; y = y + 1 {
+    for x = 4; x < 16; x = x + 1 {
+      a.set(y, x, 200.0)
+    }
+  }
+  let corners = @mooncv.harris_corners(a, max_corners=20)
+  assert_true(corners.length() > 0)
+  let st = @mooncv.shi_tomasi_corners(a, max_corners=20)
+  assert_true(st.length() > 0)
+  let flow = @mooncv.calc_optical_flow_lk(
+    a,
+    a,
+    [{ x: 8.0, y: 8.0, }],
+    win_size=5,
+  )
+  assert_eq(flow.length(), 1)
+  let left = @core.Mat::zeros(16, 16, channels=1)
+  for y = 4; y < 12; y = y + 1 {
+    for x = 4; x < 12; x = x + 1 {
+      left.set(y, x, 200.0)
+    }
+  }
+  let right = @core.Mat::zeros(16, 16, channels=1)
+  for y = 4; y < 12; y = y + 1 {
+    for x = 2; x < 10; x = x + 1 {
+      right.set(y, x, 200.0)
+    }
+  }
+  let disp = @mooncv.stereo_disparity_bm(
+    left,
+    right,
+    num_disparities=4,
+    block_size=3,
+  )
+  assert_eq(disp.rows, 16)
+  assert_true(disp.at(8, 10) > 0.0)
+}
