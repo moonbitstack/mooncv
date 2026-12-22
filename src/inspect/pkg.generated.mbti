@@ -30,6 +30,22 @@ pub(all) struct Chord {
   x1 : Int32
 }
 
+#derive(@debug.Debug)
+pub(all) struct MatchHit {
+  x : Int32
+  y : Int32
+  score : Double
+}
+
+pub struct NccModel {
+  w : Int32
+  h : Int32
+  centered : Array[Double]
+  norm : Double
+}
+pub fn NccModel::create(@core.Mat) -> Self raise @core.Refused
+pub fn NccModel::find(Self, @core.Mat) -> MatchHit raise @core.Refused
+
 #derive(Eq, @debug.Debug)
 pub struct Region {
   chords : Array[Chord]
@@ -41,12 +57,31 @@ pub fn Region::intersect(Self, Self) -> Self
 pub fn Region::subtract(Self, Self) -> Self
 pub fn Region::union(Self, Self) -> Self
 
+pub struct ShapeModel {
+  points : Array[(Int32, Int32, Double, Double)]
+  w : Int32
+  h : Int32
+}
+pub fn ShapeModel::create(@core.Mat, min_mag? : Double) -> Self raise @core.Refused
+pub fn ShapeModel::find(Self, @core.Mat) -> MatchHit raise @core.Refused
+
 #derive(Eq, @debug.Debug)
 pub(all) struct SubpixPoint {
   x : Double
   y : Double
   response : Double
 }
+
+pub struct VariationModel {
+  rows : Int32
+  cols : Int32
+  mean : Array[Double]
+  var_sum : Array[Double]
+  mut count : Int32
+}
+pub fn VariationModel::compare(Self, @core.Mat, abs_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
+pub fn VariationModel::new(Int32, Int32) -> Self
+pub fn VariationModel::train(Self, @core.Mat) -> Unit raise @core.Refused
 
 // Type aliases
 

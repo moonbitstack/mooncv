@@ -2,23 +2,57 @@
 package "moonbitstack/mooncv/photo"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
 }
 
 // Values
+pub fn align_exposures(Array[@core.Mat], max_shift? : Int32) -> Array[@core.Mat] raise @core.Refused
+
+pub fn align_mtb(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32) raise @core.Refused
+
+pub fn decolor(@core.Mat) -> @core.Mat raise @core.Refused
+
 pub fn focus_score(@core.Mat) -> Double raise @core.Refused
+
+pub fn grayworld_wb(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn inpaint_diffuse(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn merge_mertens(Array[@core.Mat], sigma? : Double) -> @core.Mat raise @core.Refused
+
 pub fn mse(@core.Mat, @core.Mat) -> Double raise @core.Refused
+
+pub fn nl_means(@core.Mat, h_param? : Double, patch_radius? : Int32, search_radius? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn oil_paint(@core.Mat, radius? : Int32, levels? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn psnr(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
 
+pub fn richardson_lucy(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn rolling_ball(@core.Mat, radius? : Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
+
+pub fn simple_wb(@core.Mat) -> @core.Mat raise @core.Refused
+
 pub fn ssim(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
+
+pub fn tonemap_drago(@core.Mat, bias? : Double) -> @core.Mat raise @core.Refused
+
+pub fn tonemap_reinhard(@core.Mat, gamma? : Double) -> @core.Mat raise @core.Refused
+
+pub fn tv_denoise(@core.Mat, weight? : Double, iters? : Int32) -> @core.Mat raise @core.Refused
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct ColorCardModel {
+  matrix : Array[Double]
+}
+pub fn ColorCardModel::apply(Self, @core.Mat) -> @core.Mat raise @core.Refused
+pub fn ColorCardModel::fit(Array[(Double, Double, Double)], Array[(Double, Double, Double)]) -> Self raise @core.Refused
+pub fn ColorCardModel::rmse(Self, Array[(Double, Double, Double)], Array[(Double, Double, Double)]) -> Double
 
 // Type aliases
 

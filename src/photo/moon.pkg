@@ -1,4 +1,6 @@
 import {
   "moonbitlang/core/math",
   "moonbitstack/mooncv/core",
+  "moonbitstack/moonvec",
+  "moonbitstack/moonvec/linalg",
 }

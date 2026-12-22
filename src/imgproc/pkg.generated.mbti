@@ -8,6 +8,10 @@ import {
 }
 
 // Values
+pub fn accumulate(@core.Mat, @core.Mat) -> Unit raise @core.Refused
+
+pub fn accumulate_weighted(@core.Mat, @core.Mat, alpha? : Double) -> Unit raise @core.Refused
+
 pub fn approx_poly_dp(Array[Point2i], Double, closed? : Bool) -> Array[Point2i]
 
 pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -> @core.Mat raise @core.Refused
@@ -22,6 +26,8 @@ pub fn canny(@core.Mat, Double, Double) -> @core.Mat raise @core.Refused
 
 pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
 
+pub fn delaunay_2d(Array[Point2f]) -> Array[Tri2d]
+
 pub fn dist_transform_l2(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn emd_1d(ArrayView[Double], ArrayView[Double]) -> Double
@@ -30,6 +36,8 @@ pub fn equalize_hist(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn find_contours(@core.Mat) -> Array[Array[Point2i]] raise @core.Refused
 
+pub fn frangi_vesselness(@core.Mat, beta? : Double, c? : Double) -> @core.Mat raise @core.Refused
+
 pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
 
 pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
@@ -37,6 +45,14 @@ pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
 pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
 pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -> Array[(Double, Double, Int32)] raise @core.Refused
+
+pub fn in_circumcircle(Point2f, Point2f, Point2f, Point2f) -> Bool
+
+pub fn integral2(@core.Mat) -> (@core.Mat, @core.Mat) raise @core.Refused
+
+pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn integral_tilted(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn laplacian(@core.Mat) -> @core.Mat raise @core.Refused
 
@@ -51,6 +67,8 @@ pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -> @core.Mat raise @cor
 pub fn niblack_threshold(@core.Mat, radius? : Int32, k? : Double) -> @core.Mat raise @core.Refused
 
 pub fn order_quad_points(Array[Point2f]) -> Array[Point2f] raise @core.Refused
+
+pub fn rect_sum(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
 
 pub fn rectify_document(@core.Mat, Array[Point2f], Int32, Int32) -> @core.Mat raise @core.Refused
 
@@ -122,6 +140,13 @@ pub(all) enum ThreshKind {
   BinaryInv
   Otsu
   AdaptiveMean
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tri2d {
+  a : Int32
+  b : Int32
+  c : Int32
 }
 
 // Type aliases

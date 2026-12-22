@@ -15,6 +15,8 @@ pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) 
 
 pub fn d_hash(@core.Mat) -> UInt64 raise @core.Refused
 
+pub fn detect_segments(@core.Mat, min_len? : Int32, grad_thresh? : Double) -> Array[LineSeg] raise @core.Refused
+
 pub fn fast_detect(@core.Mat, threshold? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
 
 pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[DMatch]
@@ -22,6 +24,8 @@ pub fn flann_match(Array[Array[Double]], Array[Array[Double]], ratio? : Double) 
 pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
 
 pub fn hash_distance(UInt64, UInt64) -> Int32
+
+pub fn line_descriptor(@core.Mat, LineSeg) -> UInt64 raise @core.Refused
 
 pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
 
@@ -47,6 +51,16 @@ pub(all) struct KeyPoint {
   angle : Double
   response : Double
   octave : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct LineSeg {
+  x1 : Double
+  y1 : Double
+  x2 : Double
+  y2 : Double
+  length : Double
+  angle : Double
 }
 
 // Type aliases

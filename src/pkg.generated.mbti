@@ -6,6 +6,7 @@ import {
   "moonbitstack/mooncv/core",
   "moonbitstack/mooncv/features",
   "moonbitstack/mooncv/imgproc",
+  "moonbitstack/mooncv/video",
   "moonbitstack/mooncv/vision",
   "moonbitstack/moonmath/f64",
   "moonbitstack/moontile/kernel",
@@ -117,7 +118,7 @@ pub using @core {type Depth}
 
 pub using @imgproc {type Interp}
 
-pub using @vision {type KalmanTracker2D}
+pub using @video {type KalmanTracker2D}
 
 pub using @features {type KeyPoint}
 

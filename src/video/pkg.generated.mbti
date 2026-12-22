@@ -3,6 +3,7 @@ package "moonbitstack/mooncv/video"
 
 import {
   "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/imgproc",
 }
 
 // Values
@@ -10,13 +11,31 @@ pub fn decode_flo(BytesView) -> @core.Mat raise @core.Refused
 
 pub fn encode_flo(@core.Mat) -> Bytes raise @core.Refused
 
+pub fn flow_block(@core.Mat, @core.Mat, radius? : Int32, patch? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
+
+pub fn mean_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Int32, Int32) raise @core.Refused
+
 pub fn smooth_trajectory(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
 
 pub fn stabilization_offsets(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
 
+pub fn update_mhi(@core.Mat, @core.Mat, timestamp~ : Double, duration? : Double) -> Unit raise @core.Refused
+
 // Errors
 
 // Types and methods
+pub struct BgModel {
+  rows : Int32
+  cols : Int32
+  mean : Array[Double]
+  variance : Array[Double]
+  mut initialized : Bool
+}
+pub fn BgModel::apply(Self, @core.Mat, alpha? : Double, var_thresh? : Double) -> @core.Mat raise @core.Refused
+pub fn BgModel::new(Int32, Int32) -> Self
+
 pub struct ByteTracker {
   high_thresh : Double
   low_thresh : Double
@@ -27,6 +46,16 @@ pub struct ByteTracker {
 }
 pub fn ByteTracker::new(high_thresh? : Double, low_thresh? : Double, iou_thresh? : Double, max_age? : Int32) -> Self
 pub fn ByteTracker::update(Self, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+
+pub struct KalmanTracker2D {
+  state : Array[Double]
+  cov : Array[Double]
+  q_noise : Double
+  r_noise : Double
+}
+pub fn KalmanTracker2D::new(x0? : Double, y0? : Double, q_noise? : Double, r_noise? : Double) -> Self
+pub fn KalmanTracker2D::predict(Self, dt? : Double) -> @imgproc.Point2f
+pub fn KalmanTracker2D::update(Self, Double, Double) -> @imgproc.Point2f
 
 // Type aliases
 

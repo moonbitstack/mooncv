@@ -2,19 +2,45 @@
 package "moonbitstack/mooncv/aug"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
 }
 
 // Values
 pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -> @core.Mat raise @core.Refused
 
+pub fn crop_sample(Sample, Int32, Int32, Int32, Int32) -> Sample raise @core.Refused
+
 pub fn cutmix(@core.Mat, @core.Mat, Int32, Int32, Int32, Int32) -> @core.Mat raise @core.Refused
 
+pub fn flip_h(Sample) -> Sample raise @core.Refused
+
+pub fn flip_v(Sample) -> Sample raise @core.Refused
+
 pub fn mixup(@core.Mat, @core.Mat, Double) -> @core.Mat raise @core.Refused
+
+pub fn mosaic4(Sample, Sample, Sample, Sample) -> Sample raise @core.Refused
+
+pub fn replay_sample(Sample, Replay) -> Sample raise @core.Refused
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct Replay {
+  flip_h : Bool
+  flip_v : Bool
+  crop : (Int32, Int32, Int32, Int32)?
+}
+pub fn Replay::identity() -> Self
+
+pub(all) struct Sample {
+  image : @core.Mat
+  mask : @core.Mat?
+  boxes : Array[@core.DetBox]
+  keypoints : Array[(Double, Double)]
+}
+pub fn Sample::new(@core.Mat, mask? : @core.Mat, boxes? : Array[@core.DetBox], keypoints? : Array[(Double, Double)]) -> Self
 
 // Type aliases
 

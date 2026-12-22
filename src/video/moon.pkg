@@ -1,4 +1,5 @@
 import {
   "moonbitstack/mooncv/core",
   "moonbitstack/mooncv/detect",
+  "moonbitstack/mooncv/imgproc",
 }

@@ -2,6 +2,7 @@
 package "moonbitstack/mooncv/detect"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
 }
 
@@ -11,6 +12,8 @@ pub fn coco_to_xyxy(Double, Double, Double, Double, score? : Double, class_id? :
 pub fn gf256_exp(Int32) -> Int32
 
 pub fn gf256_mul(Int32, Int32) -> Int32
+
+pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
 
 pub fn iou_xyxy(@core.DetBox, @core.DetBox) -> Double
 
@@ -33,6 +36,38 @@ pub fn yolo_to_xyxy(Double, Double, Double, Double, Double, Double, score? : Dou
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct Cascade {
+  win_w : Int32
+  win_h : Int32
+  stages : Array[HaarStage]
+}
+pub fn Cascade::detect_sat(Self, @core.Mat, step? : Int32, class_id? : Int32) -> Array[@core.DetBox] raise @core.Refused
+pub fn Cascade::eval_at(Self, @core.Mat, Int32, Int32) -> Bool raise @core.Refused
+pub fn Cascade::new(win_w~ : Int32, win_h~ : Int32, Array[HaarStage]) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct HaarRect {
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  weight : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct HaarStage {
+  stumps : Array[HaarStump]
+  threshold : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct HaarStump {
+  rects : Array[HaarRect]
+  threshold : Double
+  left_val : Double
+  right_val : Double
+}
 
 // Type aliases
 

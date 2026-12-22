@@ -1,6 +1,9 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/detect",
   "moonbitstack/mooncv/imgproc",
+  "moonbitstack/mooncv/video",
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/cpu" @ggml_cpu,
   "moonbitstack/moonggml/sched",

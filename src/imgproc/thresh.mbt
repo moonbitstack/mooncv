@@ -80,3 +80,111 @@ pub fn niblack_threshold(
   }
   out
 }
+
+///|
+pub fn threshold(
+  src : @core.Mat,
+  thresh : Double,
+  max_val~ : Double = 255.0,
+  kind~ : ThreshKind = Binary,
+  block_size~ : Int32 = 11,
+  c_offset~ : Double = 2.0,
+) -> (Double, @core.Mat) raise @core.Refused {
+  let gray = if src.channels == 1 {
+    src
+  } else {
+    @core.cvt_color(src, @core.Rgb, @core.Gray)
+  }
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  let dst = @core.Mat::zeros(gray.rows, gray.cols, channels=1, depth=@core.U8)
+  match kind {
+    Binary => {
+      for y = 0; y < h; y = y + 1 {
+        for x = 0; x < w; x = x + 1 {
+          dst.set(y, x, if gray.at(y, x) > thresh { max_val } else { 0.0 })
+        }
+      }
+      (thresh, dst)
+    }
+    BinaryInv => {
+      for y = 0; y < h; y = y + 1 {
+        for x = 0; x < w; x = x + 1 {
+          dst.set(y, x, if gray.at(y, x) > thresh { 0.0 } else { max_val })
+        }
+      }
+      (thresh, dst)
+    }
+    Otsu => {
+      let hist = Array::make(256, 0.0)
+      let total = (h * w).to_double()
+      for y = 0; y < h; y = y + 1 {
+        for x = 0; x < w; x = x + 1 {
+          let b = clamp_i(gray.at(y, x).round().to_int(), 256)
+          hist[b] = hist[b] + 1.0
+        }
+      }
+      let mut sum_all = 0.0
+      for t = 0; t < 256; t = t + 1 {
+        sum_all = sum_all + t.to_double() * hist[t]
+      }
+      let mut sum_b = 0.0
+      let mut w_b = 0.0
+      let mut best_var = -1.0
+      let mut best_t = 0
+      for t = 0; t < 256; t = t + 1 {
+        w_b = w_b + hist[t]
+        if w_b == 0.0 {
+          continue
+        }
+        let w_f = total - w_b
+        if w_f == 0.0 {
+          break
+        }
+        sum_b = sum_b + t.to_double() * hist[t]
+        let m_b = sum_b / w_b
+        let m_f = (sum_all - sum_b) / w_f
+        let v = w_b * w_f * (m_b - m_f) * (m_b - m_f)
+        if v > best_var {
+          best_var = v
+          best_t = t
+        }
+      }
+      let bt = best_t.to_double()
+      for y = 0; y < h; y = y + 1 {
+        for x = 0; x < w; x = x + 1 {
+          dst.set(y, x, if gray.at(y, x) > bt { max_val } else { 0.0 })
+        }
+      }
+      (bt, dst)
+    }
+    AdaptiveMean => {
+      let half = block_size.to_int() / 2
+      for y = 0; y < h; y = y + 1 {
+        for x = 0; x < w; x = x + 1 {
+          let mut s = 0.0
+          let mut cnt = 0
+          for ky = -half; ky <= half; ky = ky + 1 {
+            let sy = clamp_i(y + ky, h)
+            for kx = -half; kx <= half; kx = kx + 1 {
+              let sx = clamp_i(x + kx, w)
+              s = s + gray.at(sy, sx)
+              cnt = cnt + 1
+            }
+          }
+          let mean = s / cnt.to_double()
+          dst.set(
+            y,
+            x,
+            if gray.at(y, x) > mean - c_offset {
+              max_val
+            } else {
+              0.0
+            },
+          )
+        }
+      }
+      (0.0, dst)
+    }
+  }
+}

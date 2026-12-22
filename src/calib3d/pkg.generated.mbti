@@ -9,9 +9,17 @@ import {
 }
 
 // Values
+pub fn align_ecc_shift(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32, Double) raise @core.Refused
+
+pub fn consensus_score(Array[Double], UsacConfig) -> (Int32, Double)
+
+pub fn ecc_score(@core.Mat, @core.Mat) -> Double raise @core.Refused
+
 pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> Array[Double] raise @core.Refused
 
 pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -> (Array[Double], Array[Bool]) raise @core.Refused
+
+pub fn fit_line_usac(Array[(Double, Double)], cfg? : UsacConfig) -> ((Double, Double, Double), Array[Bool])
 
 pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics) -> Double raise @core.Refused
 
@@ -45,6 +53,20 @@ pub(all) struct Pose {
   rvec : @f64.Vec3
   tvec : @f64.Vec3
   rmat : Array[Double]
+}
+
+#derive(@debug.Debug)
+pub(all) struct UsacConfig {
+  score : UsacScore
+  threshold : Double
+  max_iters : Int32
+}
+pub fn UsacConfig::default(threshold? : Double, max_iters? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum UsacScore {
+  Ransac
+  Magsac
 }
 
 // Type aliases

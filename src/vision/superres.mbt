@@ -1,0 +1,88 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Seamless Hann-windowed overlapping tile blending for tiled super-resolution.
+
+///|
+/// Computes a 2D separable Hann weight in `(0, 1]` at `(y, x)` within a tile of
+/// height `th` and width `tw`.
+fn hann2d(y : Int32, x : Int32, th : Int32, tw : Int32) -> Double {
+  let pi = 3.141592653589793
+  let wy = if th > 1 {
+    0.5 * (1.0 - @math.cos(2.0 * pi * y.to_double() / (th - 1).to_double()))
+  } else {
+    1.0
+  }
+  let wx = if tw > 1 {
+    0.5 * (1.0 - @math.cos(2.0 * pi * x.to_double() / (tw - 1).to_double()))
+  } else {
+    1.0
+  }
+  let w = wy * wx
+  if w > 1.0e-4 {
+    w
+  } else {
+    1.0e-4
+  }
+}
+
+///|
+/// Merges overlapping super-resolved tiles `(x0, y0, tile)` into an
+/// `out_h x out_w` image using smooth 2D Hann-window feathering.
+pub fn blend_tiles(
+  out_h : Int32,
+  out_w : Int32,
+  channels : Int32,
+  tiles : Array[(Int32, Int32, @core.Mat)],
+) -> @core.Mat raise @core.Refused {
+  let h = out_h.to_int()
+  let w = out_w.to_int()
+  let ch = channels.to_int()
+  let acc = Array::make(h * w * ch, 0.0)
+  let wsum = Array::make(h * w, 0.0)
+  for t in tiles {
+    let ox = t.0.to_int()
+    let oy = t.1.to_int()
+    let tile = t.2
+    let th = tile.rows.to_int()
+    let tw = tile.cols.to_int()
+    for ty in 0..<th {
+      let y = oy + ty
+      if y < 0 || y >= h {
+        continue
+      }
+      for tx in 0..<tw {
+        let x = ox + tx
+        if x < 0 || x >= w {
+          continue
+        }
+        let wt = hann2d(ty, tx, th, tw)
+        let idx = y * w + x
+        wsum[idx] = wsum[idx] + wt
+        for c in 0..<ch {
+          acc[idx * ch + c] = acc[idx * ch + c] + wt * tile.at(ty, tx, c~)
+        }
+      }
+    }
+  }
+  let out = @core.Mat::zeros(out_h, out_w, channels=ch, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let idx = y * w + x
+      let denom = wsum[idx]
+      for c in 0..<ch {
+        out.set(
+          y,
+          x,
+          if denom > 0.0 {
+            acc[idx * ch + c] / denom
+          } else {
+            0.0
+          },
+          c~,
+        )
+      }
+    }
+  }
+  out
+}
