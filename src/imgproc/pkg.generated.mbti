@@ -16,9 +16,17 @@ pub fn bounding_rect(Array[Point2i]) -> Rect
 
 pub fn box_blur(@core.Mat, ksize? : Int32, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
 
+pub fn calc_hist(@core.Mat, bins? : Int32) -> Array[Int32] raise @core.Refused
+
 pub fn canny(@core.Mat, Double, Double) -> @core.Mat raise @core.Refused
 
 pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
+
+pub fn dist_transform_l2(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn emd_1d(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn equalize_hist(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn find_contours(@core.Mat) -> Array[Array[Point2i]] raise @core.Refused
 
@@ -40,6 +48,8 @@ pub fn min_area_rect(Array[Point2i]) -> (Point2f, Double, Double, Double)
 
 pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn niblack_threshold(@core.Mat, radius? : Int32, k? : Double) -> @core.Mat raise @core.Refused
+
 pub fn order_quad_points(Array[Point2f]) -> Array[Point2f] raise @core.Refused
 
 pub fn rectify_document(@core.Mat, Array[Point2f], Int32, Int32) -> @core.Mat raise @core.Refused
@@ -47,6 +57,8 @@ pub fn rectify_document(@core.Mat, Array[Point2f], Int32, Int32) -> @core.Mat ra
 pub fn remap(@core.Mat, @core.Mat, @core.Mat, interp? : Interp) -> @core.Mat raise @core.Refused
 
 pub fn resize(@core.Mat, Int32, Int32, interp? : Interp) -> @core.Mat raise @core.Refused
+
+pub fn sauvola_threshold(@core.Mat, radius? : Int32, k? : Double, r? : Double) -> @core.Mat raise @core.Refused
 
 pub fn scharr(@core.Mat, Int32, Int32) -> @core.Mat raise @core.Refused
 

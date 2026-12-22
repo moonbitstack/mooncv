@@ -1,0 +1,4 @@
+import {
+  "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/detect",
+}

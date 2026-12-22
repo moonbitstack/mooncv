@@ -11,9 +11,13 @@ import {
   "moonbitstack/mooncv/calib3d",
   "moonbitstack/mooncv/core",
   "moonbitstack/mooncv/detect",
+  "moonbitstack/mooncv/features",
   "moonbitstack/mooncv/imgproc",
   "moonbitstack/mooncv/inspect",
   "moonbitstack/mooncv/photo",
+  "moonbitstack/mooncv/recon",
+  "moonbitstack/mooncv/stitch",
+  "moonbitstack/mooncv/video",
   "moonbitstack/moonmath/f64",
   "moonbitstack/moononnx/proto" @onnx_proto,
 } for "test"

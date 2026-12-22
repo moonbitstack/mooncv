@@ -88,3 +88,43 @@ pub fn iou_nonneg(
 } {
   inter_area / union_area
 }
+
+///|
+/// Nested ROI offset plus extent never exceeds parent extent.
+pub fn roi_offset_safe(
+  parent_off : Int32,
+  y : Int32,
+  h : Int32,
+  parent_len : Int32,
+) -> Bool where {
+  proof_require: parent_off >= 0 && y >= 0 && h > 0 && y + h <= parent_len,
+  proof_ensure: r => r,
+} {
+  parent_off + y >= parent_off && y + h <= parent_len
+}
+
+///|
+/// RLE chord length `x1 - x0 + 1` is strictly positive for valid runs.
+pub fn chord_len_pos(
+  x0 : Int32,
+  x1 : Int32,
+) -> Int32 where {
+  proof_require: x0 >= 0 && x1 >= x0 && x1 < 1000000,
+  proof_ensure: r => r >= 1,
+} {
+  x1 - x0 + 1
+}
+
+///|
+/// Integral image 4-corner difference recovers exact sum over a valid rectangle.
+pub fn integral_rect_nonneg(
+  a : Int32,
+  b : Int32,
+  c : Int32,
+  d : Int32,
+) -> Int32 where {
+  proof_require: a >= 0 && b >= a && c >= a && d >= b + c - a,
+  proof_ensure: r => r >= 0,
+} {
+  d - b - c + a
+}

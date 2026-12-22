@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/video"
+
+import {
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn decode_flo(BytesView) -> @core.Mat raise @core.Refused
+
+pub fn encode_flo(@core.Mat) -> Bytes raise @core.Refused
+
+pub fn smooth_trajectory(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
+
+pub fn stabilization_offsets(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
+
+// Errors
+
+// Types and methods
+pub struct ByteTracker {
+  high_thresh : Double
+  low_thresh : Double
+  iou_thresh : Double
+  max_age : Int32
+  mut next_id : Int32
+  tracks : Array[(Int32, @core.DetBox, Int32)]
+}
+pub fn ByteTracker::new(high_thresh? : Double, low_thresh? : Double, iou_thresh? : Double, max_age? : Int32) -> Self
+pub fn ByteTracker::update(Self, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+
+// Type aliases
+
+// Traits

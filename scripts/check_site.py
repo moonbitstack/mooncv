@@ -43,6 +43,9 @@ PACKAGES = [
     ("moonbitstack/mooncv/detect", "src/detect", "detect"),
     ("moonbitstack/mooncv/inspect", "src/inspect", "inspect"),
     ("moonbitstack/mooncv/aug", "src/aug", "aug"),
+    ("moonbitstack/mooncv/recon", "src/recon", "recon"),
+    ("moonbitstack/mooncv/stitch", "src/stitch", "stitch"),
+    ("moonbitstack/mooncv/video", "src/video", "video"),
     ("moonbitstack/mooncv/laws", "src/laws", "laws"),
 ]
 

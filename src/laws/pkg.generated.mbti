@@ -2,15 +2,21 @@
 package "moonbitstack/mooncv/laws"
 
 // Values
+pub fn chord_len_pos(Int32, Int32) -> Int32
+
 pub fn clamp_coord(Int32, Int32) -> Int32
 
 pub fn clamp_u8_val(Int32) -> Int32
+
+pub fn integral_rect_nonneg(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn iou_nonneg(Int32, Int32) -> Int32
 
 pub fn linear_index(Int32, Int32, Int32, Int32, Int32) -> Int32
 
 pub fn reflect_coord(Int32, Int32) -> Int32
+
+pub fn roi_offset_safe(Int32, Int32, Int32, Int32) -> Bool
 
 // Errors
 

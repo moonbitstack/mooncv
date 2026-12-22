@@ -85,6 +85,27 @@ PACKAGES = [
         "确定性种子图像增强原语：MixUp、CutMix 与高斯噪声。",
     ),
     (
+        "moonbitstack/mooncv/recon",
+        "src/recon",
+        "recon",
+        "3D PointCloud, rigid ICP alignment, 1D phase unwrapping, and photometric stereo normals.",
+        "三维点云、刚体 ICP 配准、一维相位解包裹与光度立体法向估计。",
+    ),
+    (
+        "moonbitstack/mooncv/stitch",
+        "src/stitch",
+        "stitch",
+        "Cylindrical and spherical panorama projection warpers and feather seam blending.",
+        "柱面/球面全景投影与羽化接缝融合。",
+    ),
+    (
+        "moonbitstack/mooncv/video",
+        "src/video",
+        "video",
+        "Middlebury .flo codec, two-stage ByteTracker MOT, and trajectory smoothing stabilization.",
+        "Middlebury .flo 编解码、二阶段 ByteTracker 多目标跟踪与轨迹平滑稳像。",
+    ),
+    (
         "moonbitstack/mooncv/laws",
         "src/laws",
         "laws",

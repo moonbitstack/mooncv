@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/stitch"
+
+import {
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn feather_blend_x(@core.Mat, @core.Mat, Int32) -> @core.Mat raise @core.Refused
+
+pub fn warp_cylindrical(Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn warp_spherical(Double, Double, Double, Double, Double) -> (Double, Double)
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

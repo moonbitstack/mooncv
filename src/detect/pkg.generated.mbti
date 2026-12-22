@@ -6,11 +6,29 @@ import {
 }
 
 // Values
+pub fn coco_to_xyxy(Double, Double, Double, Double, score? : Double, class_id? : Int32) -> @core.DetBox
+
+pub fn gf256_exp(Int32) -> Int32
+
+pub fn gf256_mul(Int32, Int32) -> Int32
+
 pub fn iou_xyxy(@core.DetBox, @core.DetBox) -> Double
 
 pub fn merge_nmm(ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[@core.DetBox]
 
 pub fn nms_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double, class_aware? : Bool) -> Array[Int32]
+
+pub fn rs_encode(ArrayView[Byte], Int32) -> Array[Byte]
+
+pub fn rs_syndromes(ArrayView[Byte], Int32) -> Array[Int32]
+
+pub fn rs_verify(ArrayView[Byte], Int32) -> Bool
+
+pub fn xyxy_to_coco(@core.DetBox) -> (Double, Double, Double, Double)
+
+pub fn xyxy_to_yolo(@core.DetBox, Double, Double) -> (Double, Double, Double, Double)
+
+pub fn yolo_to_xyxy(Double, Double, Double, Double, Double, Double, score? : Double, class_id? : Int32) -> @core.DetBox
 
 // Errors
 

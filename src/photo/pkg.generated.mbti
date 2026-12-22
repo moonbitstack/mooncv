@@ -8,6 +8,8 @@ import {
 // Values
 pub fn focus_score(@core.Mat) -> Double raise @core.Refused
 
+pub fn inpaint_diffuse(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn mse(@core.Mat, @core.Mat) -> Double raise @core.Refused
 
 pub fn psnr(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused

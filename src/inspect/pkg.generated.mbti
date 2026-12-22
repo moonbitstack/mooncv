@@ -7,10 +7,22 @@ import {
 }
 
 // Values
+pub fn edges_sub_pix(@core.Mat, thresh? : Double) -> Array[SubpixPoint] raise @core.Refused
+
+pub fn measure_edge_pairs(ArrayView[Double], min_amp? : Double) -> Array[CaliperPair]
+
+pub fn subpix_peak_1d(ArrayView[Double], Int32) -> Double
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CaliperPair {
+  first : Double
+  second : Double
+  width : Double
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Chord {
   row : Int32
@@ -28,6 +40,13 @@ pub fn Region::from_mask(@core.Mat, thresh? : Double) -> Self raise @core.Refuse
 pub fn Region::intersect(Self, Self) -> Self
 pub fn Region::subtract(Self, Self) -> Self
 pub fn Region::union(Self, Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SubpixPoint {
+  x : Double
+  y : Double
+  response : Double
+}
 
 // Type aliases
 

@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/recon"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn icp_align(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -> IcpResult raise @core.Refused
+
+pub fn photometric_normal(Double, Double, Double) -> (Point3d, Double)
+
+pub fn unwrap_phase_1d(ArrayView[Double]) -> Array[Double]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct IcpResult {
+  translation : Point3d
+  rmse : Double
+  iterations : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Point3d {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn Point3d::new(Double, Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct PointCloud {
+  points : Array[Point3d]
+}
+pub fn PointCloud::centroid(Self) -> Point3d
+pub fn PointCloud::len(Self) -> Int32
+pub fn PointCloud::new(Array[Point3d]) -> Self
+pub fn PointCloud::to_ply_ascii(Self) -> String
+pub fn PointCloud::voxel_downsample(Self, Double) -> Self raise @core.Refused
+
+// Type aliases
+
+// Traits
