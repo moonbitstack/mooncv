@@ -7,9 +7,13 @@ import {
 }
 
 import {
+  "moonbitstack/mooncv/aug",
   "moonbitstack/mooncv/calib3d",
   "moonbitstack/mooncv/core",
+  "moonbitstack/mooncv/detect",
   "moonbitstack/mooncv/imgproc",
+  "moonbitstack/mooncv/inspect",
+  "moonbitstack/mooncv/photo",
   "moonbitstack/moonmath/f64",
   "moonbitstack/moononnx/proto" @onnx_proto,
 } for "test"

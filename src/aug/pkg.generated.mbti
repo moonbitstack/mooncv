@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/aug"
+
+import {
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -> @core.Mat raise @core.Refused
+
+pub fn cutmix(@core.Mat, @core.Mat, Int32, Int32, Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn mixup(@core.Mat, @core.Mat, Double) -> @core.Mat raise @core.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

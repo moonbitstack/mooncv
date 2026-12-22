@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/cmp",
   "moonbitlang/core/debug",
+  "moonbitlang/core/math",
   "moonbitstack/moonimage/raster",
   "moonbitstack/moonrgba",
   "moonbitstack/moonvec",

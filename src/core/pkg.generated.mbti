@@ -9,7 +9,59 @@ import {
 }
 
 // Values
+pub fn absdiff(Mat, Mat) -> Mat raise Refused
+
+pub fn add_mat(Mat, Mat) -> Mat raise Refused
+
+pub fn add_weighted(Mat, Double, Mat, Double, gamma? : Double) -> Mat raise Refused
+
+pub fn adjust_gamma(Mat, Double) -> Mat raise Refused
+
+pub fn autocontrast(Mat) -> Mat raise Refused
+
+pub fn bayer_rggb_to_rgb(Mat) -> Mat raise Refused
+
+pub fn cart_to_polar(Mat, Mat) -> (Mat, Mat) raise Refused
+
+pub fn count_nonzero(Mat) -> Int32
+
 pub fn cvt_color(Mat, ColorSpace, ColorSpace) -> Mat raise Refused
+
+pub fn draw_circle(Mat, Int32, Int32, Int32, ArrayView[Double], fill? : Bool) -> Unit raise Refused
+
+pub fn draw_line(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit raise Refused
+
+pub fn draw_rect(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit raise Refused
+
+pub fn i420_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
+
+pub fn in_range(Mat, ArrayView[Double], ArrayView[Double]) -> Mat raise Refused
+
+pub fn kmeans(ArrayView[Array[Double]], Int32, max_iters? : Int32) -> (Array[Int32], Array[Array[Double]]) raise Refused
+
+pub fn mahalanobis(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double raise Refused
+
+pub fn mean_std(Mat) -> (Double, Double)
+
+pub fn min_max_loc(Mat) -> (Double, Double, Int32, Int32, Int32, Int32) raise Refused
+
+pub fn montage(ArrayView[Mat], Int32, Int32) -> Mat raise Refused
+
+pub fn nv12_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
+
+pub fn patch_nans(Mat, val? : Double) -> Mat raise Refused
+
+pub fn polar_to_cart(Mat, Mat) -> (Mat, Mat) raise Refused
+
+pub fn posterize(Mat, Int32) -> Mat raise Refused
+
+pub fn solarize(Mat, thresh? : Double) -> Mat raise Refused
+
+pub fn sub_mat(Mat, Mat) -> Mat raise Refused
+
+pub fn sum_elems(Mat) -> Double
+
+pub fn yuyv_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -23,6 +75,12 @@ pub(all) suberror Refused {
 pub impl Show for Refused
 
 // Types and methods
+pub struct BoxAnnotator {
+  color : Array[Double]
+}
+pub fn BoxAnnotator::new(color? : Array[Double]) -> Self
+pub impl Annotator for BoxAnnotator
+
 #derive(Eq, @debug.Debug)
 pub(all) enum ColorSpace {
   Rgb
@@ -42,6 +100,30 @@ pub(all) enum Depth {
   F32
   F64
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DetBox {
+  x1 : Double
+  y1 : Double
+  x2 : Double
+  y2 : Double
+  score : Double
+  class_id : Int32
+  tracker_id : Int32?
+}
+pub fn DetBox::new(Double, Double, Double, Double, score? : Double, class_id? : Int32, tracker_id? : Int32) -> Self
+
+pub struct LineZone {
+  ax : Double
+  ay : Double
+  bx : Double
+  by : Double
+  last_side : Map[Int32, Double]
+  mut in_count : Int32
+  mut out_count : Int32
+}
+pub fn LineZone::new(Double, Double, Double, Double) -> Self
+pub fn LineZone::trigger(Self, ArrayView[DetBox]) -> (Int32, Int32)
 
 pub struct Mat {
   array : @moonvec.NDArray
@@ -66,9 +148,39 @@ pub fn Mat::to_image(Self) -> @raster.Image raise Refused
 pub fn Mat::to_ndarray(Self) -> @moonvec.NDArray raise Refused
 pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -> Self raise Refused
 
+pub struct PixelateAnnotator {
+  block : Int32
+}
+pub fn PixelateAnnotator::new(block? : Int32) -> Self
+pub impl Annotator for PixelateAnnotator
+
+pub struct StageRecorder {
+  names : Array[String]
+  shapes : Array[(Int32, Int32, Int32)]
+}
+pub fn StageRecorder::names(Self) -> Array[String]
+pub fn StageRecorder::new() -> Self
+pub impl DebugTap for StageRecorder
+
+pub struct VisionGraph {
+  stages : Array[(String, &CustomFilter)]
+}
+pub fn VisionGraph::add(Self, String, &CustomFilter) -> Self
+pub fn VisionGraph::len(Self) -> Int32
+pub fn VisionGraph::new() -> Self
+pub fn VisionGraph::run(Self, Mat, tap? : &DebugTap) -> Mat raise Refused
+
 // Type aliases
 
 // Traits
+pub(open) trait Annotator {
+  fn annotate(Self, Mat, ArrayView[DetBox]) -> Mat raise Refused
+}
+
 pub(open) trait CustomFilter {
   fn apply(Self, Mat) -> Mat raise Refused
+}
+
+pub(open) trait DebugTap {
+  fn on_stage(Self, String, Mat) -> Unit
 }

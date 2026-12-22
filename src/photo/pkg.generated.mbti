@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/photo"
+
+import {
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn focus_score(@core.Mat) -> Double raise @core.Refused
+
+pub fn mse(@core.Mat, @core.Mat) -> Double raise @core.Refused
+
+pub fn psnr(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
+
+pub fn ssim(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

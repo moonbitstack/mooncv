@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/detect"
+
+import {
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+pub fn iou_xyxy(@core.DetBox, @core.DetBox) -> Double
+
+pub fn merge_nmm(ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[@core.DetBox]
+
+pub fn nms_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double, class_aware? : Bool) -> Array[Int32]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

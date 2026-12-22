@@ -54,7 +54,7 @@
       <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · API 索引">Case File CV–01 · The API Index</span></div>
       <h1 data-zh="API <em>索引。</em>">The API <em>index.</em></h1>
       <p class="sub" data-zh="按包归档的全部公开类型、函数、方法与重导出，由各包的 <code>pkg.generated.mbti</code> 与源码里的 <code>///</code> 注释生成。在左侧输入名字就能筛选整本索引。">Every public type, function, method and re-export, filed by package and generated from each <code>pkg.generated.mbti</code> plus the <code>///</code> comments in the sources. Type a name at the left to filter the whole index.</p>
-      <div class="meta"><span>packages: <b>7</b></span><span>entries: <b>149</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
+      <div class="meta"><span>packages: <b>11</b></span><span>entries: <b>212</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
     </div>
 
     <div class="api-layout">
@@ -62,16 +62,20 @@
         <div class="api-search">
           <label for="api-filter"><span data-zh="检索索引">Search the index</span></label>
           <input id="api-filter" type="search" placeholder="gaussian_blur, Mat, Point2f…" autocomplete="off" spellcheck="false">
-          <span class="count" id="api-count">149 / 149 entries</span>
+          <span class="count" id="api-count">212 / 212 entries</span>
         </div>
         <nav class="api-nav" aria-label="Packages">
           <h2 data-zh="在档包">Packages on file</h2>
           <a class="pkg-link" href="#mooncv"><b>mooncv</b><span data-pkg-count="mooncv">63</span></a>
-<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">18</span></a>
+<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">63</span></a>
 <a class="pkg-link" href="#imgproc"><b>imgproc</b><span data-pkg-count="imgproc">32</span></a>
 <a class="pkg-link" href="#features"><b>features</b><span data-pkg-count="features">10</span></a>
 <a class="pkg-link" href="#calib3d"><b>calib3d</b><span data-pkg-count="calib3d">10</span></a>
 <a class="pkg-link" href="#vision"><b>vision</b><span data-pkg-count="vision">11</span></a>
+<a class="pkg-link" href="#photo"><b>photo</b><span data-pkg-count="photo">4</span></a>
+<a class="pkg-link" href="#detect"><b>detect</b><span data-pkg-count="detect">3</span></a>
+<a class="pkg-link" href="#inspect"><b>inspect</b><span data-pkg-count="inspect">8</span></a>
+<a class="pkg-link" href="#aug"><b>aug</b><span data-pkg-count="aug">3</span></a>
 <a class="pkg-link" href="#laws"><b>laws</b><span data-pkg-count="laws">5</span></a>
           <p class="api-tip">Every entry is generated; rerun <code>scripts/gen_api.py</code> after changing an interface.</p>
         </nav>
@@ -367,15 +371,153 @@
 <div class="api-group" data-group="values">
 <h3><span data-zh="值">Values</span></h3>
 <div class="api-items">
+<article class="api-item" id="core-absdiff" data-name="absdiff" data-kind="fn">
+<div class="api-item-top"><h4>absdiff</h4><span class="kind">fn</span><a class="anchor" href="#core-absdiff" aria-label="link to absdiff">#</a></div>
+<pre class="sig"><code>pub fn absdiff(Mat, Mat) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Element-wise absolute difference <code>dst = |a - b|</code>.</p>
+</article>
+<article class="api-item" id="core-add_mat" data-name="add_mat" data-kind="fn">
+<div class="api-item-top"><h4>add_mat</h4><span class="kind">fn</span><a class="anchor" href="#core-add_mat" aria-label="link to add_mat">#</a></div>
+<pre class="sig"><code>pub fn add_mat(Mat, Mat) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Element-wise saturated addition <code>dst = sat(a + b)</code>.</p>
+</article>
+<article class="api-item" id="core-add_weighted" data-name="add_weighted" data-kind="fn">
+<div class="api-item-top"><h4>add_weighted</h4><span class="kind">fn</span><a class="anchor" href="#core-add_weighted" aria-label="link to add_weighted">#</a></div>
+<pre class="sig"><code>pub fn add_weighted(Mat, Double, Mat, Double, gamma? : Double) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Weighted linear blend <code>dst = sat(alpha * a + beta * b + gamma)</code>.</p>
+</article>
+<article class="api-item" id="core-adjust_gamma" data-name="adjust_gamma" data-kind="fn">
+<div class="api-item-top"><h4>adjust_gamma</h4><span class="kind">fn</span><a class="anchor" href="#core-adjust_gamma" aria-label="link to adjust_gamma">#</a></div>
+<pre class="sig"><code>pub fn adjust_gamma(Mat, Double) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Applies gamma correction <code>255 * (v / 255)^gamma</code> (clamped for <code>U8</code>).</p>
+</article>
+<article class="api-item" id="core-autocontrast" data-name="autocontrast" data-kind="fn">
+<div class="api-item-top"><h4>autocontrast</h4><span class="kind">fn</span><a class="anchor" href="#core-autocontrast" aria-label="link to autocontrast">#</a></div>
+<pre class="sig"><code>pub fn autocontrast(Mat) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Stretches intensity range linearly from <code>[min_v, max_v]</code> to <code>[0, 255]</code>.</p>
+</article>
+<article class="api-item" id="core-bayer_rggb_to_rgb" data-name="bayer_rggb_to_rgb" data-kind="fn">
+<div class="api-item-top"><h4>bayer_rggb_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-bayer_rggb_to_rgb" aria-label="link to bayer_rggb_to_rgb">#</a></div>
+<pre class="sig"><code>pub fn bayer_rggb_to_rgb(Mat) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Bilinear RGGB Bayer demosaicing from single-channel raw sensor <code>Mat</code> to <code>Rgb</code>.</p>
+</article>
+<article class="api-item" id="core-cart_to_polar" data-name="cart_to_polar" data-kind="fn">
+<div class="api-item-top"><h4>cart_to_polar</h4><span class="kind">fn</span><a class="anchor" href="#core-cart_to_polar" aria-label="link to cart_to_polar">#</a></div>
+<pre class="sig"><code>pub fn cart_to_polar(Mat, Mat) -&gt; (Mat, Mat) raise Refused</code></pre>
+<p class="doc">Converts Cartesian components <code>(gx, gy)</code> to polar <code>(magnitude, angle_rad)</code>.</p>
+</article>
+<article class="api-item" id="core-count_nonzero" data-name="count_nonzero" data-kind="fn">
+<div class="api-item-top"><h4>count_nonzero</h4><span class="kind">fn</span><a class="anchor" href="#core-count_nonzero" aria-label="link to count_nonzero">#</a></div>
+<pre class="sig"><code>pub fn count_nonzero(Mat) -&gt; Int32</code></pre>
+<p class="doc">Counts elements strictly not equal to <code>0.0</code>.</p>
+</article>
 <article class="api-item" id="core-cvt_color" data-name="cvt_color" data-kind="fn">
 <div class="api-item-top"><h4>cvt_color</h4><span class="kind">fn</span><a class="anchor" href="#core-cvt_color" aria-label="link to cvt_color">#</a></div>
 <pre class="sig"><code>pub fn cvt_color(Mat, ColorSpace, ColorSpace) -&gt; Mat raise Refused</code></pre>
 <p class="doc">Convert between <code>Rgb</code>, <code>Bgr</code>, <code>Gray</code>, <code>Hsv</code>, <code>Hls</code>, <code>Lab</code> and <code>YCrCb</code> (8-bit scale <code>[0..255]</code>).</p>
 </article>
+<article class="api-item" id="core-draw_circle" data-name="draw_circle" data-kind="fn">
+<div class="api-item-top"><h4>draw_circle</h4><span class="kind">fn</span><a class="anchor" href="#core-draw_circle" aria-label="link to draw_circle">#</a></div>
+<pre class="sig"><code>pub fn draw_circle(Mat, Int32, Int32, Int32, ArrayView[Double], fill? : Bool) -&gt; Unit raise Refused</code></pre>
+<p class="doc">Draws a circle outline (or filled disk when <code>fill=true</code>) centered at <code>(cx, cy)</code>.</p>
+</article>
+<article class="api-item" id="core-draw_line" data-name="draw_line" data-kind="fn">
+<div class="api-item-top"><h4>draw_line</h4><span class="kind">fn</span><a class="anchor" href="#core-draw_line" aria-label="link to draw_line">#</a></div>
+<pre class="sig"><code>pub fn draw_line(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -&gt; Unit raise Refused</code></pre>
+<p class="doc">Draws a Bresenham line from <code>(x0, y0)</code> to <code>(x1, y1)</code> onto <code>dst</code> in place.</p>
+</article>
+<article class="api-item" id="core-draw_rect" data-name="draw_rect" data-kind="fn">
+<div class="api-item-top"><h4>draw_rect</h4><span class="kind">fn</span><a class="anchor" href="#core-draw_rect" aria-label="link to draw_rect">#</a></div>
+<pre class="sig"><code>pub fn draw_rect(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -&gt; Unit raise Refused</code></pre>
+<p class="doc">Draws an axis-aligned rectangle outline <code>(x, y, w, h)</code> onto <code>dst</code> in place.</p>
+</article>
+<article class="api-item" id="core-i420_to_rgb" data-name="i420_to_rgb" data-kind="fn">
+<div class="api-item-top"><h4>i420_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-i420_to_rgb" aria-label="link to i420_to_rgb">#</a></div>
+<pre class="sig"><code>pub fn i420_to_rgb(BytesView, Int32, Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Converts an I420 planar buffer (<code>Y</code>, then <code>U</code>, then <code>V</code>) to a 3-channel <code>Rgb</code> <code>Mat</code>.</p>
+</article>
+<article class="api-item" id="core-in_range" data-name="in_range" data-kind="fn">
+<div class="api-item-top"><h4>in_range</h4><span class="kind">fn</span><a class="anchor" href="#core-in_range" aria-label="link to in_range">#</a></div>
+<pre class="sig"><code>pub fn in_range(Mat, ArrayView[Double], ArrayView[Double]) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Produces a single-channel mask (<code>255.0</code> where every channel is within <code>[low[c], high[c]]</code>, <code>0.0</code> otherwise).</p>
+</article>
+<article class="api-item" id="core-kmeans" data-name="kmeans" data-kind="fn">
+<div class="api-item-top"><h4>kmeans</h4><span class="kind">fn</span><a class="anchor" href="#core-kmeans" aria-label="link to kmeans">#</a></div>
+<pre class="sig"><code>pub fn kmeans(ArrayView[Array[Double]], Int32, max_iters? : Int32) -&gt; (Array[Int32], Array[Array[Double]]) raise Refused</code></pre>
+<p class="doc">Deterministic k-means clustering over <code>n</code> row vectors of dimension <code>dim</code>, returning <code>(labels, centers)</code>.</p>
+</article>
+<article class="api-item" id="core-mahalanobis" data-name="mahalanobis" data-kind="fn">
+<div class="api-item-top"><h4>mahalanobis</h4><span class="kind">fn</span><a class="anchor" href="#core-mahalanobis" aria-label="link to mahalanobis">#</a></div>
+<pre class="sig"><code>pub fn mahalanobis(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double raise Refused</code></pre>
+<p class="doc">Computes Mahalanobis distance <code>sqrt((a - b)^T * inv_cov * (a - b))</code>.</p>
+</article>
+<article class="api-item" id="core-mean_std" data-name="mean_std" data-kind="fn">
+<div class="api-item-top"><h4>mean_std</h4><span class="kind">fn</span><a class="anchor" href="#core-mean_std" aria-label="link to mean_std">#</a></div>
+<pre class="sig"><code>pub fn mean_std(Mat) -&gt; (Double, Double)</code></pre>
+<p class="doc">Returns <code>(mean, stddev)</code> over all scalar elements in <code>src</code>.</p>
+</article>
+<article class="api-item" id="core-min_max_loc" data-name="min_max_loc" data-kind="fn">
+<div class="api-item-top"><h4>min_max_loc</h4><span class="kind">fn</span><a class="anchor" href="#core-min_max_loc" aria-label="link to min_max_loc">#</a></div>
+<pre class="sig"><code>pub fn min_max_loc(Mat) -&gt; (Double, Double, Int32, Int32, Int32, Int32) raise Refused</code></pre>
+<p class="doc">Returns <code>(min_val, max_val, min_y, min_x, max_y, max_x)</code> for single-channel <code>src</code>.</p>
+</article>
+<article class="api-item" id="core-montage" data-name="montage" data-kind="fn">
+<div class="api-item-top"><h4>montage</h4><span class="kind">fn</span><a class="anchor" href="#core-montage" aria-label="link to montage">#</a></div>
+<pre class="sig"><code>pub fn montage(ArrayView[Mat], Int32, Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Arranges equal-sized images into a <code>grid_rows x grid_cols</code> contact sheet.</p>
+</article>
+<article class="api-item" id="core-nv12_to_rgb" data-name="nv12_to_rgb" data-kind="fn">
+<div class="api-item-top"><h4>nv12_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-nv12_to_rgb" aria-label="link to nv12_to_rgb">#</a></div>
+<pre class="sig"><code>pub fn nv12_to_rgb(BytesView, Int32, Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Converts an NV12 semi-planar buffer (<code>Y</code> plane followed by interleaved <code>UV</code>) to a 3-channel <code>Rgb</code> <code>Mat</code>.</p>
+</article>
+<article class="api-item" id="core-patch_nans" data-name="patch_nans" data-kind="fn">
+<div class="api-item-top"><h4>patch_nans</h4><span class="kind">fn</span><a class="anchor" href="#core-patch_nans" aria-label="link to patch_nans">#</a></div>
+<pre class="sig"><code>pub fn patch_nans(Mat, val? : Double) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Replaces NaN pixels in <code>src</code> with <code>val</code>.</p>
+</article>
+<article class="api-item" id="core-polar_to_cart" data-name="polar_to_cart" data-kind="fn">
+<div class="api-item-top"><h4>polar_to_cart</h4><span class="kind">fn</span><a class="anchor" href="#core-polar_to_cart" aria-label="link to polar_to_cart">#</a></div>
+<pre class="sig"><code>pub fn polar_to_cart(Mat, Mat) -&gt; (Mat, Mat) raise Refused</code></pre>
+<p class="doc">Converts polar <code>(magnitude, angle_rad)</code> back to Cartesian <code>(gx, gy)</code>.</p>
+</article>
+<article class="api-item" id="core-posterize" data-name="posterize" data-kind="fn">
+<div class="api-item-top"><h4>posterize</h4><span class="kind">fn</span><a class="anchor" href="#core-posterize" aria-label="link to posterize">#</a></div>
+<pre class="sig"><code>pub fn posterize(Mat, Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Quantizes pixel values to the top <code>bits</code> bits (1..8).</p>
+</article>
+<article class="api-item" id="core-solarize" data-name="solarize" data-kind="fn">
+<div class="api-item-top"><h4>solarize</h4><span class="kind">fn</span><a class="anchor" href="#core-solarize" aria-label="link to solarize">#</a></div>
+<pre class="sig"><code>pub fn solarize(Mat, thresh? : Double) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Inverts all pixels above <code>thresh</code> (<code>255 - v</code>).</p>
+</article>
+<article class="api-item" id="core-sub_mat" data-name="sub_mat" data-kind="fn">
+<div class="api-item-top"><h4>sub_mat</h4><span class="kind">fn</span><a class="anchor" href="#core-sub_mat" aria-label="link to sub_mat">#</a></div>
+<pre class="sig"><code>pub fn sub_mat(Mat, Mat) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Element-wise saturated subtraction <code>dst = sat(a - b)</code>.</p>
+</article>
+<article class="api-item" id="core-sum_elems" data-name="sum_elems" data-kind="fn">
+<div class="api-item-top"><h4>sum_elems</h4><span class="kind">fn</span><a class="anchor" href="#core-sum_elems" aria-label="link to sum_elems">#</a></div>
+<pre class="sig"><code>pub fn sum_elems(Mat) -&gt; Double</code></pre>
+<p class="doc">Sum of all scalar elements in <code>src</code>.</p>
+</article>
+<article class="api-item" id="core-yuyv_to_rgb" data-name="yuyv_to_rgb" data-kind="fn">
+<div class="api-item-top"><h4>yuyv_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-yuyv_to_rgb" aria-label="link to yuyv_to_rgb">#</a></div>
+<pre class="sig"><code>pub fn yuyv_to_rgb(BytesView, Int32, Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Converts a packed <code>YUYV</code> (YUY2) buffer to a 3-channel <code>Rgb</code> <code>Mat</code>.</p>
+</article>
 </div></div>
 <div class="api-group" data-group="types">
 <h3><span data-zh="类型">Types</span></h3>
 <div class="api-items">
+<article class="api-item" id="core-boxannotator" data-name="boxannotator" data-kind="struct">
+<div class="api-item-top"><h4>BoxAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-boxannotator" aria-label="link to BoxAnnotator">#</a></div>
+<pre class="sig"><code>pub struct BoxAnnotator {
+  color : Array[Double]
+}
+pub impl Annotator for BoxAnnotator</code></pre>
+<p class="doc">Draws rectangular outlines around detections.</p>
+</article>
 <article class="api-item" id="core-colorspace" data-name="colorspace" data-kind="enum">
 <div class="api-item-top"><h4>ColorSpace</h4><span class="kind">enum</span><a class="anchor" href="#core-colorspace" aria-label="link to ColorSpace">#</a></div>
 <pre class="sig"><code>#derive(Eq, @debug.Debug)
@@ -400,6 +542,33 @@ pub(all) enum Depth {
   F64
 }</code></pre>
 </article>
+<article class="api-item" id="core-detbox" data-name="detbox" data-kind="struct">
+<div class="api-item-top"><h4>DetBox</h4><span class="kind">struct</span><a class="anchor" href="#core-detbox" aria-label="link to DetBox">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct DetBox {
+  x1 : Double
+  y1 : Double
+  x2 : Double
+  y2 : Double
+  score : Double
+  class_id : Int32
+  tracker_id : Int32?
+}</code></pre>
+<p class="doc">Bounding box detection record consumed by annotators and crossing zones.</p>
+</article>
+<article class="api-item" id="core-linezone" data-name="linezone" data-kind="struct">
+<div class="api-item-top"><h4>LineZone</h4><span class="kind">struct</span><a class="anchor" href="#core-linezone" aria-label="link to LineZone">#</a></div>
+<pre class="sig"><code>pub struct LineZone {
+  ax : Double
+  ay : Double
+  bx : Double
+  by : Double
+  last_side : Map[Int32, Double]
+  mut in_count : Int32
+  mut out_count : Int32
+}</code></pre>
+<p class="doc">Counts tracked objects crossing a directed line segment <code>start -&gt; end</code>.</p>
+</article>
 <article class="api-item" id="core-mat" data-name="mat" data-kind="struct">
 <div class="api-item-top"><h4>Mat</h4><span class="kind">struct</span><a class="anchor" href="#core-mat" aria-label="link to Mat">#</a></div>
 <pre class="sig"><code>pub struct Mat {
@@ -414,6 +583,37 @@ pub(all) enum Depth {
 }</code></pre>
 <p class="doc">Row-major image container backed by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
 </article>
+<article class="api-item" id="core-pixelateannotator" data-name="pixelateannotator" data-kind="struct">
+<div class="api-item-top"><h4>PixelateAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-pixelateannotator" aria-label="link to PixelateAnnotator">#</a></div>
+<pre class="sig"><code>pub struct PixelateAnnotator {
+  block : Int32
+}
+pub impl Annotator for PixelateAnnotator</code></pre>
+<p class="doc">Masks detected regions with a coarse block pixelation mosaic.</p>
+</article>
+<article class="api-item" id="core-stagerecorder" data-name="stagerecorder" data-kind="struct">
+<div class="api-item-top"><h4>StageRecorder</h4><span class="kind">struct</span><a class="anchor" href="#core-stagerecorder" aria-label="link to StageRecorder">#</a></div>
+<pre class="sig"><code>pub struct StageRecorder {
+  names : Array[String]
+  shapes : Array[(Int32, Int32, Int32)]
+}
+pub impl DebugTap for StageRecorder</code></pre>
+<p class="doc">In-memory <code>DebugTap</code> recording stage names and dimensions for diagnostics.</p>
+</article>
+<article class="api-item" id="core-visiongraph" data-name="visiongraph" data-kind="struct">
+<div class="api-item-top"><h4>VisionGraph</h4><span class="kind">struct</span><a class="anchor" href="#core-visiongraph" aria-label="link to VisionGraph">#</a></div>
+<pre class="sig"><code>pub struct VisionGraph {
+  stages : Array[(String, &amp;CustomFilter)]
+}</code></pre>
+<p class="doc">Composable lazy vision pipeline chaining <code>CustomFilter</code> stages.</p>
+</article>
+<article class="api-item" id="core-annotator" data-name="annotator" data-kind="trait">
+<div class="api-item-top"><h4>Annotator</h4><span class="kind">trait</span><a class="anchor" href="#core-annotator" aria-label="link to Annotator">#</a></div>
+<pre class="sig"><code>pub(open) trait Annotator {
+  fn annotate(Self, Mat, ArrayView[DetBox]) -&gt; Mat raise Refused
+}</code></pre>
+<p class="doc">Open contract for composable detection overlay annotators.</p>
+</article>
 <article class="api-item" id="core-customfilter" data-name="customfilter" data-kind="trait">
 <div class="api-item-top"><h4>CustomFilter</h4><span class="kind">trait</span><a class="anchor" href="#core-customfilter" aria-label="link to CustomFilter">#</a></div>
 <pre class="sig"><code>pub(open) trait CustomFilter {
@@ -421,10 +621,37 @@ pub(all) enum Depth {
 }</code></pre>
 <p class="doc">Open custom image filter contract.</p>
 </article>
+<article class="api-item" id="core-debugtap" data-name="debugtap" data-kind="trait">
+<div class="api-item-top"><h4>DebugTap</h4><span class="kind">trait</span><a class="anchor" href="#core-debugtap" aria-label="link to DebugTap">#</a></div>
+<pre class="sig"><code>pub(open) trait DebugTap {
+  fn on_stage(Self, String, Mat) -&gt; Unit
+}</code></pre>
+<p class="doc">Open observer contract invoked after named stages inside <code>VisionGraph::run</code>.</p>
+</article>
 </div></div>
 <div class="api-group" data-group="methods">
 <h3><span data-zh="方法">Methods</span></h3>
 <div class="api-items">
+<article class="api-item" id="core-boxannotator-new" data-name="boxannotator::new" data-kind="method">
+<div class="api-item-top"><h4>BoxAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-boxannotator-new" aria-label="link to BoxAnnotator::new">#</a></div>
+<pre class="sig"><code>pub fn BoxAnnotator::new(color? : Array[Double]) -&gt; Self</code></pre>
+<p class="doc">Creates a <code>BoxAnnotator</code> with RGB/gray <code>color</code>.</p>
+</article>
+<article class="api-item" id="core-detbox-new" data-name="detbox::new" data-kind="method">
+<div class="api-item-top"><h4>DetBox::new</h4><span class="kind">method</span><a class="anchor" href="#core-detbox-new" aria-label="link to DetBox::new">#</a></div>
+<pre class="sig"><code>pub fn DetBox::new(Double, Double, Double, Double, score? : Double, class_id? : Int32, tracker_id? : Int32) -&gt; Self</code></pre>
+<p class="doc">Constructs a <code>DetBox</code>.</p>
+</article>
+<article class="api-item" id="core-linezone-new" data-name="linezone::new" data-kind="method">
+<div class="api-item-top"><h4>LineZone::new</h4><span class="kind">method</span><a class="anchor" href="#core-linezone-new" aria-label="link to LineZone::new">#</a></div>
+<pre class="sig"><code>pub fn LineZone::new(Double, Double, Double, Double) -&gt; Self</code></pre>
+<p class="doc">Creates a <code>LineZone</code> spanning <code>(ax, ay)</code> to <code>(bx, by)</code>.</p>
+</article>
+<article class="api-item" id="core-linezone-trigger" data-name="linezone::trigger" data-kind="method">
+<div class="api-item-top"><h4>LineZone::trigger</h4><span class="kind">method</span><a class="anchor" href="#core-linezone-trigger" aria-label="link to LineZone::trigger">#</a></div>
+<pre class="sig"><code>pub fn LineZone::trigger(Self, ArrayView[DetBox]) -&gt; (Int32, Int32)</code></pre>
+<p class="doc">Updates crossing counters from tracked detections and returns <code>(in, out)</code>.</p>
+</article>
 <article class="api-item" id="core-mat-at" data-name="mat::at" data-kind="method">
 <div class="api-item-top"><h4>Mat::at</h4><span class="kind">method</span><a class="anchor" href="#core-mat-at" aria-label="link to Mat::at">#</a></div>
 <pre class="sig"><code>pub fn Mat::at(Self, Int32, Int32, c? : Int32) -&gt; Double raise Refused</code></pre>
@@ -472,6 +699,41 @@ pub(all) enum Depth {
 <article class="api-item" id="core-mat-zeros" data-name="mat::zeros" data-kind="method">
 <div class="api-item-top"><h4>Mat::zeros</h4><span class="kind">method</span><a class="anchor" href="#core-mat-zeros" aria-label="link to Mat::zeros">#</a></div>
 <pre class="sig"><code>pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-pixelateannotator-new" data-name="pixelateannotator::new" data-kind="method">
+<div class="api-item-top"><h4>PixelateAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-pixelateannotator-new" aria-label="link to PixelateAnnotator::new">#</a></div>
+<pre class="sig"><code>pub fn PixelateAnnotator::new(block? : Int32) -&gt; Self</code></pre>
+<p class="doc">Creates a <code>PixelateAnnotator</code> with cell size <code>block</code> pixels.</p>
+</article>
+<article class="api-item" id="core-stagerecorder-names" data-name="stagerecorder::names" data-kind="method">
+<div class="api-item-top"><h4>StageRecorder::names</h4><span class="kind">method</span><a class="anchor" href="#core-stagerecorder-names" aria-label="link to StageRecorder::names">#</a></div>
+<pre class="sig"><code>pub fn StageRecorder::names(Self) -&gt; Array[String]</code></pre>
+<p class="doc">Recorded stage names in execution order.</p>
+</article>
+<article class="api-item" id="core-stagerecorder-new" data-name="stagerecorder::new" data-kind="method">
+<div class="api-item-top"><h4>StageRecorder::new</h4><span class="kind">method</span><a class="anchor" href="#core-stagerecorder-new" aria-label="link to StageRecorder::new">#</a></div>
+<pre class="sig"><code>pub fn StageRecorder::new() -&gt; Self</code></pre>
+<p class="doc">Creates an empty <code>StageRecorder</code>.</p>
+</article>
+<article class="api-item" id="core-visiongraph-add" data-name="visiongraph::add" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::add</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-add" aria-label="link to VisionGraph::add">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::add(Self, String, &amp;CustomFilter) -&gt; Self</code></pre>
+<p class="doc">Appends a named <code>CustomFilter</code> stage to the graph and returns <code>self</code>.</p>
+</article>
+<article class="api-item" id="core-visiongraph-len" data-name="visiongraph::len" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::len</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-len" aria-label="link to VisionGraph::len">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::len(Self) -&gt; Int32</code></pre>
+<p class="doc">Returns the number of stages in the graph.</p>
+</article>
+<article class="api-item" id="core-visiongraph-new" data-name="visiongraph::new" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::new</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-new" aria-label="link to VisionGraph::new">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::new() -&gt; Self</code></pre>
+<p class="doc">Creates an empty <code>VisionGraph</code>.</p>
+</article>
+<article class="api-item" id="core-visiongraph-run" data-name="visiongraph::run" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::run</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-run" aria-label="link to VisionGraph::run">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::run(Self, Mat, tap? : &amp;DebugTap) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Executes every stage sequentially on <code>input</code>, optionally recording each intermediate frame into <code>tap</code>.</p>
 </article>
 </div></div>
 <div class="api-group" data-group="errors">
@@ -886,6 +1148,136 @@ pub(all) struct Pose {
 <article class="api-item" id="vision-visionmodel-from_onnx" data-name="visionmodel::from_onnx" data-kind="method">
 <div class="api-item-top"><h4>VisionModel::from_onnx</h4><span class="kind">method</span><a class="anchor" href="#vision-visionmodel-from_onnx" aria-label="link to VisionModel::from_onnx">#</a></div>
 <pre class="sig"><code>pub fn VisionModel::from_onnx(@proto.ModelProto, input_name~ : String, output_name~ : String) -&gt; Self</code></pre>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="photo" data-pkg="moonbitstack/mooncv/photo">
+<div class="api-pkg-head"><div><h2><em>photo</em></h2><div class="pkg-path">moonbitstack/mooncv/photo</div></div><p class="pkg-intro" data-zh="全参考与无参考图像质量评估（MSE、PSNR、SSIM、拉普拉斯清晰度分）。">Full-reference and no-reference image quality assessment (MSE, PSNR, SSIM, Laplacian focus score).</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="photo-focus_score" data-name="focus_score" data-kind="fn">
+<div class="api-item-top"><h4>focus_score</h4><span class="kind">fn</span><a class="anchor" href="#photo-focus_score" aria-label="link to focus_score">#</a></div>
+<pre class="sig"><code>pub fn focus_score(@core.Mat) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Computes variance of the discrete 3x3 Laplacian as a no-reference focus metric.</p>
+</article>
+<article class="api-item" id="photo-mse" data-name="mse" data-kind="fn">
+<div class="api-item-top"><h4>mse</h4><span class="kind">fn</span><a class="anchor" href="#photo-mse" aria-label="link to mse">#</a></div>
+<pre class="sig"><code>pub fn mse(@core.Mat, @core.Mat) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Computes mean squared error between two same-shaped images.</p>
+</article>
+<article class="api-item" id="photo-psnr" data-name="psnr" data-kind="fn">
+<div class="api-item-top"><h4>psnr</h4><span class="kind">fn</span><a class="anchor" href="#photo-psnr" aria-label="link to psnr">#</a></div>
+<pre class="sig"><code>pub fn psnr(@core.Mat, @core.Mat, peak? : Double) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Computes Peak Signal-to-Noise Ratio (dB) with dynamic range <code>peak</code> (default 255.0).</p>
+</article>
+<article class="api-item" id="photo-ssim" data-name="ssim" data-kind="fn">
+<div class="api-item-top"><h4>ssim</h4><span class="kind">fn</span><a class="anchor" href="#photo-ssim" aria-label="link to ssim">#</a></div>
+<pre class="sig"><code>pub fn ssim(@core.Mat, @core.Mat, peak? : Double) -&gt; Double raise @core.Refused</code></pre>
+<p class="doc">Computes global Structural Similarity Index (<code>SSIM</code>) between two images.</p>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="detect" data-pkg="moonbitstack/mooncv/detect">
+<div class="api-pkg-head"><div><h2><em>detect</em></h2><div class="pkg-path">moonbitstack/mooncv/detect</div></div><p class="pkg-intro" data-zh="检测框几何：IoU、按类别贪心 NMS 与非极大合并（NMM）。">Detection box geometry: IoU, class-aware greedy NMS, and non-maximum merge (NMM).</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="detect-iou_xyxy" data-name="iou_xyxy" data-kind="fn">
+<div class="api-item-top"><h4>iou_xyxy</h4><span class="kind">fn</span><a class="anchor" href="#detect-iou_xyxy" aria-label="link to iou_xyxy">#</a></div>
+<pre class="sig"><code>pub fn iou_xyxy(@core.DetBox, @core.DetBox) -&gt; Double</code></pre>
+<p class="doc">Computes Intersection-over-Union between two axis-aligned <code>DetBox</code> records.</p>
+</article>
+<article class="api-item" id="detect-merge_nmm" data-name="merge_nmm" data-kind="fn">
+<div class="api-item-top"><h4>merge_nmm</h4><span class="kind">fn</span><a class="anchor" href="#detect-merge_nmm" aria-label="link to merge_nmm">#</a></div>
+<pre class="sig"><code>pub fn merge_nmm(ArrayView[@core.DetBox], iou_thresh? : Double) -&gt; Array[@core.DetBox]</code></pre>
+<p class="doc">Evaluates <code>DetBox</code> non-maximum merge (NMM) combining overlapping same-class boxes into confidence-weighted union boxes.</p>
+</article>
+<article class="api-item" id="detect-nms_xyxy" data-name="nms_xyxy" data-kind="fn">
+<div class="api-item-top"><h4>nms_xyxy</h4><span class="kind">fn</span><a class="anchor" href="#detect-nms_xyxy" aria-label="link to nms_xyxy">#</a></div>
+<pre class="sig"><code>pub fn nms_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double, class_aware? : Bool) -&gt; Array[Int32]</code></pre>
+<p class="doc">Performs class-aware greedy Non-Maximum Suppression returning kept indices into <code>boxes</code>.</p>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="inspect" data-pkg="moonbitstack/mooncv/inspect">
+<div class="api-pkg-head"><div><h2><em>inspect</em></h2><div class="pkg-path">moonbitstack/mooncv/inspect</div></div><p class="pkg-intro" data-zh="工业游程编码（RLE）Region 布尔格代数与几何矩。">Industrial run-length encoded (RLE) Region boolean lattice and geometric moments.</p></div>
+<div class="api-group" data-group="types">
+<h3><span data-zh="类型">Types</span></h3>
+<div class="api-items">
+<article class="api-item" id="inspect-chord" data-name="chord" data-kind="struct">
+<div class="api-item-top"><h4>Chord</h4><span class="kind">struct</span><a class="anchor" href="#inspect-chord" aria-label="link to Chord">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct Chord {
+  row : Int32
+  x0 : Int32
+  x1 : Int32
+}</code></pre>
+<p class="doc">One horizontal inclusive run <code>[x0, x1]</code> on row <code>row</code>.</p>
+</article>
+<article class="api-item" id="inspect-region" data-name="region" data-kind="struct">
+<div class="api-item-top"><h4>Region</h4><span class="kind">struct</span><a class="anchor" href="#inspect-region" aria-label="link to Region">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub struct Region {
+  chords : Array[Chord]
+}</code></pre>
+<p class="doc">Canonical sorted non-overlapping RLE binary region.</p>
+</article>
+</div></div>
+<div class="api-group" data-group="methods">
+<h3><span data-zh="方法">Methods</span></h3>
+<div class="api-items">
+<article class="api-item" id="inspect-region-area" data-name="region::area" data-kind="method">
+<div class="api-item-top"><h4>Region::area</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-area" aria-label="link to Region::area">#</a></div>
+<pre class="sig"><code>pub fn Region::area(Self) -&gt; Int32</code></pre>
+<p class="doc">Total pixel area enclosed by this region.</p>
+</article>
+<article class="api-item" id="inspect-region-centroid" data-name="region::centroid" data-kind="method">
+<div class="api-item-top"><h4>Region::centroid</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-centroid" aria-label="link to Region::centroid">#</a></div>
+<pre class="sig"><code>pub fn Region::centroid(Self) -&gt; (Double, Double)</code></pre>
+<p class="doc">Returns centroid <code>(cx, cy)</code> or <code>(0.0, 0.0)</code> for empty regions.</p>
+</article>
+<article class="api-item" id="inspect-region-from_mask" data-name="region::from_mask" data-kind="method">
+<div class="api-item-top"><h4>Region::from_mask</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-from_mask" aria-label="link to Region::from_mask">#</a></div>
+<pre class="sig"><code>pub fn Region::from_mask(@core.Mat, thresh? : Double) -&gt; Self raise @core.Refused</code></pre>
+<p class="doc">Builds a <code>Region</code> from a single-channel mask <code>Mat</code> where pixel <code>&gt;= thresh</code>.</p>
+</article>
+<article class="api-item" id="inspect-region-intersect" data-name="region::intersect" data-kind="method">
+<div class="api-item-top"><h4>Region::intersect</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-intersect" aria-label="link to Region::intersect">#</a></div>
+<pre class="sig"><code>pub fn Region::intersect(Self, Self) -&gt; Self</code></pre>
+<p class="doc">Exact set intersection <code>self &amp; other</code>.</p>
+</article>
+<article class="api-item" id="inspect-region-subtract" data-name="region::subtract" data-kind="method">
+<div class="api-item-top"><h4>Region::subtract</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-subtract" aria-label="link to Region::subtract">#</a></div>
+<pre class="sig"><code>pub fn Region::subtract(Self, Self) -&gt; Self</code></pre>
+<p class="doc">Exact set difference <code>self - other</code>.</p>
+</article>
+<article class="api-item" id="inspect-region-union" data-name="region::union" data-kind="method">
+<div class="api-item-top"><h4>Region::union</h4><span class="kind">method</span><a class="anchor" href="#inspect-region-union" aria-label="link to Region::union">#</a></div>
+<pre class="sig"><code>pub fn Region::union(Self, Self) -&gt; Self</code></pre>
+<p class="doc">Exact set union <code>self | other</code>.</p>
+</article>
+</div></div>
+</section>
+<section class="api-pkg" id="aug" data-pkg="moonbitstack/mooncv/aug">
+<div class="api-pkg-head"><div><h2><em>aug</em></h2><div class="pkg-path">moonbitstack/mooncv/aug</div></div><p class="pkg-intro" data-zh="确定性种子图像增强原语：MixUp、CutMix 与高斯噪声。">Deterministic seeded image augmentation primitives: MixUp, CutMix and Gaussian noise.</p></div>
+<div class="api-group" data-group="values">
+<h3><span data-zh="值">Values</span></h3>
+<div class="api-items">
+<article class="api-item" id="aug-add_gaussian_noise" data-name="add_gaussian_noise" data-kind="fn">
+<div class="api-item-top"><h4>add_gaussian_noise</h4><span class="kind">fn</span><a class="anchor" href="#aug-add_gaussian_noise" aria-label="link to add_gaussian_noise">#</a></div>
+<pre class="sig"><code>pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Adds deterministic seeded Gaussian noise with standard deviation <code>sigma</code>.</p>
+</article>
+<article class="api-item" id="aug-cutmix" data-name="cutmix" data-kind="fn">
+<div class="api-item-top"><h4>cutmix</h4><span class="kind">fn</span><a class="anchor" href="#aug-cutmix" aria-label="link to cutmix">#</a></div>
+<pre class="sig"><code>pub fn cutmix(@core.Mat, @core.Mat, Int32, Int32, Int32, Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Pastes rectangular patch <code>[x0..x1, y0..y1)</code> from <code>b</code> onto a clone of <code>a</code>.</p>
+</article>
+<article class="api-item" id="aug-mixup" data-name="mixup" data-kind="fn">
+<div class="api-item-top"><h4>mixup</h4><span class="kind">fn</span><a class="anchor" href="#aug-mixup" aria-label="link to mixup">#</a></div>
+<pre class="sig"><code>pub fn mixup(@core.Mat, @core.Mat, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Linearly mixes two same-shaped images: <code>lam * a + (1 - lam) * b</code>.</p>
 </article>
 </div></div>
 </section>

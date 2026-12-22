@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncv/inspect"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncv/core",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Chord {
+  row : Int32
+  x0 : Int32
+  x1 : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Region {
+  chords : Array[Chord]
+}
+pub fn Region::area(Self) -> Int32
+pub fn Region::centroid(Self) -> (Double, Double)
+pub fn Region::from_mask(@core.Mat, thresh? : Double) -> Self raise @core.Refused
+pub fn Region::intersect(Self, Self) -> Self
+pub fn Region::subtract(Self, Self) -> Self
+pub fn Region::union(Self, Self) -> Self
+
+// Type aliases
+
+// Traits

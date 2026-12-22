@@ -39,6 +39,10 @@ PACKAGES = [
     ("moonbitstack/mooncv/features", "src/features", "features"),
     ("moonbitstack/mooncv/calib3d", "src/calib3d", "calib3d"),
     ("moonbitstack/mooncv/vision", "src/vision", "vision"),
+    ("moonbitstack/mooncv/photo", "src/photo", "photo"),
+    ("moonbitstack/mooncv/detect", "src/detect", "detect"),
+    ("moonbitstack/mooncv/inspect", "src/inspect", "inspect"),
+    ("moonbitstack/mooncv/aug", "src/aug", "aug"),
     ("moonbitstack/mooncv/laws", "src/laws", "laws"),
 ]
 
