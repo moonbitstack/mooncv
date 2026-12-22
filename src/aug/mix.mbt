@@ -50,3 +50,99 @@ pub fn mosaic4(
   }
   { image: canvas, mask: None, boxes, keypoints, }
 }
+
+///|
+/// Blackbody-style Planckian color-temperature tint shifting RGB balance smoothly.
+/// `kelvin_shift` in `[-1.0, 1.0]` warms (`> 0`) or cools (`< 0`) the frame.
+pub fn planckian_shift(
+  src : @core.Mat,
+  kelvin_shift : Double,
+) -> @core.Mat raise @core.Refused {
+  if src.channels < 3 {
+    return src.clone()
+  }
+  let s = if kelvin_shift < -1.0 {
+    -1.0
+  } else if kelvin_shift > 1.0 {
+    1.0
+  } else {
+    kelvin_shift
+  }
+  let r_gain = 1.0 + 0.25 * s
+  let b_gain = 1.0 - 0.25 * s
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let out = @core.Mat::zeros(h, w, channels=src.channels, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      let r = src.at(y, x, c=0) * r_gain
+      let g = src.at(y, x, c=1)
+      let b = src.at(y, x, c=2) * b_gain
+      out.set(
+        y,
+        x,
+        if r > 255.0 {
+          255.0
+        } else if r < 0.0 {
+          0.0
+        } else {
+          r
+        },
+        c=0,
+      )
+      out.set(y, x, g, c=1)
+      out.set(
+        y,
+        x,
+        if b > 255.0 {
+          255.0
+        } else if b < 0.0 {
+          0.0
+        } else {
+          b
+        },
+        c=2,
+      )
+    }
+  }
+  out
+}
+
+///|
+/// Foreground mask-guided copy-paste synthesis blending `fg` onto `bg` wherever
+/// `mask > 0.5` (normalized `[0, 1]`).
+pub fn synth_seg(
+  bg : @core.Mat,
+  fg : @core.Mat,
+  mask : @core.Mat,
+) -> @core.Mat raise @core.Refused {
+  if bg.rows != fg.rows ||
+    bg.cols != fg.cols ||
+    bg.rows != mask.rows ||
+    bg.cols != mask.cols {
+    raise @core.Shape("synth_seg requires matching bg, fg, and mask dimensions")
+  }
+  let h = bg.rows.to_int()
+  let w = bg.cols.to_int()
+  let ch = bg.channels.to_int()
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=bg.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      let m = mask.at(y, x, c=0)
+      let mc = if m < 0.0 { 0.0 } else if m > 1.0 { 1.0 } else { m }
+      for c in 0..<ch {
+        let bv = bg.at(y, x, c~)
+        let fv = fg.at(y, x, c~)
+        out.set(y, x, (1.0 - mc) * bv + mc * fv, c~)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Flips a 3D volume (`Array[@core.Mat]` of equal-size slices) along the Z axis.
+pub fn flip_3d_z(vol : ArrayView[@core.Mat]) -> Array[@core.Mat] {
+  let n = vol.length()
+  Array::makei(n, fn(i) { vol[n - 1 - i] })
+}

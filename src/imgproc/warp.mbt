@@ -107,6 +107,7 @@ fn sample_at(
 }
 
 ///|
+/// Resizes `src` to `(dst_h, dst_w)` using interpolation mode `interp`.
 pub fn resize(
   src : @core.Mat,
   dst_h : Int32,
@@ -142,6 +143,7 @@ pub fn resize(
 }
 
 ///|
+/// Applies a 2x3 affine warp matrix into a `(dst_h, dst_w)` image.
 pub fn warp_affine(
   src : @core.Mat,
   m23 : Array[Double],
@@ -231,6 +233,7 @@ fn invert_3x3(h : Array[Double]) -> Array[Double] raise @core.Refused {
 }
 
 ///|
+/// Applies a 3x3 perspective homography warp into a `(dst_h, dst_w)` image.
 pub fn warp_perspective(
   src : @core.Mat,
   h33 : Array[Double],
@@ -272,6 +275,7 @@ pub fn warp_perspective(
 }
 
 ///|
+/// Remaps pixels from `src` according to coordinate maps `map_x`, `map_y`.
 pub fn remap(
   src : @core.Mat,
   map_x : @core.Mat,

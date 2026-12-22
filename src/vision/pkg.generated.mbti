@@ -19,15 +19,37 @@ pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise
 
 pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
 
+pub fn l2_normalize(ArrayView[Double]) -> Array[Double]
+
 pub fn letterbox(@core.Mat, Int32, Int32, pad_val? : Double) -> (@core.Mat, LetterboxMeta) raise @core.Refused
 
 pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -> Double raise @core.Refused
+
+pub fn softmax(ArrayView[Double]) -> Array[Double]
+
+pub fn top1_class(ArrayView[Double]) -> (Int32, Double)
 
 pub fn unletterbox_box(LetterboxMeta, Double, Double, Double, Double) -> (Double, Double, Double, Double)
 
 // Errors
 
 // Types and methods
+pub struct ClassifyModel {
+  inner : VisionModel
+  input_h : Int32
+  input_w : Int32
+}
+pub fn ClassifyModel::new(VisionModel, Int32, Int32) -> Self
+pub fn ClassifyModel::predict(Self, @core.Mat, backend? : &@backend.Backend) -> (Int32, Double) raise @core.Refused
+
+pub struct EmbedModel {
+  inner : VisionModel
+  input_h : Int32
+  input_w : Int32
+}
+pub fn EmbedModel::encode(Self, @core.Mat, backend? : &@backend.Backend) -> Array[Double] raise @core.Refused
+pub fn EmbedModel::new(VisionModel, Int32, Int32) -> Self
+
 #derive(@debug.Debug)
 pub(all) struct LetterboxMeta {
   scale : Double

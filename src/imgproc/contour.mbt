@@ -105,6 +105,7 @@ pub fn approx_poly_dp(
 }
 
 ///|
+/// Axis-aligned bounding rectangle of integer 2D points.
 pub fn bounding_rect(pts : Array[Point2i]) -> Rect {
   if pts.length() == 0 {
     return { x: 0, y: 0, width: 0, height: 0, }
@@ -131,6 +132,7 @@ pub fn bounding_rect(pts : Array[Point2i]) -> Rect {
 }
 
 ///|
+/// Returns `(center, width, height, angle)` bounding box for 2D points.
 pub fn min_area_rect(pts : Array[Point2i]) -> (Point2f, Double, Double, Double) {
   let r = bounding_rect(pts)
   let cx = r.x.to_double() + (r.width.to_double() - 1.0) * 0.5

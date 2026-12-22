@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Morphological structuring operations.
 #derive(Eq, @debug.Debug)
 pub(all) enum MorphOp {
   Erode
@@ -12,6 +13,7 @@ pub(all) enum MorphOp {
 }
 
 ///|
+/// Image thresholding modes.
 #derive(Eq, @debug.Debug)
 pub(all) enum ThreshKind {
   Binary
@@ -21,6 +23,7 @@ pub(all) enum ThreshKind {
 }
 
 ///|
+/// Spatial resampling interpolation kernels.
 #derive(Eq, @debug.Debug)
 pub(all) enum Interp {
   Nearest
@@ -30,6 +33,7 @@ pub(all) enum Interp {
 }
 
 ///|
+/// Template matching similarity metrics.
 #derive(Eq, @debug.Debug)
 pub(all) enum MatchMethod {
   SqDiff
@@ -37,6 +41,7 @@ pub(all) enum MatchMethod {
 }
 
 ///|
+/// Integer 2D pixel coordinate.
 #derive(Eq, @debug.Debug)
 pub(all) struct Point2i {
   x : Int32
@@ -44,6 +49,7 @@ pub(all) struct Point2i {
 }
 
 ///|
+/// Floating-point 2D image coordinate.
 #derive(Eq, @debug.Debug)
 pub(all) struct Point2f {
   x : Double
@@ -51,6 +57,7 @@ pub(all) struct Point2f {
 }
 
 ///|
+/// Axis-aligned integer bounding rectangle.
 #derive(Eq, @debug.Debug)
 pub(all) struct Rect {
   x : Int32
@@ -176,6 +183,7 @@ pub fn convolve2d_tile(
 }
 
 ///|
+/// Generates a normalized 2D isotropic Gaussian convolution kernel.
 pub fn gaussian_kernel(
   ksize : Int32,
   sigma : Double,
@@ -211,6 +219,7 @@ pub fn gaussian_kernel(
 }
 
 ///|
+/// Applies Gaussian smoothing via the optional tile backend.
 pub fn gaussian_blur(
   src : @core.Mat,
   ksize~ : Int32 = 3,
@@ -222,6 +231,7 @@ pub fn gaussian_blur(
 }
 
 ///|
+/// Applies normalized box averaging blur via the optional tile backend.
 pub fn box_blur(
   src : @core.Mat,
   ksize~ : Int32 = 3,
@@ -241,6 +251,7 @@ pub fn box_blur(
 }
 
 ///|
+/// Applies a square median filter of odd side length `ksize`.
 pub fn median_blur(
   src : @core.Mat,
   ksize~ : Int32 = 3,
@@ -278,6 +289,7 @@ pub fn median_blur(
 }
 
 ///|
+/// Computes 3x3 Sobel directional derivative (`dx`, `dy`).
 pub fn sobel(
   src : @core.Mat,
   dx : Int32,
@@ -298,6 +310,7 @@ pub fn sobel(
 }
 
 ///|
+/// Computes 3x3 Scharr rotational-symmetry directional derivative.
 pub fn scharr(
   src : @core.Mat,
   dx : Int32,
@@ -314,6 +327,7 @@ pub fn scharr(
 }
 
 ///|
+/// Applies a 4-neighbor discrete Laplacian operator.
 pub fn laplacian(src : @core.Mat) -> @core.Mat raise @core.Refused {
   let kdata : Array[Double] = [0.0, 1.0, 0.0, 1.0, -4.0, 1.0, 0.0, 1.0, 0.0]
   convolve2d_tile(src, @core.Mat::from_doubles(3, 3, 1, kdata))

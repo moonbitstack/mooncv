@@ -2,19 +2,67 @@
 package "moonbitstack/mooncv/stitch"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
 }
 
 // Values
+pub fn blend_along_seam_x(@core.Mat, @core.Mat, Int32, ArrayView[Int32]) -> @core.Mat raise @core.Refused
+
+pub fn compensate_gain(@core.Mat, @core.Mat, Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
+
+pub fn compensate_gain_blocks(@core.Mat, @core.Mat, Int32, block_h? : Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
+
 pub fn feather_blend_x(@core.Mat, @core.Mat, Int32) -> @core.Mat raise @core.Refused
+
+pub fn find_seam_dp(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
+
+pub fn find_seam_graphcut(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
+
+pub fn find_seam_voronoi(Int32, Int32) -> Array[Int32]
+
+pub fn multi_band_blend_x(@core.Mat, @core.Mat, Int32, bands? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn stitch_pair(@core.Mat, @core.Mat, Int32, mode? : StitchMode, bands? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn warp_cylindrical(Double, Double, Double, Double, Double) -> (Double, Double)
 
+pub fn warp_point(WarperKind, Double, Double, Double, Double, Double) -> (Double, Double)
+
 pub fn warp_spherical(Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn wave_correct(ArrayView[(Double, Double)]) -> Array[(Double, Double)]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum StitchMode {
+  Panorama
+  Scans
+}
+
+pub struct Timelapser {
+  rows : Int32
+  cols : Int32
+  channels : Int32
+}
+pub fn Timelapser::new(Int32, Int32, channels? : Int32) -> Self
+pub fn Timelapser::process(Self, @core.Mat, Int32, Int32) -> @core.Mat raise @core.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WarperKind {
+  Plane
+  Cylindrical
+  Spherical
+  Fisheye
+  Stereographic
+  Mercator
+  TransverseMercator
+  CompressedRectilinear
+  Panini
+  Cubic
+}
 
 // Type aliases
 

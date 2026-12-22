@@ -11,11 +11,15 @@ pub fn align_exposures(Array[@core.Mat], max_shift? : Int32) -> Array[@core.Mat]
 
 pub fn align_mtb(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32) raise @core.Refused
 
+pub fn closed_form_matting(@core.Mat, @core.Mat, eps? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn decolor(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn focus_score(@core.Mat) -> Double raise @core.Refused
 
 pub fn grayworld_wb(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn info_flow_matting(@core.Mat, @core.Mat, sigma_color? : Double, sigma_space? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn inpaint_diffuse(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
 

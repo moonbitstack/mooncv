@@ -3,4 +3,5 @@ import {
   "moonbitstack/mooncv/core",
   "moonbitstack/moonvec",
   "moonbitstack/moonvec/linalg",
+  "moonbitstack/moonvec/sparse",
 }

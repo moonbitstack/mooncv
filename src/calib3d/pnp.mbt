@@ -1,39 +1,8 @@
-///|
-#derive(Eq, @debug.Debug)
-pub(all) struct CameraIntrinsics {
-  fx : Double
-  fy : Double
-  cx : Double
-  cy : Double
-  k1 : Double
-  k2 : Double
-  p1 : Double
-  p2 : Double
-  k3 : Double
-}
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
 
-///|
-pub fn CameraIntrinsics::new(
-  fx~ : Double,
-  fy~ : Double,
-  cx~ : Double,
-  cy~ : Double,
-  k1~ : Double = 0.0,
-  k2~ : Double = 0.0,
-  p1~ : Double = 0.0,
-  p2~ : Double = 0.0,
-  k3~ : Double = 0.0,
-) -> CameraIntrinsics {
-  { fx, fy, cx, cy, k1, k2, p1, p2, k3, }
-}
-
-///|
-#derive(Eq, @debug.Debug)
-pub(all) struct Pose {
-  rvec : @math64.Vec3
-  tvec : @math64.Vec3
-  rmat : Array[Double]
-}
+// Homography, fundamental matrix, Rodrigues rotation conversion, PnP pose
+// estimation, reprojection error, and DLT triangulation.
 
 ///|
 fn normalize_points_2d(
@@ -188,7 +157,33 @@ fn homography_reproj_err(
 }
 
 ///|
-/// Estimate 3x3 homography using normalized DLT + RANSAC.
+/// Converts an axis-angle rotation vector `rvec` into a 3x3 row-major rotation matrix.
+pub fn rodrigues(rvec : @math64.Vec3) -> Array[Double] {
+  let theta = rvec.length()
+  if theta < 1.0e-12 {
+    return [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+  }
+  let kx = rvec.x / theta
+  let ky = rvec.y / theta
+  let kz = rvec.z / theta
+  let c = @math.cos(theta)
+  let s = @math.sin(theta)
+  let t = 1.0 - c
+  [
+    c + kx * kx * t,
+    kx * ky * t - kz * s,
+    kx * kz * t + ky * s,
+    ky * kx * t + kz * s,
+    c + ky * ky * t,
+    ky * kz * t - kx * s,
+    kz * kx * t - ky * s,
+    kz * ky * t + kx * s,
+    c + kz * kz * t,
+  ]
+}
+
+///|
+/// Estimates a 3x3 homography using normalized DLT + RANSAC.
 pub fn find_homography(
   src_pts : Array[@imgproc.Point2f],
   dst_pts : Array[@imgproc.Point2f],
@@ -309,7 +304,6 @@ pub fn find_fundamental_mat(
   let vtv = vt.to_doubles() catch {
     _ => raise @core.Runtime("to_doubles failed")
   }
-  // Zero out smallest singular value sv[2]
   let f_rank2 = Array::make(9, 0.0)
   for i = 0; i < 3; i = i + 1 {
     for j = 0; j < 3; j = j + 1 {
@@ -319,65 +313,6 @@ pub fn find_fundamental_mat(
   }
   let t2t = [t2[0], t2[3], t2[6], t2[1], t2[4], t2[7], t2[2], t2[5], t2[8]]
   mul_3x3(t2t, mul_3x3(f_rank2, t1))
-}
-
-///|
-/// Undistort 2D pixel coordinates using Brown-Conrady radial + tangential model.
-pub fn undistort_points(
-  pts : Array[@imgproc.Point2f],
-  cam : CameraIntrinsics,
-  iters~ : Int32 = 8,
-) -> Array[@imgproc.Point2f] {
-  let out : Array[@imgproc.Point2f] = []
-  for p in pts {
-    let xd = (p.x - cam.cx) / cam.fx
-    let yd = (p.y - cam.cy) / cam.fy
-    let mut x = xd
-    let mut y = yd
-    for _k = 0; _k < iters.to_int(); _k = _k + 1 {
-      let r2 = x * x + y * y
-      let r4 = r2 * r2
-      let r6 = r4 * r2
-      let radial = 1.0 + cam.k1 * r2 + cam.k2 * r4 + cam.k3 * r6
-      let dx = 2.0 * cam.p1 * x * y + cam.p2 * (r2 + 2.0 * x * x)
-      let dy = cam.p1 * (r2 + 2.0 * y * y) + 2.0 * cam.p2 * x * y
-      x = (xd - dx) / radial
-      y = (yd - dy) / radial
-    }
-    out.push({ x: x * cam.fx + cam.cx, y: y * cam.fy + cam.cy, })
-  }
-  out
-}
-
-///|
-/// Undistort an entire image using inverse distortion mapping + bilinear remap.
-pub fn undistort(
-  src : @core.Mat,
-  cam : CameraIntrinsics,
-) -> @core.Mat raise @core.Refused {
-  let h = src.rows
-  let w = src.cols
-  let mx = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
-  let my = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
-  for y = 0; y < h.to_int(); y = y + 1 {
-    for x = 0; x < w.to_int(); x = x + 1 {
-      let xn = (x.to_double() - cam.cx) / cam.fx
-      let yn = (y.to_double() - cam.cy) / cam.fy
-      let r2 = xn * xn + yn * yn
-      let r4 = r2 * r2
-      let r6 = r4 * r2
-      let radial = 1.0 + cam.k1 * r2 + cam.k2 * r4 + cam.k3 * r6
-      let xd = xn * radial +
-        2.0 * cam.p1 * xn * yn +
-        cam.p2 * (r2 + 2.0 * xn * xn)
-      let yd = yn * radial +
-        cam.p1 * (r2 + 2.0 * yn * yn) +
-        2.0 * cam.p2 * xn * yn
-      mx.set(y, x, xd * cam.fx + cam.cx)
-      my.set(y, x, yd * cam.fy + cam.cy)
-    }
-  }
-  @imgproc.remap(src, mx, my, interp=@imgproc.Bilinear)
 }
 
 ///|
@@ -456,6 +391,7 @@ pub fn solve_pnp(
 }
 
 ///|
+/// Computes root-mean-square pixel reprojection error for a pose and camera model.
 pub fn reprojection_error(
   obj_pts : Array[@math64.Vec3],
   img_pts : Array[@imgproc.Point2f],
@@ -483,40 +419,62 @@ pub fn reprojection_error(
 }
 
 ///|
-/// Block-matching stereo disparity map (SAD).
-pub fn stereo_disparity_bm(
-  left : @core.Mat,
-  right : @core.Mat,
-  num_disparities~ : Int32 = 16,
-  block_size~ : Int32 = 5,
-) -> @core.Mat raise @core.Refused {
-  if left.rows != right.rows || left.cols != right.cols {
-    raise @core.Shape("left and right images must match")
+/// Two-view linear DLT triangulation solving `A X = 0` for a pair of `3x4`
+/// projection matrices and corresponding image observations.
+pub fn triangulate_dlt(
+  p1 : Array[Double],
+  p2 : Array[Double],
+  pt1 : @imgproc.Point2f,
+  pt2 : @imgproc.Point2f,
+) -> @math64.Vec3 raise @core.Refused {
+  if p1.length() != 12 || p2.length() != 12 {
+    raise @core.Shape(
+      "triangulate_dlt expects 3x4 row-major projection matrices",
+    )
   }
-  let h = left.rows.to_int()
-  let w = left.cols.to_int()
-  let half = block_size.to_int() / 2
-  let disp = @core.Mat::zeros(left.rows, left.cols, channels=1, depth=@core.F64)
-  for y = half; y < h - half; y = y + 1 {
-    for x = half + num_disparities.to_int(); x < w - half; x = x + 1 {
-      let mut best_d = 0
-      let mut best_sad = 1.0e18
-      for d = 0; d < num_disparities.to_int(); d = d + 1 {
-        let mut sad = 0.0
-        for ky = -half; ky <= half; ky = ky + 1 {
-          for kx = -half; kx <= half; kx = kx + 1 {
-            let lv = left.at(y + ky, x + kx)
-            let rv = right.at(y + ky, x + kx - d)
-            sad = sad + (lv - rv).abs()
-          }
-        }
-        if sad < best_sad {
-          best_sad = sad
-          best_d = d
-        }
+  let rows = [
+    [
+      pt1.x * p1[8] - p1[0],
+      pt1.x * p1[9] - p1[1],
+      pt1.x * p1[10] - p1[2],
+      pt1.x * p1[11] - p1[3],
+    ],
+    [
+      pt1.y * p1[8] - p1[4],
+      pt1.y * p1[9] - p1[5],
+      pt1.y * p1[10] - p1[6],
+      pt1.y * p1[11] - p1[7],
+    ],
+    [
+      pt2.x * p2[8] - p2[0],
+      pt2.x * p2[9] - p2[1],
+      pt2.x * p2[10] - p2[2],
+      pt2.x * p2[11] - p2[3],
+    ],
+    [
+      pt2.y * p2[8] - p2[4],
+      pt2.y * p2[9] - p2[5],
+      pt2.y * p2[10] - p2[6],
+      pt2.y * p2[11] - p2[7],
+    ],
+  ]
+  let ata = Array::make(16, 0.0)
+  for r in rows {
+    for i in 0..<4 {
+      for j in 0..<4 {
+        ata[i * 4 + j] = ata[i * 4 + j] + r[i] * r[j]
       }
-      disp.set(y, x, best_d.to_double())
     }
   }
-  disp
+  let m = @moonvec.from_doubles(ata, [4, 4]) catch {
+    _ => raise @core.Runtime("moonvec::from_doubles failed")
+  }
+  let (_, _, vt) = @linalg.svd(m) catch {
+    _ => raise @core.Singular("SVD failed in triangulation")
+  }
+  let v = vt.to_doubles() catch {
+    _ => raise @core.Runtime("to_doubles failed")
+  }
+  let w = if v[15].abs() > 1.0e-12 { v[15] } else { 1.0 }
+  @math64.Vec3::new(v[12] / w, v[13] / w, v[14] / w)
 }

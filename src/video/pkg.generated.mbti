@@ -15,6 +15,8 @@ pub fn flow_block(@core.Mat, @core.Mat, radius? : Int32, patch? : Int32) -> @cor
 
 pub fn flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
 
+pub fn l1_stab_smooth(ArrayView[Double], weight? : Double, max_crop? : Double, iters? : Int32) -> Array[Double]
+
 pub fn mean_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Int32, Int32) raise @core.Refused
 
 pub fn smooth_trajectory(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]

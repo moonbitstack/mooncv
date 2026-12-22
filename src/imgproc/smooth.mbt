@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Edge-preserving bilateral spatial/range smoothing filter.
 pub fn bilateral_filter(
   src : @core.Mat,
   d~ : Int32 = 5,

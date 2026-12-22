@@ -11,25 +11,41 @@ import {
 // Values
 pub fn align_ecc_shift(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32, Double) raise @core.Refused
 
+pub fn calibrate_handeye(ArrayView[Pose], ArrayView[Pose]) -> Pose raise @core.Refused
+
+pub fn calibrate_planar_focal(Array[Double], Double, Double) -> Double raise @core.Refused
+
 pub fn consensus_score(Array[Double], UsacConfig) -> (Int32, Double)
 
 pub fn ecc_score(@core.Mat, @core.Mat) -> Double raise @core.Refused
+
+pub fn filter_speckles(@core.Mat, max_diff? : Double, min_neighbors? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> Array[Double] raise @core.Refused
 
 pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -> (Array[Double], Array[Bool]) raise @core.Refused
 
+pub fn find_saddle_corners(@core.Mat, min_response? : Double, max_corners? : Int32) -> Array[@imgproc.Point2f] raise @core.Refused
+
 pub fn fit_line_usac(Array[(Double, Double)], cfg? : UsacConfig) -> ((Double, Double, Double), Array[Bool])
 
 pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics) -> Double raise @core.Refused
+
+pub fn rodrigues(@f64.Vec3) -> Array[Double]
 
 pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics) -> Pose raise @core.Refused
 
 pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn stereo_sgbm(@core.Mat, @core.Mat, num_disparities? : Int32, p1? : Double, p2? : Double) -> @core.Mat raise @core.Refused
+
+pub fn triangulate_dlt(Array[Double], Array[Double], @imgproc.Point2f, @imgproc.Point2f) -> @f64.Vec3 raise @core.Refused
+
 pub fn undistort(@core.Mat, CameraIntrinsics) -> @core.Mat raise @core.Refused
 
 pub fn undistort_points(Array[@imgproc.Point2f], CameraIntrinsics, iters? : Int32) -> Array[@imgproc.Point2f]
+
+pub fn wls_filter_disparity(@core.Mat, @core.Mat, radius? : Int32, sigma_color? : Double) -> @core.Mat raise @core.Refused
 
 // Errors
 
@@ -49,11 +65,62 @@ pub(all) struct CameraIntrinsics {
 pub fn CameraIntrinsics::new(fx~ : Double, fy~ : Double, cx~ : Double, cy~ : Double, k1? : Double, k2? : Double, p1? : Double, p2? : Double, k3? : Double) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) struct FisheyeCamera {
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  k1 : Double
+}
+pub impl CameraModel for FisheyeCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LineScanCamera {
+  fx : Double
+  cx : Double
+  scan_step : Double
+}
+pub impl CameraModel for LineScanCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OmniCamera {
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  xi : Double
+}
+pub impl CameraModel for OmniCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PinholeCamera {
+  intrinsics : CameraIntrinsics
+}
+pub impl CameraModel for PinholeCamera
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Pose {
   rvec : @f64.Vec3
   tvec : @f64.Vec3
   rmat : Array[Double]
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScheimpflugCamera {
+  intrinsics : CameraIntrinsics
+  tau_x : Double
+  tau_y : Double
+}
+pub impl CameraModel for ScheimpflugCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TelecentricCamera {
+  sx : Double
+  sy : Double
+  cx : Double
+  cy : Double
+}
+pub impl CameraModel for TelecentricCamera
 
 #derive(@debug.Debug)
 pub(all) struct UsacConfig {
@@ -72,3 +139,7 @@ pub(all) enum UsacScore {
 // Type aliases
 
 // Traits
+pub(open) trait CameraModel {
+  fn project(Self, @f64.Vec3) -> @imgproc.Point2f
+  fn unproject_ray(Self, @imgproc.Point2f) -> (@f64.Vec3, @f64.Vec3)
+}

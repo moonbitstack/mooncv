@@ -1,4 +1,11 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Strided 9-depth `Mat` backed by `@moonvec.NDArray`, 6-mode `BorderKind`
+// padding, channel split/merge, flips/transposes, and `CustomFilter`.
+
 ///|
+/// Structured error raised by computer vision operations on invalid inputs.
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   Shape(String)
@@ -20,25 +27,83 @@ pub impl Show for Refused with fn output(self, logger) {
 }
 
 ///|
+/// Nine element depths supported by `Mat`.
 #derive(Eq, @debug.Debug)
 pub(all) enum Depth {
   U8
+  I8
   U16
+  I16
   I32
+  F16
+  Bf16
   F32
   F64
 }
 
 ///|
+/// Six border extrapolation modes matching standard image-processing semantics.
 #derive(Eq, @debug.Debug)
-pub(all) enum ColorSpace {
-  Rgb
-  Bgr
-  Gray
-  Hsv
-  Hls
-  Lab
-  YCrCb
+pub(all) enum BorderKind {
+  Constant
+  Replicate
+  Reflect
+  Reflect101
+  Wrap
+  Isolated
+}
+
+///|
+/// Maps an arbitrary coordinate `idx` into `[0, limit - 1]` for `kind`, or
+/// returns `-1` for `Constant`/`Isolated` out-of-bounds positions.
+pub fn border_index(idx : Int32, limit : Int32, kind : BorderKind) -> Int32 {
+  if idx >= 0 && idx < limit {
+    return idx
+  }
+  if limit <= 0 {
+    return -1
+  }
+  match kind {
+    Constant | Isolated => -1
+    Replicate => if idx < 0 { 0 } else { limit - 1 }
+    Reflect => {
+      if limit == 1 {
+        return 0
+      }
+      let period = 2 * limit
+      let mut m = idx % period
+      if m < 0 {
+        m = m + period
+      }
+      if m < limit {
+        m
+      } else {
+        period - 1 - m
+      }
+    }
+    Reflect101 => {
+      if limit == 1 {
+        return 0
+      }
+      let period = 2 * (limit - 1)
+      let mut m = idx % period
+      if m < 0 {
+        m = m + period
+      }
+      if m < limit {
+        m
+      } else {
+        period - m
+      }
+    }
+    Wrap => {
+      let mut m = idx % limit
+      if m < 0 {
+        m = m + limit
+      }
+      m
+    }
+  }
 }
 
 ///|
@@ -61,6 +126,7 @@ pub struct Mat {
 }
 
 ///|
+/// Allocates a zero-filled `Mat` of shape `[rows, cols, channels]`.
 pub fn Mat::zeros(
   rows : Int32,
   cols : Int32,
@@ -88,6 +154,7 @@ pub fn Mat::zeros(
 }
 
 ///|
+/// Creates a `Mat` from row-major `Double` data matching `[rows, cols, channels]`.
 pub fn Mat::from_doubles(
   rows : Int32,
   cols : Int32,
@@ -119,6 +186,7 @@ pub fn Mat::from_doubles(
 }
 
 ///|
+/// Wraps a 2D or 3D `@moonvec.NDArray` as a `Mat`.
 pub fn Mat::from_ndarray(
   arr : @moonvec.NDArray,
   depth~ : Depth = F64,
@@ -145,6 +213,7 @@ pub fn Mat::from_ndarray(
 }
 
 ///|
+/// Returns a contiguous row-major copy of pixel values as `Array[Double]`.
 pub fn Mat::to_doubles(self : Mat) -> Array[Double] {
   if self.offset == 0 && self.row_stride == self.cols * self.channels {
     return self.buf.copy()
@@ -168,6 +237,7 @@ pub fn Mat::to_doubles(self : Mat) -> Array[Double] {
 }
 
 ///|
+/// Converts `self` back to `@moonvec.NDArray` (zero-copy when contiguous).
 pub fn Mat::to_ndarray(self : Mat) -> @moonvec.NDArray raise Refused {
   if self.offset == 0 && self.row_stride == self.cols * self.channels {
     return self.array
@@ -178,6 +248,7 @@ pub fn Mat::to_ndarray(self : Mat) -> @moonvec.NDArray raise Refused {
 }
 
 ///|
+/// Reads pixel value at `(y, x, c)`.
 pub fn Mat::at(
   self : Mat,
   y : Int32,
@@ -202,6 +273,7 @@ pub fn Mat::at(
 }
 
 ///|
+/// Writes pixel value `v` at `(y, x, c)`.
 pub fn Mat::set(
   self : Mat,
   y : Int32,
@@ -225,6 +297,7 @@ pub fn Mat::set(
 }
 
 ///|
+/// Returns a zero-copy strided region-of-interest view inside `self`.
 pub fn Mat::roi(
   self : Mat,
   y : Int32,
@@ -253,6 +326,7 @@ pub fn Mat::roi(
 }
 
 ///|
+/// Deep-copies `self` into a contiguous `Mat`.
 pub fn Mat::clone(self : Mat) -> Mat raise Refused {
   Mat::from_doubles(
     self.rows,
@@ -264,6 +338,7 @@ pub fn Mat::clone(self : Mat) -> Mat raise Refused {
 }
 
 ///|
+/// Builds an RGBA8 `Mat` from a `@raster.Image`.
 pub fn Mat::from_image(img : @raster.Image) -> Mat raise Refused {
   let w = img.width
   let h = img.height
@@ -295,6 +370,7 @@ fn clamp_byte(v : Double) -> Byte {
 }
 
 ///|
+/// Converts a 1-, 3-, or 4-channel `Mat` to an RGBA8 `@raster.Image`.
 pub fn Mat::to_image(self : Mat) -> @raster.Image raise Refused {
   let h = self.rows.to_int()
   let w = self.cols.to_int()
@@ -335,6 +411,7 @@ pub fn Mat::to_image(self : Mat) -> @raster.Image raise Refused {
 }
 
 ///|
+/// Reads pixel `(y, x)` as a `@moonrgba.Color`.
 pub fn Mat::pixel_color(
   self : Mat,
   y : Int32,
@@ -362,160 +439,113 @@ pub fn Mat::pixel_color(
 }
 
 ///|
-fn to_rgb_pixel(
+/// Pads `src` on all four sides using any `BorderKind`.
+pub fn copy_border(
   src : Mat,
-  y : Int32,
-  x : Int32,
-  from : ColorSpace,
-) -> (Double, Double, Double) raise Refused {
-  match from {
-    Rgb => (src.at(y, x, c=0), src.at(y, x, c=1), src.at(y, x, c=2))
-    Bgr => (src.at(y, x, c=2), src.at(y, x, c=1), src.at(y, x, c=0))
-    Gray => {
-      let g = src.at(y, x, c=0)
-      (g, g, g)
-    }
-    Hsv => {
-      // OpenCV H in [0, 180], S,V in [0, 255]
-      let h = src.at(y, x, c=0) * 2.0
-      let s = src.at(y, x, c=1) / 255.0
-      let v = src.at(y, x, c=2)
-      let c = v * s
-      let hh = h / 60.0
-      let x_val = c * (1.0 - (hh % 2.0 - 1.0).abs())
-      let m = v - c
-      let (r1, g1, b1) = if hh < 1.0 {
-        (c, x_val, 0.0)
-      } else if hh < 2.0 {
-        (x_val, c, 0.0)
-      } else if hh < 3.0 {
-        (0.0, c, x_val)
-      } else if hh < 4.0 {
-        (0.0, x_val, c)
-      } else if hh < 5.0 {
-        (x_val, 0.0, c)
-      } else {
-        (c, 0.0, x_val)
-      }
-      (r1 + m, g1 + m, b1 + m)
-    }
-    YCrCb => {
-      let yv = src.at(y, x, c=0)
-      let cr = src.at(y, x, c=1) - 128.0
-      let cb = src.at(y, x, c=2) - 128.0
-      let r = yv + 1.403 * cr
-      let g = yv - 0.714 * cr - 0.344 * cb
-      let b = yv + 1.773 * cb
-      (r, g, b)
-    }
-    _ => raise Channel("unsupported source color space")
+  top : Int32,
+  bottom : Int32,
+  left : Int32,
+  right : Int32,
+  kind~ : BorderKind = Reflect101,
+  value~ : Double = 0.0,
+) -> Mat raise Refused {
+  if top < 0 || bottom < 0 || left < 0 || right < 0 {
+    raise Shape("copy_border requires non-negative padding widths")
   }
+  let oh = src.rows + top + bottom
+  let ow = src.cols + left + right
+  let out = Mat::zeros(oh, ow, channels=src.channels, depth=src.depth)
+  let ch = src.channels.to_int()
+  for y in 0..<oh.to_int() {
+    let sy = border_index(y - top.to_int(), src.rows, kind)
+    for x in 0..<ow.to_int() {
+      let sx = border_index(x - left.to_int(), src.cols, kind)
+      for c in 0..<ch {
+        let v = if sy < 0 || sx < 0 { value } else { src.at(sy, sx, c~) }
+        out.set(y, x, v, c~)
+      }
+    }
+  }
+  out
 }
 
 ///|
-/// Convert between `Rgb`, `Bgr`, `Gray`, `Hsv`, `Hls`, `Lab` and `YCrCb` (8-bit scale `[0..255]`).
-pub fn cvt_color(
-  src : Mat,
-  from : ColorSpace,
-  to : ColorSpace,
-) -> Mat raise Refused {
-  if from == to {
-    return src.clone()
+/// Splits a multi-channel `Mat` into single-channel planes.
+pub fn split(src : Mat) -> Array[Mat] raise Refused {
+  let planes : Array[Mat] = []
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  for c in 0..<src.channels.to_int() {
+    let p = Mat::zeros(h, w, channels=1, depth=src.depth)
+    for y in 0..<h {
+      for x in 0..<w {
+        p.set(y, x, src.at(y, x, c~), c=0)
+      }
+    }
+    planes.push(p)
   }
-  let h = src.rows
-  let w = src.cols
-  let out_ch : Int32 = if to == Gray { 1 } else { 3 }
-  let dst = Mat::zeros(h, w, channels=out_ch, depth=src.depth)
-  for y = 0; y < h.to_int(); y = y + 1 {
-    for x = 0; x < w.to_int(); x = x + 1 {
-      let (r, g, b) = to_rgb_pixel(src, y, x, from)
-      match to {
-        Rgb => {
-          dst.set(y, x, r, c=0)
-          dst.set(y, x, g, c=1)
-          dst.set(y, x, b, c=2)
-        }
-        Bgr => {
-          dst.set(y, x, b, c=0)
-          dst.set(y, x, g, c=1)
-          dst.set(y, x, r, c=2)
-        }
-        Gray => {
-          let gray = 0.299 * r + 0.587 * g + 0.114 * b
-          dst.set(y, x, gray, c=0)
-        }
-        Hsv => {
-          let rf = r / 255.0
-          let gf = g / 255.0
-          let bf = b / 255.0
-          let vmax = @cmp.maximum(rf, @cmp.maximum(gf, bf))
-          let vmin = @cmp.minimum(rf, @cmp.minimum(gf, bf))
-          let diff = vmax - vmin
-          let s = if vmax == 0.0 { 0.0 } else { diff / vmax }
-          let mut hue = if diff == 0.0 {
-            0.0
-          } else if vmax == rf {
-            60.0 * (gf - bf) / diff
-          } else if vmax == gf {
-            120.0 + 60.0 * (bf - rf) / diff
-          } else {
-            240.0 + 60.0 * (rf - gf) / diff
-          }
-          if hue < 0.0 {
-            hue = hue + 360.0
-          }
-          dst.set(y, x, hue / 2.0, c=0)
-          dst.set(y, x, s * 255.0, c=1)
-          dst.set(y, x, vmax * 255.0, c=2)
-        }
-        Hls => {
-          let rf = r / 255.0
-          let gf = g / 255.0
-          let bf = b / 255.0
-          let vmax = @cmp.maximum(rf, @cmp.maximum(gf, bf))
-          let vmin = @cmp.minimum(rf, @cmp.minimum(gf, bf))
-          let l = 0.5 * (vmax + vmin)
-          let diff = vmax - vmin
-          let s = if diff == 0.0 {
-            0.0
-          } else if l < 0.5 {
-            diff / (vmax + vmin)
-          } else {
-            diff / (2.0 - vmax - vmin)
-          }
-          let mut hue = if diff == 0.0 {
-            0.0
-          } else if vmax == rf {
-            60.0 * (gf - bf) / diff
-          } else if vmax == gf {
-            120.0 + 60.0 * (bf - rf) / diff
-          } else {
-            240.0 + 60.0 * (rf - gf) / diff
-          }
-          if hue < 0.0 {
-            hue = hue + 360.0
-          }
-          dst.set(y, x, hue / 2.0, c=0)
-          dst.set(y, x, l * 255.0, c=1)
-          dst.set(y, x, s * 255.0, c=2)
-        }
-        YCrCb => {
-          let yv = 0.299 * r + 0.587 * g + 0.114 * b
-          let cr = (r - yv) * 0.713 + 128.0
-          let cb = (b - yv) * 0.564 + 128.0
-          dst.set(y, x, yv, c=0)
-          dst.set(y, x, cr, c=1)
-          dst.set(y, x, cb, c=2)
-        }
-        Lab => {
-          let col = @moonrgba.Color::srgb(r / 255.0, g / 255.0, b / 255.0).to_lab()
-          let (l, a, bv) = col.components()
-          dst.set(y, x, l * 255.0 / 100.0, c=0)
-          dst.set(y, x, a + 128.0, c=1)
-          dst.set(y, x, bv + 128.0, c=2)
-        }
+  planes
+}
+
+///|
+/// Merges single-channel equal-size planes into a multi-channel `Mat`.
+pub fn merge(planes : ArrayView[Mat]) -> Mat raise Refused {
+  if planes.is_empty() {
+    raise Shape("merge requires at least one channel plane")
+  }
+  let h = planes[0].rows
+  let w = planes[0].cols
+  let ch = planes.length()
+  let out = Mat::zeros(h, w, channels=ch, depth=planes[0].depth)
+  for c in 0..<ch {
+    if planes[c].rows != h || planes[c].cols != w {
+      raise Shape("merge requires equal-size channel planes")
+    }
+    for y in 0..<h.to_int() {
+      for x in 0..<w.to_int() {
+        out.set(y, x, planes[c].at(y, x, c=0), c~)
       }
     }
   }
-  dst
+  out
+}
+
+///|
+/// Flips `src` horizontally (`horiz = true`) and/or vertically (`vert = true`).
+pub fn flip(
+  src : Mat,
+  horiz~ : Bool = true,
+  vert~ : Bool = false,
+) -> Mat raise Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let out = Mat::zeros(h, w, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    let sy = if vert { h - 1 - y } else { y }
+    for x in 0..<w {
+      let sx = if horiz { w - 1 - x } else { x }
+      for c in 0..<ch {
+        out.set(y, x, src.at(sy, sx, c~), c~)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Transposes image spatial axes `[h, w, c] -> [w, h, c]`.
+pub fn transpose(src : Mat) -> Mat raise Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let out = Mat::zeros(w, h, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        out.set(x, y, src.at(y, x, c~), c~)
+      }
+    }
+  }
+  out
 }

@@ -7,25 +7,45 @@ import {
 }
 
 // Values
+pub fn barcode_runs(ArrayView[Double]) -> Array[Int32]
+
 pub fn coco_to_xyxy(Double, Double, Double, Double, score? : Double, class_id? : Int32) -> @core.DetBox
+
+pub fn detect_horizon(@core.Mat, min_mag? : Double) -> Double raise @core.Refused
+
+pub fn ear_score(ArrayView[(Double, Double)]) -> Double
 
 pub fn gf256_exp(Int32) -> Int32
 
 pub fn gf256_mul(Int32, Int32) -> Int32
 
+pub fn grade_code(ArrayView[Double]) -> GradeReport
+
 pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
 
 pub fn iou_xyxy(@core.DetBox, @core.DetBox) -> Double
 
+pub fn iris_gaze((Double, Double), (Double, Double), (Double, Double), Double) -> (Double, Double)
+
+pub fn match_marker_rot(ArrayView[Bool], ArrayView[Bool], Int32) -> (Int32, Int32)
+
 pub fn merge_nmm(ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[@core.DetBox]
 
 pub fn nms_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double, class_aware? : Bool) -> Array[Int32]
+
+pub fn ocv_verify(@core.Mat, @core.Mat) -> Double raise @core.Refused
 
 pub fn rs_encode(ArrayView[Byte], Int32) -> Array[Byte]
 
 pub fn rs_syndromes(ArrayView[Byte], Int32) -> Array[Int32]
 
 pub fn rs_verify(ArrayView[Byte], Int32) -> Bool
+
+pub fn sample_marker_bits(@core.Mat, Int32, thresh? : Double) -> Array[Bool] raise @core.Refused
+
+pub fn subject_cutout(@core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn xy_cut_markdown(ArrayView[TextBlock], col_gap? : Double) -> String
 
 pub fn xyxy_to_coco(@core.DetBox) -> (Double, Double, Double, Double)
 
@@ -45,6 +65,24 @@ pub(all) struct Cascade {
 pub fn Cascade::detect_sat(Self, @core.Mat, step? : Int32, class_id? : Int32) -> Array[@core.DetBox] raise @core.Refused
 pub fn Cascade::eval_at(Self, @core.Mat, Int32, Int32) -> Bool raise @core.Refused
 pub fn Cascade::new(win_w~ : Int32, win_h~ : Int32, Array[HaarStage]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CodeGrade {
+  A
+  B
+  C
+  D
+  F
+}
+
+#derive(@debug.Debug)
+pub(all) struct GradeReport {
+  symbol_contrast : Double
+  min_reflectance : Double
+  modulation : Double
+  edge_contrast : Double
+  overall : CodeGrade
+}
 
 #derive(@debug.Debug)
 pub(all) struct HaarRect {
@@ -67,6 +105,12 @@ pub(all) struct HaarStump {
   threshold : Double
   left_val : Double
   right_val : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct TextBlock {
+  box_ : @core.DetBox
+  text : String
 }
 
 // Type aliases

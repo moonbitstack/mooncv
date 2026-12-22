@@ -82,6 +82,7 @@ pub fn niblack_threshold(
 }
 
 ///|
+/// Thresholds a grayscale image returning `(chosen_threshold, binary_mask)`.
 pub fn threshold(
   src : @core.Mat,
   thresh : Double,

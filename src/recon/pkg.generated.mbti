@@ -7,9 +7,17 @@ import {
 }
 
 // Values
+pub fn bundle_adjust_points(ArrayView[SfmCamera], Array[Point3d], ArrayView[SfmObs], iters? : Int32, damping? : Double) -> Array[Point3d]
+
+pub fn clean_depth(@core.Mat, radius? : Int32, sigma_depth? : Double) -> @core.Mat raise @core.Refused
+
+pub fn deflectometry_slopes(@core.Mat, @core.Mat, period_m? : Double, screen_dist_m? : Double) -> (@core.Mat, @core.Mat) raise @core.Refused
+
 pub fn icp_align(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -> IcpResult raise @core.Refused
 
 pub fn photometric_normal(Double, Double, Double) -> (Point3d, Double)
+
+pub fn sfm_reprojection_rmse(ArrayView[SfmCamera], ArrayView[Point3d], ArrayView[SfmObs]) -> Double
 
 pub fn unwrap_phase_1d(ArrayView[Double]) -> Array[Double]
 
@@ -22,6 +30,39 @@ pub(all) struct IcpResult {
   rmse : Double
   iterations : Int32
 }
+
+pub struct LaserProfiler {
+  fx : Double
+  cx : Double
+  cy : Double
+  baseline : Double
+  sin_angle : Double
+  cos_angle : Double
+}
+pub fn LaserProfiler::new(fx~ : Double, cx~ : Double, cy~ : Double, baseline~ : Double, angle_rad~ : Double) -> Self
+pub fn LaserProfiler::profile(Self, @core.Mat, min_intensity? : Double) -> Array[Point3d] raise @core.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LinemodFeature {
+  x : Int32
+  y : Int32
+  bin : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct LinemodHit {
+  x : Int32
+  y : Int32
+  score : Double
+}
+
+pub struct LinemodTemplate {
+  w : Int32
+  h : Int32
+  features : Array[LinemodFeature]
+}
+pub fn LinemodTemplate::create(@core.Mat, min_mag? : Double, max_features? : Int32) -> Self raise @core.Refused
+pub fn LinemodTemplate::match_image(Self, @core.Mat, min_mag? : Double) -> LinemodHit raise @core.Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Point3d {
@@ -40,6 +81,39 @@ pub fn PointCloud::len(Self) -> Int32
 pub fn PointCloud::new(Array[Point3d]) -> Self
 pub fn PointCloud::to_ply_ascii(Self) -> String
 pub fn PointCloud::voxel_downsample(Self, Double) -> Self raise @core.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SfmCamera {
+  fx : Double
+  fy : Double
+  cx : Double
+  cy : Double
+  tx : Double
+  ty : Double
+  tz : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SfmObs {
+  cam_idx : Int32
+  pt_idx : Int32
+  u : Double
+  v : Double
+}
+
+pub struct TsdfVolume {
+  dim_x : Int32
+  dim_y : Int32
+  dim_z : Int32
+  voxel_size : Double
+  trunc_dist : Double
+  origin : Point3d
+  tsdf : Array[Double]
+  weight : Array[Double]
+}
+pub fn TsdfVolume::extract_surface(Self, iso_tol? : Double) -> PointCloud
+pub fn TsdfVolume::integrate_depth(Self, @core.Mat, Double, Double, Double, Double, cam_pos? : Point3d, max_weight? : Double) -> Unit raise @core.Refused
+pub fn TsdfVolume::new(Int32, Int32, Int32, voxel_size? : Double, trunc_dist? : Double, origin? : Point3d) -> Self raise @core.Refused
 
 // Type aliases
 

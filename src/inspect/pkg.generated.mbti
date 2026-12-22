@@ -9,6 +9,8 @@ import {
 // Values
 pub fn edges_sub_pix(@core.Mat, thresh? : Double) -> Array[SubpixPoint] raise @core.Refused
 
+pub fn lines_gauss(@core.Mat, min_response? : Double) -> Array[SubpixPoint] raise @core.Refused
+
 pub fn measure_edge_pairs(ArrayView[Double], min_amp? : Double) -> Array[CaliperPair]
 
 pub fn subpix_peak_1d(ArrayView[Double], Int32) -> Double
@@ -29,6 +31,16 @@ pub(all) struct Chord {
   x0 : Int32
   x1 : Int32
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Fixture2d {
+  tx : Double
+  ty : Double
+  cos_a : Double
+  sin_a : Double
+}
+pub fn Fixture2d::new(Double, Double, Double) -> Self
+pub fn Fixture2d::transform(Self, Double, Double) -> (Double, Double)
 
 #derive(@debug.Debug)
 pub(all) struct MatchHit {

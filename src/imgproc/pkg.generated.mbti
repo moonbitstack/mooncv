@@ -42,6 +42,8 @@ pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &@ke
 
 pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
 
+pub fn grab_cut(@core.Mat, @core.Mat, sigma? : Double, lambda? : Double) -> @core.Mat raise @core.Refused
+
 pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
 pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -> Array[(Double, Double, Int32)] raise @core.Refused
@@ -68,6 +70,8 @@ pub fn niblack_threshold(@core.Mat, radius? : Int32, k? : Double) -> @core.Mat r
 
 pub fn order_quad_points(Array[Point2f]) -> Array[Point2f] raise @core.Refused
 
+pub fn random_walker(@core.Mat, @core.Mat, beta? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn rect_sum(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
 
 pub fn rectify_document(@core.Mat, Array[Point2f], Int32, Int32) -> @core.Mat raise @core.Refused
@@ -79,6 +83,8 @@ pub fn resize(@core.Mat, Int32, Int32, interp? : Interp) -> @core.Mat raise @cor
 pub fn sauvola_threshold(@core.Mat, radius? : Int32, k? : Double, r? : Double) -> @core.Mat raise @core.Refused
 
 pub fn scharr(@core.Mat, Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn slic_labels(@core.Mat, step? : Int32, compactness? : Double, iters? : Int32) -> Array[Int32] raise @core.Refused
 
 pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -> @core.Mat raise @core.Refused
 

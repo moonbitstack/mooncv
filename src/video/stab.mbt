@@ -49,3 +49,29 @@ pub fn stabilization_offsets(
   let sm = smooth_trajectory(traj, radius~, max_shift~)
   Array::makei(traj.length(), fn(i) { sm[i] - traj[i] })
 }
+
+///|
+/// Bounded L1 total-variation trajectory stabilization clamping every frame
+/// shift strictly within `[-max_crop, +max_crop]` to eliminate black borders.
+pub fn l1_stab_smooth(
+  traj : ArrayView[Double],
+  weight~ : Double = 0.25,
+  max_crop~ : Double = 10.0,
+  iters~ : Int32 = 20,
+) -> Array[Double] {
+  let n = traj.length()
+  if n == 0 {
+    return []
+  }
+  let out = Array::makei(n, fn(i) { traj[i] })
+  for _ in 0..<iters.to_int() {
+    for i in 1..<(n - 1) {
+      let mid = 0.5 * (out[i - 1] + out[i + 1])
+      let next = out[i] + weight * (mid - out[i])
+      let lo = traj[i] - max_crop
+      let hi = traj[i] + max_crop
+      out[i] = if next < lo { lo } else if next > hi { hi } else { next }
+    }
+  }
+  out
+}

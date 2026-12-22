@@ -9,9 +9,15 @@ import {
 // Values
 pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -> @core.Mat raise @core.Refused
 
+pub fn aug_mix(@core.Mat, width? : Int32, depth? : Int32, BytesView) -> @core.Mat raise @core.Refused
+
+pub fn auto_aug(Sample, BytesView) -> Sample raise @core.Refused
+
 pub fn crop_sample(Sample, Int32, Int32, Int32, Int32) -> Sample raise @core.Refused
 
 pub fn cutmix(@core.Mat, @core.Mat, Int32, Int32, Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn flip_3d_z(ArrayView[@core.Mat]) -> Array[@core.Mat]
 
 pub fn flip_h(Sample) -> Sample raise @core.Refused
 
@@ -21,11 +27,30 @@ pub fn mixup(@core.Mat, @core.Mat, Double) -> @core.Mat raise @core.Refused
 
 pub fn mosaic4(Sample, Sample, Sample, Sample) -> Sample raise @core.Refused
 
+pub fn planckian_shift(@core.Mat, Double) -> @core.Mat raise @core.Refused
+
+pub fn rand_aug(Sample, Int32, Double, BytesView) -> Sample raise @core.Refused
+
 pub fn replay_sample(Sample, Replay) -> Sample raise @core.Refused
+
+pub fn synth_seg(@core.Mat, @core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn trivial_aug(Sample, BytesView) -> Sample raise @core.Refused
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum PolicyOp {
+  Identity
+  FlipH
+  FlipV
+  Solarize
+  Posterize
+  AutoContrast
+  Brightness
+}
+
 #derive(@debug.Debug)
 pub(all) struct Replay {
   flip_h : Bool

@@ -7,11 +7,15 @@ import {
 }
 
 // Values
+pub fn asift_orb(@core.Mat, tilts? : ArrayView[Double], max_per_tilt? : Int32) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
 pub fn avg_hash(@core.Mat) -> UInt64 raise @core.Refused
 
 pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double) -> Array[DMatch]
 
 pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[DMatch]
+
+pub fn corner_sub_pix(@core.Mat, ArrayView[KeyPoint], win? : Int32, max_iters? : Int32, eps? : Double) -> Array[KeyPoint] raise @core.Refused
 
 pub fn d_hash(@core.Mat) -> UInt64 raise @core.Refused
 
@@ -25,13 +29,21 @@ pub fn harris_corners(@core.Mat, k? : Double, thresh_ratio? : Double, max_corner
 
 pub fn hash_distance(UInt64, UInt64) -> Int32
 
+pub fn hog_descriptor(@core.Mat, cell_size? : Int32, bins? : Int32) -> Array[Double] raise @core.Refused
+
 pub fn line_descriptor(@core.Mat, LineSeg) -> UInt64 raise @core.Refused
 
+pub fn match_gms(ArrayView[KeyPoint], ArrayView[KeyPoint], ArrayView[DMatch], radius? : Double, min_support? : Int32) -> Array[DMatch]
+
 pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
+pub fn root_sift(ArrayView[Double]) -> Array[Double]
 
 pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int32) -> Array[KeyPoint] raise @core.Refused
 
 pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -> (Array[KeyPoint], Array[Array[Double]]) raise @core.Refused
+
+pub fn simulate_tilt(@core.Mat, Double) -> @core.Mat raise @core.Refused
 
 // Errors
 

@@ -121,6 +121,7 @@ fn morph_step(
 }
 
 ///|
+/// Runs morphological `op` with a square structuring element of size `ksize`.
 pub fn morphology_ex(
   src : @core.Mat,
   op : MorphOp,

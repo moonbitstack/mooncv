@@ -129,7 +129,7 @@ function frameMarkup(frame, label) {
 
 function heroHudMarkup(det) {
   let s = `<g stroke="#f3b76a" stroke-width="1" opacity=".22"><path d="M173 0V400M347 0V400M0 133H520M0 267H520"/></g>` +
-    `<g stroke="#f3b76a" stroke-width="2.2" fill="none" opacity=".8"><path d="M16 36V16h20M484 16h20v20M504 364v20h20M36 384H16v-20"/></g>`;
+    `<g stroke="#f3b76a" stroke-width="2.2" fill="none" opacity=".8"><path d="M16 36V16h20M484 16h20v20M504 364v20h-20M36 384H16v-20"/></g>`;
   if (det && det.ok) {
     s += frameMarkup(det.subject, "SUBJECT");
     s += frameMarkup(det.face, "FACE");

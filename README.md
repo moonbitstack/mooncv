@@ -12,18 +12,25 @@
 
 ---
 
-Pure MoonBit computer vision library aligned with OpenCV (`Mat` backed by `moonvec.NDArray`, `moontile` 2D convolution filters, `features`, `calib3d`, and `moononnx`/`moonggml` vision inference).
+Pure MoonBit computer vision library covering 9-depth `Mat` containers, tiled `moontile` image processing, computational photography and matting, local features and ASIFT, 6 polymorphic camera models, 3D reconstruction, multi-band stitching, barcode/QR/OCR detection, subpixel industrial inspection, video tracking and L1 stabilization, deterministic augmentation, and ONNX vision inference across all four targets (`wasm`, `wasm-gc`, `js`, `native`).
 
 ## Packages
 
 | Package | Responsibility |
 | :---: | :--- |
-| `core` | `Mat` (`[h, w, c]`, zero-copy `roi`), `moonimage`/`moonrgba` bridges, `cvt_color`, `CustomFilter` |
-| `imgproc` | `convolve2d_tile` (`moontile`), Gaussian/Box/Median/Bilateral, Sobel/Scharr/Laplacian/Canny, Morphology, Threshold/Otsu, Resize/Warp/Remap, Contours/Hough/Document Rectification, `match_template` |
-| `features` | Harris/Shi-Tomasi/FAST corners, ORB (256-bit rBRIEF), SIFT (128-D), BF Hamming/L2 & FLANN (`moonvec/index`) |
-| `calib3d` | Normalized DLT + RANSAC `find_homography`, 8-point `find_fundamental_mat`, `solve_pnp`, `undistort_points`/`undistort`, stereo BM |
-| `vision` | Lucas-Kanade optical flow, `KalmanTracker2D`, line following, Haar integral features, `VisionModel` (`moononnx` -> `moonggml`) |
-| `laws` | Formally proved pixel bounds and coordinate clamping verified with `moon prove` |
+| `core` | 9-depth `Mat`, 6-mode `BorderKind`/`copy_border`, `split`/`merge`/`flip`/`transpose`, `Lut3d`, `Oklab`/`LinearRgb` `cvt_color`, `apply_colormap`, raw YUV/Bayer, `Annotator`, `VisionGraph`, `DebugTap`, config presets |
+| `imgproc` | `moontile` filters, ridge/smooth/integral/hist/morph/thresh/edge/warp/freq/subdiv/contour, `grab_cut` (`moongraph/flow`), `random_walker` (`moonvec/sparse`), `slic_labels` |
+| `photo` | Inpaint, NLMeans/TV/RL denoise, AlignMTB/HDR/tonemap, white balance/decolor/oil paint, `ColorCardModel`, closed-form & info-flow matting (`moonvec/sparse`), PSNR/SSIM/focus |
+| `features` | Harris/Shi-Tomasi/FAST/`corner_sub_pix`, `asift_orb`, ORB, SIFT/`root_sift`/`hog_descriptor`, line LSD/LBD, perceptual hashes, BF/FLANN/`match_gms` |
+| `calib3d` | 6 `CameraModel` impls (`Pinhole`/`Fisheye`/`Omni`/`Telecentric`/`Scheimpflug`/`LineScan`), `rodrigues`, `triangulate_dlt`, `calibrate_handeye`, `find_saddle_corners`, `stereo_sgbm`/`wls_filter_disparity`/`filter_speckles`, `USAC`/`ECC` |
+| `recon` | `PointCloud`, ICP, `TsdfVolume`/`clean_depth`, `LinemodTemplate`, sparse BA `bundle_adjust_points`, `LaserProfiler`, `deflectometry_slopes`, phase unwrap, photometric stereo |
+| `stitch` | `StitchMode` (`Panorama`/`Scans`), `wave_correct`, 10 `WarperKind` projections, Voronoi/DP/graph-cut seams (`moongraph/flow`), gain/block compensation, `multi_band_blend_x`, `Timelapser` |
+| `detect` | `nms_xyxy`/`merge_nmm`, COCO/YOLO, Haar `Cascade`, `GF(256)` Reed-Solomon, `grade_code`/barcodes/markers, `ear_score`/`iris_gaze`/`detect_horizon`/`subject_cutout`, `xy_cut_markdown`/`ocv_verify` |
+| `inspect` | RLE `Region` boolean lattice, `edges_sub_pix`, Steger `lines_gauss`, `Fixture2d`, caliper pairs, `NccModel`/`ShapeModel`, `VariationModel` |
+| `video` | `.flo` codec, `flow_lk`/`flow_block`, `BgModel`, `ByteTracker`, `KalmanTracker2D`, `mean_shift`, `smooth_trajectory`, `l1_stab_smooth` |
+| `aug` | `Sample`/`Replay`, `flip_h`/`flip_v`/`crop_sample`, `mosaic4`/`mixup`/`cutmix`, `planckian_shift`, `synth_seg`, `flip_3d_z`, `rand_aug`/`trivial_aug`/`auto_aug`/`aug_mix` |
+| `vision` | `letterbox`/`unletterbox_box`, `VisionModel`, `ClassifyModel`, `EmbedModel`, `softmax`/`top1_class`/`l2_normalize`, `blend_tiles` |
+| `laws` | Formally proved bounds, all border mappings, nested ROI safety, tilted integral, `letterbox` monotonicity, `NMS` idempotency, and `Region` De Morgan duality (`moon prove src/laws`) |
 
 ## Quick Start
 
@@ -55,7 +62,7 @@ test "readme quick start" {
 
 ## Conformance
 
-- Convolution, morphological ops, Canny/Sobel, contour/homography, and optical flow laws proved in `src/laws` (`moon prove src/laws`) and cross-checked against OpenCV (`scripts/verify_cv_ref.py`).
+- Bounds, border mappings, ROI offsets, integral identities, and region lattice laws are proved in `src/laws` (`moon prove src/laws`) and cross-checked against OpenCV (`scripts/verify_cv_ref.py`).
 
 ## Licence
 

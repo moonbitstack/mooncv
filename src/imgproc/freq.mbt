@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Slides `templ` across `img` producing a response map under `method_`.
 pub fn match_template(
   img : @core.Mat,
   templ : @core.Mat,

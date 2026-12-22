@@ -1,11 +1,11 @@
 ---
 name: mooncv
-description: Pure MoonBit computer vision library (Mat, moontile imgproc, ORB/SIFT features, calib3d homography/PnP/undistort, optical flow and ONNX vision).
+description: Pure MoonBit computer vision library covering Mat, imgproc, matting, features/ASIFT, 6 CameraModel lenses, TSDF/Linemod/SfM/laser recon, multi-band stitch, barcode/OCR detect, Steger inspect, tracking/L1Stab video, aug policies, and ONNX vision.
 ---
 
 # mooncv
 
-Use `moonbitstack/mooncv` for image processing, feature detection/matching, geometric vision, and ONNX vision inference.
+Use `moonbitstack/mooncv` across `wasm`, `wasm-gc`, `js`, and `native` targets for 2D/3D computer vision, industrial subpixel inspection, and vision inference.
 
 ```mbt
 test "skill canny and resize" {

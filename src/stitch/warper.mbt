@@ -36,3 +36,117 @@ pub fn warp_spherical(
   let phi = @math.atan2(dy, (dx * dx + f * f).sqrt())
   (f * theta + cx, f * phi + cy)
 }
+
+///|
+/// Ten supported panorama surface projection warpers.
+#derive(Eq, @debug.Debug)
+pub(all) enum WarperKind {
+  Plane
+  Cylindrical
+  Spherical
+  Fisheye
+  Stereographic
+  Mercator
+  TransverseMercator
+  CompressedRectilinear
+  Panini
+  Cubic
+}
+
+///|
+/// Projects `(x, y)` using any of the ten `WarperKind` surfaces centered at
+/// `(cx, cy)` with focal length `f`.
+pub fn warp_point(
+  kind : WarperKind,
+  x : Double,
+  y : Double,
+  cx : Double,
+  cy : Double,
+  f : Double,
+) -> (Double, Double) {
+  let dx = x - cx
+  let dy = y - cy
+  let r2 = dx * dx + dy * dy
+  let n = (r2 + f * f).sqrt()
+  match kind {
+    Plane => (x, y)
+    Cylindrical => warp_cylindrical(x, y, cx, cy, f)
+    Spherical => warp_spherical(x, y, cx, cy, f)
+    Fisheye => {
+      let r = r2.sqrt()
+      if r < 1.0e-12 {
+        (cx, cy)
+      } else {
+        let th = @math.atan2(r, f)
+        (cx + f * th * dx / r, cy + f * th * dy / r)
+      }
+    }
+    Stereographic => {
+      let denom = n + f
+      if denom < 1.0e-12 {
+        (cx, cy)
+      } else {
+        (cx + 2.0 * f * dx / denom, cy + 2.0 * f * dy / denom)
+      }
+    }
+    Mercator => {
+      let theta = @math.atan2(dx, f)
+      let sin_phi = dy / n
+      let s_clamped = if sin_phi > 0.999 {
+        0.999
+      } else if sin_phi < -0.999 {
+        -0.999
+      } else {
+        sin_phi
+      }
+      (
+        cx + f * theta,
+        cy + 0.5 * f * @math.ln((1.0 + s_clamped) / (1.0 - s_clamped)),
+      )
+    }
+    TransverseMercator => {
+      let phi = @math.atan2(dy, f)
+      let sin_th = dx / n
+      let s_clamped = if sin_th > 0.999 {
+        0.999
+      } else if sin_th < -0.999 {
+        -0.999
+      } else {
+        sin_th
+      }
+      (
+        cx + 0.5 * f * @math.ln((1.0 + s_clamped) / (1.0 - s_clamped)),
+        cy + f * phi,
+      )
+    }
+    CompressedRectilinear => {
+      let a = 1.5
+      let d = (dx * dx + f * f).sqrt()
+      (cx + f * dx / (d + f / a), cy + f * dy / (d + f / a))
+    }
+    Panini => {
+      let d_param = 1.0
+      let denom = n + d_param * f
+      if denom < 1.0e-12 {
+        (cx, cy)
+      } else {
+        (
+          cx + (d_param + 1.0) * f * dx / denom,
+          cy + (d_param + 1.0) * f * dy / denom,
+        )
+      }
+    }
+    Cubic => {
+      let ax = dx.abs()
+      let ay = dy.abs()
+      let max_c = if ax >= ay && ax >= f {
+        ax
+      } else if ay >= f {
+        ay
+      } else {
+        f
+      }
+      (cx + f * dx / max_c, cy + f * dy / max_c)
+    }
+  }
+}

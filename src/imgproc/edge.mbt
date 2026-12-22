@@ -87,6 +87,7 @@ pub fn canny(
 }
 
 ///|
+/// Standard Hough transform returning `(rho, theta, votes)` lines.
 pub fn hough_lines(
   edges : @core.Mat,
   rho_res~ : Double = 1.0,
@@ -130,6 +131,7 @@ pub fn hough_lines(
 }
 
 ///|
+/// Hough circle detector returning `(cx, cy, radius, votes)` tuples.
 pub fn hough_circles(
   edges : @core.Mat,
   min_r : Int32,

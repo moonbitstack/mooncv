@@ -4,19 +4,39 @@ package "moonbitstack/mooncv/laws"
 // Values
 pub fn chord_len_pos(Int32, Int32) -> Int32
 
+pub fn chords_disjoint_ordered(Int32, Int32, Int32, Int32) -> Bool
+
 pub fn clamp_coord(Int32, Int32) -> Int32
 
 pub fn clamp_u8_val(Int32) -> Int32
 
+pub fn demorgan_region_bit(Int32, Int32) -> Bool
+
 pub fn integral_rect_nonneg(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn integral_tilted_nonneg(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn iou_bounded(Int32, Int32) -> Bool
 
 pub fn iou_nonneg(Int32, Int32) -> Int32
 
+pub fn letterbox_inv_monotone(Int32, Int32, Int32) -> Bool
+
 pub fn linear_index(Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn nms_keep_first_idempotent(Int32, Int32) -> Bool
 
 pub fn reflect_coord(Int32, Int32) -> Int32
 
+pub fn reflect_edge_coord(Int32, Int32) -> Int32
+
+pub fn region_xor_self_zero(Int32) -> Int32
+
+pub fn roi_nested_safe(Int32, Int32, Int32, Int32, Int32) -> Bool
+
 pub fn roi_offset_safe(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn wrap_coord(Int32, Int32) -> Int32
 
 // Errors
 

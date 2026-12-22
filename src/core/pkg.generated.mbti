@@ -17,11 +17,17 @@ pub fn add_weighted(Mat, Double, Mat, Double, gamma? : Double) -> Mat raise Refu
 
 pub fn adjust_gamma(Mat, Double) -> Mat raise Refused
 
+pub fn apply_colormap(Mat, kind? : ColormapKind) -> Mat raise Refused
+
 pub fn autocontrast(Mat) -> Mat raise Refused
 
 pub fn bayer_rggb_to_rgb(Mat) -> Mat raise Refused
 
+pub fn border_index(Int32, Int32, BorderKind) -> Int32
+
 pub fn cart_to_polar(Mat, Mat) -> (Mat, Mat) raise Refused
+
+pub fn copy_border(Mat, Int32, Int32, Int32, Int32, kind? : BorderKind, value? : Double) -> Mat raise Refused
 
 pub fn count_nonzero(Mat) -> Int32
 
@@ -33,6 +39,8 @@ pub fn draw_line(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit rai
 
 pub fn draw_rect(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit raise Refused
 
+pub fn flip(Mat, horiz? : Bool, vert? : Bool) -> Mat raise Refused
+
 pub fn i420_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
 pub fn in_range(Mat, ArrayView[Double], ArrayView[Double]) -> Mat raise Refused
@@ -42,6 +50,8 @@ pub fn kmeans(ArrayView[Array[Double]], Int32, max_iters? : Int32) -> (Array[Int
 pub fn mahalanobis(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double raise Refused
 
 pub fn mean_std(Mat) -> (Double, Double)
+
+pub fn merge(ArrayView[Mat]) -> Mat raise Refused
 
 pub fn min_max_loc(Mat) -> (Double, Double, Int32, Int32, Int32, Int32) raise Refused
 
@@ -57,9 +67,13 @@ pub fn posterize(Mat, Int32) -> Mat raise Refused
 
 pub fn solarize(Mat, thresh? : Double) -> Mat raise Refused
 
+pub fn split(Mat) -> Array[Mat] raise Refused
+
 pub fn sub_mat(Mat, Mat) -> Mat raise Refused
 
 pub fn sum_elems(Mat) -> Double
+
+pub fn transpose(Mat) -> Mat raise Refused
 
 pub fn yuyv_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
@@ -75,11 +89,56 @@ pub(all) suberror Refused {
 pub impl Show for Refused
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AsiftConfig {
+  num_tilts : Int32
+  tilt_step : Double
+  base_rot_deg : Double
+}
+pub fn AsiftConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Bm3dConfig {
+  sigma : Double
+  patch_size : Int32
+  search_window : Int32
+  max_matches : Int32
+}
+pub fn Bm3dConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BorderKind {
+  Constant
+  Replicate
+  Reflect
+  Reflect101
+  Wrap
+  Isolated
+}
+
 pub struct BoxAnnotator {
   color : Array[Double]
 }
 pub fn BoxAnnotator::new(color? : Array[Double]) -> Self
 pub impl Annotator for BoxAnnotator
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ByteTrackConfig {
+  high_thresh : Double
+  low_thresh : Double
+  match_thresh : Double
+  track_buffer : Int32
+}
+pub fn ByteTrackConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ClaheConfig {
+  clip_limit : Double
+  grid_y : Int32
+  grid_x : Int32
+  bins : Int32
+}
+pub fn ClaheConfig::default() -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ColorSpace {
@@ -90,13 +149,27 @@ pub(all) enum ColorSpace {
   Hls
   Lab
   YCrCb
+  Oklab
+  LinearRgb
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColormapKind {
+  Jet
+  Inferno
+  Gray
+  Turbo
 }
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Depth {
   U8
+  I8
   U16
+  I16
   I32
+  F16
+  Bf16
   F32
   F64
 }
@@ -113,6 +186,13 @@ pub(all) struct DetBox {
 }
 pub fn DetBox::new(Double, Double, Double, Double, score? : Double, class_id? : Int32, tracker_id? : Int32) -> Self
 
+#derive(Eq, @debug.Debug)
+pub(all) struct L0SmoothConfig {
+  lambda : Double
+  kappa : Double
+}
+pub fn L0SmoothConfig::default() -> Self
+
 pub struct LineZone {
   ax : Double
   ay : Double
@@ -124,6 +204,13 @@ pub struct LineZone {
 }
 pub fn LineZone::new(Double, Double, Double, Double) -> Self
 pub fn LineZone::trigger(Self, ArrayView[DetBox]) -> (Int32, Int32)
+
+pub struct Lut3d {
+  size : Int32
+  table : Array[Double]
+}
+pub fn Lut3d::apply(Self, Mat) -> Mat raise Refused
+pub fn Lut3d::identity(Int32) -> Self raise Refused
 
 pub struct Mat {
   array : @moonvec.NDArray
@@ -148,11 +235,67 @@ pub fn Mat::to_image(Self) -> @raster.Image raise Refused
 pub fn Mat::to_ndarray(Self) -> @moonvec.NDArray raise Refused
 pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -> Self raise Refused
 
+#derive(Eq, @debug.Debug)
+pub(all) struct OrbConfig {
+  max_features : Int32
+  scale_factor : Double
+  levels : Int32
+  fast_thresh : Double
+}
+pub fn OrbConfig::default() -> Self
+
 pub struct PixelateAnnotator {
   block : Int32
 }
 pub fn PixelateAnnotator::new(block? : Int32) -> Self
 pub impl Annotator for PixelateAnnotator
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SauvolaConfig {
+  window_size : Int32
+  k : Double
+  r : Double
+}
+pub fn SauvolaConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SgbmConfig {
+  min_disp : Int32
+  num_disp : Int32
+  block_size : Int32
+  p1_scale : Int32
+  p2_scale : Int32
+  uniqueness : Int32
+}
+pub fn SgbmConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShapeModelConfig {
+  levels : Int32
+  angle_start : Double
+  angle_extent : Double
+  min_score : Double
+  greediness : Double
+}
+pub fn ShapeModelConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SiftConfig {
+  octave_layers : Int32
+  contrast_thresh : Double
+  edge_thresh : Double
+  sigma : Double
+}
+pub fn SiftConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SlicerConfig {
+  slice_w : Int32
+  slice_h : Int32
+  overlap : Double
+  iou_thresh : Double
+}
+pub fn SlicerConfig::default() -> Self
 
 pub struct StageRecorder {
   names : Array[String]
@@ -161,6 +304,14 @@ pub struct StageRecorder {
 pub fn StageRecorder::names(Self) -> Array[String]
 pub fn StageRecorder::new() -> Self
 pub impl DebugTap for StageRecorder
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StegerConfig {
+  sigma : Double
+  low_response : Double
+  high_response : Double
+}
+pub fn StegerConfig::default() -> Self
 
 pub struct VisionGraph {
   stages : Array[(String, &CustomFilter)]
