@@ -54,7 +54,7 @@
       <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · API 索引">Case File CV–01 · The API Index</span></div>
       <h1 data-zh="API <em>索引。</em>">The API <em>index.</em></h1>
       <p class="sub" data-zh="按包归档的全部公开类型、函数、方法与重导出，由各包的 <code>pkg.generated.mbti</code> 与源码里的 <code>///</code> 注释生成。在左侧输入名字就能筛选整本索引。">Every public type, function, method and re-export, filed by package and generated from each <code>pkg.generated.mbti</code> plus the <code>///</code> comments in the sources. Type a name at the left to filter the whole index.</p>
-      <div class="meta"><span>packages: <b>14</b></span><span>entries: <b>478</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
+      <div class="meta"><span>packages: <b>14</b></span><span>entries: <b>483</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
     </div>
 
     <div class="api-layout">
@@ -62,18 +62,18 @@
         <div class="api-search">
           <label for="api-filter"><span data-zh="检索索引">Search the index</span></label>
           <input id="api-filter" type="search" placeholder="gaussian_blur, Mat, Point2f…" autocomplete="off" spellcheck="false">
-          <span class="count" id="api-count">478 / 478 entries</span>
+          <span class="count" id="api-count">483 / 483 entries</span>
         </div>
         <nav class="api-nav" aria-label="Packages">
           <h2 data-zh="在档包">Packages on file</h2>
           <a class="pkg-link" href="#mooncv"><b>mooncv</b><span data-pkg-count="mooncv">63</span></a>
-<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">99</span></a>
+<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">101</span></a>
 <a class="pkg-link" href="#imgproc"><b>imgproc</b><span data-pkg-count="imgproc">51</span></a>
 <a class="pkg-link" href="#features"><b>features</b><span data-pkg-count="features">22</span></a>
 <a class="pkg-link" href="#calib3d"><b>calib3d</b><span data-pkg-count="calib3d">32</span></a>
 <a class="pkg-link" href="#vision"><b>vision</b><span data-pkg-count="vision">21</span></a>
 <a class="pkg-link" href="#photo"><b>photo</b><span data-pkg-count="photo">24</span></a>
-<a class="pkg-link" href="#detect"><b>detect</b><span data-pkg-count="detect">33</span></a>
+<a class="pkg-link" href="#detect"><b>detect</b><span data-pkg-count="detect">36</span></a>
 <a class="pkg-link" href="#inspect"><b>inspect</b><span data-pkg-count="inspect">28</span></a>
 <a class="pkg-link" href="#aug"><b>aug</b><span data-pkg-count="aug">20</span></a>
 <a class="pkg-link" href="#recon"><b>recon</b><span data-pkg-count="recon">30</span></a>
@@ -520,6 +520,11 @@
 <pre class="sig"><code>pub fn mean_std(Mat) -&gt; (Double, Double)</code></pre>
 <p class="doc">Returns <code>(mean, stddev)</code> over all scalar elements in <code>src</code>.</p>
 </article>
+<article class="api-item" id="core-measure_ttf_label" data-name="measure_ttf_label" data-kind="fn">
+<div class="api-item-top"><h4>measure_ttf_label</h4><span class="kind">fn</span><a class="anchor" href="#core-measure_ttf_label" aria-label="link to measure_ttf_label">#</a></div>
+<pre class="sig"><code>pub fn measure_ttf_label(BytesView, String, Int32) -&gt; (Int32, Int32) raise Refused</code></pre>
+<p class="doc">Measure UTF-8 label text <code>(advance_px, line_height_px)</code> from raw SFNT/TTF font bytes using pure-MoonBit <code>moonfont</code>.</p>
+</article>
 <article class="api-item" id="core-merge" data-name="merge" data-kind="fn">
 <div class="api-item-top"><h4>merge</h4><span class="kind">fn</span><a class="anchor" href="#core-merge" aria-label="link to merge">#</a></div>
 <pre class="sig"><code>pub fn merge(ArrayView[Mat]) -&gt; Mat raise Refused</code></pre>
@@ -905,6 +910,11 @@ pub(all) struct StegerConfig {
 <div class="api-item-top"><h4>ClaheConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-claheconfig-default" aria-label="link to ClaheConfig::default">#</a></div>
 <pre class="sig"><code>pub fn ClaheConfig::default() -&gt; Self</code></pre>
 <p class="doc">Default CLAHE configuration (<code>clip_limit = 2.0</code>, <code>8x8</code> tiles, <code>256</code> bins).</p>
+</article>
+<article class="api-item" id="core-claheconfig-resolve" data-name="claheconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>ClaheConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-claheconfig-resolve" aria-label="link to ClaheConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn ClaheConfig::resolve(config? : Self, clip_limit? : Double, grid_y? : Int32, grid_x? : Int32, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
+<p class="doc">Merge preset, <code>config</code>, and flat overrides via <code>@moonknob</code> three-tier precedence (<code>Preset &lt; Config &lt; Flat</code>), settling conflicts with <code>clash</code>.</p>
 </article>
 <article class="api-item" id="core-detbox-new" data-name="detbox::new" data-kind="method">
 <div class="api-item-top"><h4>DetBox::new</h4><span class="kind">method</span><a class="anchor" href="#core-detbox-new" aria-label="link to DetBox::new">#</a></div>
@@ -2067,6 +2077,21 @@ pub(all) struct ColorCardModel {
 <div class="api-item-top"><h4>barcode_runs</h4><span class="kind">fn</span><a class="anchor" href="#detect-barcode_runs" aria-label="link to barcode_runs">#</a></div>
 <pre class="sig"><code>pub fn barcode_runs(ArrayView[Double]) -&gt; Array[Int32]</code></pre>
 <p class="doc">Extracts bar/space run lengths from a 1D luminance profile at midpoint threshold.</p>
+</article>
+<article class="api-item" id="detect-boxes_from_coco_json" data-name="boxes_from_coco_json" data-kind="fn">
+<div class="api-item-top"><h4>boxes_from_coco_json</h4><span class="kind">fn</span><a class="anchor" href="#detect-boxes_from_coco_json" aria-label="link to boxes_from_coco_json">#</a></div>
+<pre class="sig"><code>pub fn boxes_from_coco_json(String) -&gt; Array[@core.DetBox] raise @core.Refused</code></pre>
+<p class="doc">Parse detection boxes from a COCO JSON annotation string via <code>moonjson</code>.</p>
+</article>
+<article class="api-item" id="detect-boxes_from_voc_xml" data-name="boxes_from_voc_xml" data-kind="fn">
+<div class="api-item-top"><h4>boxes_from_voc_xml</h4><span class="kind">fn</span><a class="anchor" href="#detect-boxes_from_voc_xml" aria-label="link to boxes_from_voc_xml">#</a></div>
+<pre class="sig"><code>pub fn boxes_from_voc_xml(String) -&gt; Array[@core.DetBox] raise @core.Refused</code></pre>
+<p class="doc">Parse Pascal VOC XML <code>&lt;object&gt;&lt;bndbox&gt;</code> records into <code>DetBox</code> entries via <code>moonxml</code>.</p>
+</article>
+<article class="api-item" id="detect-boxes_to_coco_json" data-name="boxes_to_coco_json" data-kind="fn">
+<div class="api-item-top"><h4>boxes_to_coco_json</h4><span class="kind">fn</span><a class="anchor" href="#detect-boxes_to_coco_json" aria-label="link to boxes_to_coco_json">#</a></div>
+<pre class="sig"><code>pub fn boxes_to_coco_json(ArrayView[@core.DetBox], Int32, Int32) -&gt; String</code></pre>
+<p class="doc">Serialize detection boxes into a minimal COCO JSON annotation string via <code>moonjson</code>.</p>
 </article>
 <article class="api-item" id="detect-coco_to_xyxy" data-name="coco_to_xyxy" data-kind="fn">
 <div class="api-item-top"><h4>coco_to_xyxy</h4><span class="kind">fn</span><a class="anchor" href="#detect-coco_to_xyxy" aria-label="link to coco_to_xyxy">#</a></div>

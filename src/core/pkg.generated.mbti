@@ -1,9 +1,10 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncv/core"
 
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonimage/raster",
+  "moonbitstack/moonknob",
   "moonbitstack/moonrgba",
   "moonbitstack/moonvec",
 }
@@ -50,6 +51,8 @@ pub fn kmeans(ArrayView[Array[Double]], Int32, max_iters? : Int32) -> (Array[Int
 pub fn mahalanobis(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double raise Refused
 
 pub fn mean_std(Mat) -> (Double, Double)
+
+pub fn measure_ttf_label(BytesView, String, Int32) -> (Int32, Int32) raise Refused
 
 pub fn merge(ArrayView[Mat]) -> Mat raise Refused
 
@@ -139,6 +142,8 @@ pub(all) struct ClaheConfig {
   bins : Int32
 }
 pub fn ClaheConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn ClaheConfig::resolve(config? : Self, clip_limit? : Double, grid_y? : Int32, grid_x? : Int32, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ColorSpace {

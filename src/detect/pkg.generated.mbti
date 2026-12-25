@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncv/detect"
 
 import {
@@ -8,6 +8,12 @@ import {
 
 // Values
 pub fn barcode_runs(ArrayView[Double]) -> Array[Int32]
+
+pub fn boxes_from_coco_json(String) -> Array[@core.DetBox] raise @core.Refused
+
+pub fn boxes_from_voc_xml(String) -> Array[@core.DetBox] raise @core.Refused
+
+pub fn boxes_to_coco_json(ArrayView[@core.DetBox], Int32, Int32) -> String
 
 pub fn coco_to_xyxy(Double, Double, Double, Double, score? : Double, class_id? : Int32) -> @core.DetBox
 

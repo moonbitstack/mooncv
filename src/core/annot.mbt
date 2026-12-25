@@ -152,6 +152,24 @@ pub fn LineZone::new(
 }
 
 ///|
+/// Measure UTF-8 label text `(advance_px, line_height_px)` from raw SFNT/TTF
+/// font bytes using pure-MoonBit `moonfont`.
+pub fn measure_ttf_label(
+  font_bytes : BytesView,
+  text : String,
+  px_size : Int32,
+) -> (Int32, Int32) raise Refused {
+  if px_size <= 0 {
+    raise Shape("px_size must be positive")
+  }
+  let face = @moonfont.decode(font_bytes) catch {
+    e => raise Runtime("moonfont decode failed: \{e}")
+  }
+  let metrics = face.measure(text, px_size)
+  (metrics.advance, metrics.ascent - metrics.descent)
+}
+
+///|
 /// Updates crossing counters from tracked detections and returns `(in, out)`.
 pub fn LineZone::trigger(
   self : LineZone,

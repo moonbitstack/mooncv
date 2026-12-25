@@ -20,6 +20,37 @@ pub fn ClaheConfig::default() -> ClaheConfig {
 }
 
 ///|
+/// Merge preset, `config`, and flat overrides via `@moonknob` three-tier
+/// precedence (`Preset < Config < Flat`), settling conflicts with `clash`.
+#callsite(autofill(loc))
+pub fn ClaheConfig::resolve(
+  config~ : ClaheConfig = ClaheConfig::default(),
+  clip_limit? : Double,
+  grid_y? : Int32,
+  grid_x? : Int32,
+  bins? : Int32,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[ClaheConfig] = Ignore,
+  loc~ : SourceLoc,
+) -> ClaheConfig raise Refused {
+  let merge = @moonknob.Merge::new(wins)
+  let cl = merge.pick("clip_limit", config.clip_limit, clip_limit)
+  let gy = merge.pick("grid_y", config.grid_y, grid_y)
+  let gx = merge.pick("grid_x", config.grid_x, grid_x)
+  let bn = merge.pick("bins", config.bins, bins)
+  if cl <= 0.0 || gy <= 0 || gx <= 0 || bn <= 0 {
+    raise Shape("ClaheConfig parameters must be strictly positive")
+  }
+  let merged : ClaheConfig = {
+    clip_limit: cl,
+    grid_y: gy,
+    grid_x: gx,
+    bins: bn,
+  }
+  merge.settle(clash, config, merged, "ClaheConfig::resolve", loc~)
+}
+
+///|
 /// Sauvola adaptive document binarization parameters.
 #derive(Eq, @debug.Debug)
 pub(all) struct SauvolaConfig {

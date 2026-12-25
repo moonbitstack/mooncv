@@ -1,20 +1,24 @@
 name = "moonbitstack/mooncv"
 
 import {
-  "moonbitstack/moonggml@0.1.5",
-  "moonbitstack/moongraph@0.3.6",
-  "moonbitstack/moonimage@0.3.2",
-  "moonbitstack/moonmath@0.4.3",
-  "moonbitstack/moononnx@0.1.5",
-  "moonbitstack/moonrand@0.2.3",
-  "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moontile@0.1.5",
-  "moonbitstack/moonvec@0.2.5",
+  "moonbitstack/moonxml@0.3.0",
+  "moonbitstack/moonjson@0.6.1",
+  "moonbitstack/moonfont@0.3.1",
+  "moonbitstack/moonknob@0.4.0",
+  "moonbitstack/moonggml@0.1.6",
+  "moonbitstack/moongraph@0.4.1",
+  "moonbitstack/moonimage@0.4.1",
+  "moonbitstack/moonmath@0.5.0",
+  "moonbitstack/moononnx@0.1.6",
+  "moonbitstack/moonrand@0.3.1",
+  "moonbitstack/moonrgba@0.3.0",
+  "moonbitstack/moontile@0.1.6",
+  "moonbitstack/moonvec@0.2.6",
 }
 
 source = "src"
 
-version = "0.2.0"
+version = "0.2.1"
 
 readme = "README.md"
 
