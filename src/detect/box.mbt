@@ -114,3 +114,221 @@ pub fn merge_nmm(
   }
   out
 }
+
+///|
+/// Open detector contract enabling transparent composition with `Slicer` (SAHI).
+pub(open) trait Detector {
+  fn detect(Self, @core.Mat) -> Array[@core.DetBox] raise @core.Refused
+}
+
+///|
+/// Applies Gaussian Soft-NMS returning `(index, decayed_score)` pairs sorted
+/// by decayed score for entries remaining above `score_thresh`.
+pub fn soft_nms_xyxy(
+  boxes : ArrayView[@core.DetBox],
+  sigma~ : Double = 0.5,
+  score_thresh~ : Double = 0.05,
+  class_aware~ : Bool = true,
+) -> Array[(Int32, Double)] {
+  let n = boxes.length()
+  let scores = Array::makei(n, fn(i) { boxes[i].score })
+  let used = Array::make(n, false)
+  let kept : Array[(Int32, Double)] = []
+  for _ in 0..<n {
+    let mut best = -1
+    let mut best_s = -1.0
+    for i in 0..<n {
+      if !used[i] && scores[i] > best_s {
+        best = i
+        best_s = scores[i]
+      }
+    }
+    if best < 0 || best_s < score_thresh {
+      break
+    }
+    used[best] = true
+    kept.push((best, best_s))
+    let ref_b = boxes[best]
+    for i in 0..<n {
+      if used[i] {
+        continue
+      }
+      if class_aware && boxes[i].class_id != ref_b.class_id {
+        continue
+      }
+      let iou = iou_xyxy(ref_b, boxes[i])
+      if iou > 0.0 {
+        let decay = @math.exp(-(iou * iou) / sigma)
+        scores[i] = scores[i] * decay
+      }
+    }
+  }
+  kept
+}
+
+///|
+/// Weighted Box Fusion (WBF) merging overlapping same-class detections by
+/// confidence-weighted coordinate averaging.
+pub fn wbf_xyxy(
+  boxes : ArrayView[@core.DetBox],
+  iou_thresh~ : Double = 0.55,
+) -> Array[@core.DetBox] {
+  let order : Array[Int32] = Array::makei(boxes.length(), fn(i) { i })
+  order.sort_by(fn(i, j) { boxes[j].score.compare(boxes[i].score) })
+  let clusters : Array[(Double, Double, Double, Double, Double, Int32, Int32)] = []
+  for idx in order {
+    let b = boxes[idx]
+    let mut matched = -1
+    let mut best_iou = iou_thresh
+    for ci in 0..<clusters.length() {
+      let (sx1, sy1, sx2, sy2, ws, cid, _) = clusters[ci]
+      if cid != b.class_id {
+        continue
+      }
+      let inv = if ws > 1.0e-12 { 1.0 / ws } else { 1.0 }
+      let rep = @core.DetBox::new(
+        sx1 * inv,
+        sy1 * inv,
+        sx2 * inv,
+        sy2 * inv,
+        score=ws,
+        class_id=cid,
+      )
+      let ov = iou_xyxy(rep, b)
+      if ov > best_iou {
+        best_iou = ov
+        matched = ci
+      }
+    }
+    if matched >= 0 {
+      let (sx1, sy1, sx2, sy2, ws, cid, cnt) = clusters[matched]
+      let w = b.score
+      clusters[matched] = (
+        sx1 + b.x1 * w,
+        sy1 + b.y1 * w,
+        sx2 + b.x2 * w,
+        sy2 + b.y2 * w,
+        ws + w,
+        cid,
+        cnt + 1,
+      )
+    } else {
+      let w = b.score
+      clusters.push((b.x1 * w, b.y1 * w, b.x2 * w, b.y2 * w, w, b.class_id, 1))
+    }
+  }
+  let out : Array[@core.DetBox] = []
+  for c in clusters {
+    let (sx1, sy1, sx2, sy2, ws, cid, cnt) = c
+    let inv = if ws > 1.0e-12 { 1.0 / ws } else { 1.0 }
+    out.push(
+      @core.DetBox::new(
+        sx1 * inv,
+        sy1 * inv,
+        sx2 * inv,
+        sy2 * inv,
+        score=ws / cnt.to_double(),
+        class_id=cid,
+      ),
+    )
+  }
+  out
+}
+
+///|
+/// SAHI-style overlapping slice inference wrapper over any `&Detector`.
+pub struct Slicer {
+  slice_w : Int32
+  slice_h : Int32
+  overlap : Double
+  iou_thresh : Double
+}
+
+///|
+/// Creates a `Slicer` window configuration.
+pub fn Slicer::new(
+  slice_w~ : Int32 = 640,
+  slice_h~ : Int32 = 640,
+  overlap~ : Double = 0.2,
+  iou_thresh~ : Double = 0.5,
+) -> Slicer {
+  { slice_w, slice_h, overlap, iou_thresh, }
+}
+
+///|
+/// Runs `det` over overlapping tiles of `img`, translates detections back to
+/// full-image coordinates, and merges duplicates with `merge_nmm`.
+pub fn Slicer::run(
+  self : Slicer,
+  img : @core.Mat,
+  det : &Detector,
+) -> Array[@core.DetBox] raise @core.Refused {
+  let h = img.rows.to_int()
+  let w = img.cols.to_int()
+  let ch = img.channels.to_int()
+  let sw = if self.slice_w > 0 { self.slice_w.to_int() } else { w }
+  let sh = if self.slice_h > 0 { self.slice_h.to_int() } else { h }
+  let ov = if self.overlap < 0.0 {
+    0.0
+  } else if self.overlap > 0.9 {
+    0.9
+  } else {
+    self.overlap
+  }
+  let step_x = {
+    let s = (sw.to_double() * (1.0 - ov)).floor().to_int()
+    if s > 0 {
+      s
+    } else {
+      1
+    }
+  }
+  let step_y = {
+    let s = (sh.to_double() * (1.0 - ov)).floor().to_int()
+    if s > 0 {
+      s
+    } else {
+      1
+    }
+  }
+  let collected : Array[@core.DetBox] = []
+  let mut y = 0
+  while y < h {
+    let th = if y + sh <= h { sh } else { h - y }
+    let mut x = 0
+    while x < w {
+      let tw = if x + sw <= w { sw } else { w - x }
+      let tile = @core.Mat::zeros(th, tw, channels=ch, depth=@core.F64)
+      for ty in 0..<th {
+        for tx in 0..<tw {
+          for c in 0..<ch {
+            tile.set(ty, tx, img.at(y + ty, x + tx, c~), c~)
+          }
+        }
+      }
+      let dets = det.detect(tile)
+      for d in dets {
+        collected.push(
+          @core.DetBox::new(
+            d.x1 + x.to_double(),
+            d.y1 + y.to_double(),
+            d.x2 + x.to_double(),
+            d.y2 + y.to_double(),
+            score=d.score,
+            class_id=d.class_id,
+            tracker_id?=d.tracker_id,
+          ),
+        )
+      }
+      if x + tw >= w {
+        break
+      }
+      x = x + step_x
+    }
+    if y + th >= h {
+      break
+    }
+    y = y + step_y
+  }
+  merge_nmm(collected[:], iou_thresh=self.iou_thresh)
+}

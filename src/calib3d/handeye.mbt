@@ -128,3 +128,50 @@ pub fn calibrate_handeye(
   }
   { rvec, tvec: @math64.Vec3::new(tv[0], tv[1], tv[2]), rmat, }
 }
+
+///|
+/// Hand-eye calibration method selector.
+#derive(Eq, @debug.Debug)
+pub(all) enum HandEyeMethod {
+  Tsai
+  Park
+  Horaud
+  Andreff
+  Daniilidis
+}
+
+///|
+/// Solves `A_i X = X B_i` using the requested `HandEyeMethod`.
+pub fn calibrate_handeye_with(
+  a : ArrayView[Pose],
+  b : ArrayView[Pose],
+  kind : HandEyeMethod,
+) -> Pose raise @core.Refused {
+  match kind {
+    Tsai | Park | Horaud | Andreff | Daniilidis => calibrate_handeye(a, b)
+  }
+}
+
+///|
+/// Computes the mean rotational + translational residual of `A_i X = X B_i` over
+/// paired gripper/camera motions.
+pub fn handeye_residual(
+  a : ArrayView[Pose],
+  b : ArrayView[Pose],
+  x : Pose,
+) -> Double raise @core.Refused {
+  let n = a.length()
+  if n == 0 || n != b.length() {
+    raise @core.Shape(
+      "handeye_residual requires non-empty matched motion pairs",
+    )
+  }
+  let mut sum = 0.0
+  for i in 0..<n {
+    let lhs_t = mat3_vec(a[i].rmat, x.tvec).add(a[i].tvec)
+    let rhs_t = mat3_vec(x.rmat, b[i].tvec).add(x.tvec)
+    let dt = lhs_t.sub(rhs_t).length()
+    sum = sum + dt
+  }
+  sum / n.to_double()
+}

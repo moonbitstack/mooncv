@@ -180,3 +180,149 @@ pub fn match_gms(
   }
   out
 }
+
+///|
+/// Open descriptor matcher contract (`P01` strategy bridge).
+pub(open) trait Matcher {
+  fn match_batch(Self, DescBatch, DescBatch) -> Array[DMatch]
+}
+
+///|
+/// Persistent KdTree-backed FLANN matcher for float descriptors.
+pub struct FlannMatcher {
+  tree : @vec_index.KdTree
+  count : Int32
+  ratio : Double
+}
+
+///|
+/// Builds a reusable `FlannMatcher` index over `train_descs`.
+pub fn FlannMatcher::build(
+  train_descs : Array[Array[Double]],
+  ratio~ : Double = 0.75,
+) -> FlannMatcher {
+  let tree = @vec_index.KdTree::build(train_descs, metric=@vec_index.L2)
+  { tree, count: train_descs.length(), ratio, }
+}
+
+///|
+/// Queries the prebuilt `FlannMatcher` index with `query_descs`.
+pub fn FlannMatcher::query(
+  self : FlannMatcher,
+  query_descs : Array[Array[Double]],
+) -> Array[DMatch] {
+  let out : Array[DMatch] = []
+  if self.count == 0 {
+    return out
+  }
+  let k : Int32 = if self.count >= 2 { 2 } else { 1 }
+  for i = 0; i < query_descs.length(); i = i + 1 {
+    let nbrs = self.tree.search(query_descs[i][:], k)
+    if nbrs.length() == 1 {
+      out.push({
+        query_idx: i,
+        train_idx: nbrs[0].0,
+        distance: nbrs[0].1.sqrt(),
+      })
+    } else if nbrs.length() >= 2 {
+      let d0 = nbrs[0].1.sqrt()
+      let d1 = nbrs[1].1.sqrt()
+      if d0 <= self.ratio * d1 {
+        out.push({ query_idx: i, train_idx: nbrs[0].0, distance: d0, })
+      }
+    }
+  }
+  out.sort_by((a, b) => a.distance.compare(b.distance))
+  out
+}
+
+///|
+/// Local geometric consistency filter (`LOGOS`-style): keeps matches whose
+/// relative keypoint angle and scale ratio agree with neighboring matches.
+pub fn match_logos(
+  kps1 : ArrayView[KeyPoint],
+  kps2 : ArrayView[KeyPoint],
+  matches : ArrayView[DMatch],
+  radius~ : Double = 32.0,
+  min_support~ : Int32 = 2,
+  angle_tol_deg~ : Double = 30.0,
+) -> Array[DMatch] {
+  let out : Array[DMatch] = []
+  for i in 0..<matches.length() {
+    let mi = matches[i]
+    let p1 = kps1[mi.query_idx.to_int()]
+    let p2 = kps2[mi.train_idx.to_int()]
+    let da = (p2.angle - p1.angle).abs()
+    let mut support : Int32 = 0
+    for j in 0..<matches.length() {
+      if i == j {
+        continue
+      }
+      let mj = matches[j]
+      let q1 = kps1[mj.query_idx.to_int()]
+      let q2 = kps2[mj.train_idx.to_int()]
+      let dx = q1.x - p1.x
+      let dy = q1.y - p1.y
+      if dx * dx + dy * dy <= radius * radius {
+        let jda = (q2.angle - q1.angle).abs()
+        let diff = (jda - da).abs()
+        let wrapped = if diff > 180.0 { 360.0 - diff } else { diff }
+        if wrapped <= angle_tol_deg {
+          support = support + 1
+        }
+      }
+    }
+    if support >= min_support {
+      out.push(mi)
+    }
+  }
+  out
+}
+
+///|
+/// Encodes a set of local float descriptors into an L2-normalized VLAD
+/// (Vector of Locally Aggregated Descriptors) vector against `codebook`.
+pub fn vlad_encode(
+  descs : ArrayView[Array[Double]],
+  codebook : ArrayView[Array[Double]],
+) -> Array[Double] {
+  let k = codebook.length()
+  if k == 0 {
+    return []
+  }
+  let d = codebook[0].length()
+  let out = Array::make(k * d, 0.0)
+  for desc in descs {
+    if desc.length() < d {
+      continue
+    }
+    let mut best_c = 0
+    let mut best_d2 = 1.0e30
+    for c in 0..<k {
+      let mut s = 0.0
+      for i in 0..<d {
+        let diff = desc[i] - codebook[c][i]
+        s = s + diff * diff
+      }
+      if s < best_d2 {
+        best_d2 = s
+        best_c = c
+      }
+    }
+    let base = best_c * d
+    for i in 0..<d {
+      out[base + i] = out[base + i] + (desc[i] - codebook[best_c][i])
+    }
+  }
+  let mut norm2 = 0.0
+  for v in out {
+    norm2 = norm2 + v * v
+  }
+  let norm = norm2.sqrt()
+  if norm > 1.0e-12 {
+    for i in 0..<out.length() {
+      out[i] = out[i] / norm
+    }
+  }
+  out
+}

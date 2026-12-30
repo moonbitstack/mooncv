@@ -24,9 +24,21 @@ pub fn autocontrast(Mat) -> Mat raise Refused
 
 pub fn bayer_rggb_to_rgb(Mat) -> Mat raise Refused
 
+pub fn bayer_rggb_to_rgb_ea(Mat) -> Mat raise Refused
+
+pub fn bitwise_and(Mat, Mat) -> Mat raise Refused
+
+pub fn bitwise_not(Mat) -> Mat raise Refused
+
+pub fn bitwise_or(Mat, Mat) -> Mat raise Refused
+
+pub fn bitwise_xor(Mat, Mat) -> Mat raise Refused
+
 pub fn border_index(Int32, Int32, BorderKind) -> Int32
 
 pub fn cart_to_polar(Mat, Mat) -> (Mat, Mat) raise Refused
+
+pub fn compare_mat(Mat, Mat, CmpOp) -> Mat raise Refused
 
 pub fn copy_border(Mat, Int32, Int32, Int32, Int32, kind? : BorderKind, value? : Double) -> Mat raise Refused
 
@@ -34,11 +46,15 @@ pub fn count_nonzero(Mat) -> Int32
 
 pub fn cvt_color(Mat, ColorSpace, ColorSpace) -> Mat raise Refused
 
+pub fn div_mat(Mat, Mat, scale? : Double) -> Mat raise Refused
+
 pub fn draw_circle(Mat, Int32, Int32, Int32, ArrayView[Double], fill? : Bool) -> Unit raise Refused
 
 pub fn draw_line(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit raise Refused
 
 pub fn draw_rect(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit raise Refused
+
+pub fn find_nonzero(Mat) -> Array[(Int32, Int32)] raise Refused
 
 pub fn flip(Mat, horiz? : Bool, vert? : Bool) -> Mat raise Refused
 
@@ -49,6 +65,8 @@ pub fn i420_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 pub fn in_range(Mat, ArrayView[Double], ArrayView[Double]) -> Mat raise Refused
 
 pub fn kmeans(ArrayView[Array[Double]], Int32, max_iters? : Int32) -> (Array[Int32], Array[Array[Double]]) raise Refused
+
+pub fn magnitude(Mat, Mat) -> Mat raise Refused
 
 pub fn mahalanobis(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double raise Refused
 
@@ -62,15 +80,31 @@ pub fn min_max_loc(Mat) -> (Double, Double, Int32, Int32, Int32, Int32) raise Re
 
 pub fn montage(ArrayView[Mat], Int32, Int32) -> Mat raise Refused
 
+pub fn mul_mat(Mat, Mat, scale? : Double) -> Mat raise Refused
+
+pub fn norm(Mat, kind? : NormKind) -> Double
+
+pub fn normalize_mat(Mat, alpha? : Double, kind? : NormKind) -> Mat raise Refused
+
 pub fn nv12_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
+pub fn nv21_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
+
 pub fn patch_nans(Mat, val? : Double) -> Mat raise Refused
+
+pub fn phase(Mat, Mat) -> Mat raise Refused
 
 pub fn polar_to_cart(Mat, Mat) -> (Mat, Mat) raise Refused
 
 pub fn posterize(Mat, Int32) -> Mat raise Refused
 
+pub fn reduce_cols(Mat) -> Mat raise Refused
+
+pub fn reduce_rows(Mat) -> Mat raise Refused
+
 pub fn rotate_90(Mat, k? : Int32) -> Mat raise Refused
+
+pub fn scale_abs(Mat, alpha? : Double, beta? : Double) -> Mat raise Refused
 
 pub fn solarize(Mat, thresh? : Double) -> Mat raise Refused
 
@@ -82,9 +116,13 @@ pub fn sum_elems(Mat) -> Double
 
 pub fn transpose(Mat) -> Mat raise Refused
 
+pub fn uyvy_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
+
 pub fn vconcat(ArrayView[Mat]) -> Mat raise Refused
 
 pub fn yuyv_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
+
+pub fn yv12_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -162,6 +200,16 @@ pub(all) struct ClaheConfig {
 pub fn ClaheConfig::default() -> Self
 #callsite(autofill(loc))
 pub fn ClaheConfig::resolve(config? : Self, clip_limit? : Double, grid_y? : Int32, grid_x? : Int32, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CmpOp {
+  Eq
+  Gt
+  Ge
+  Lt
+  Le
+  Ne
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ColorSpace {
@@ -283,6 +331,13 @@ pub fn Mat::to_doubles(Self) -> Array[Double]
 pub fn Mat::to_image(Self) -> @raster.Image raise Refused
 pub fn Mat::to_ndarray(Self) -> @moonvec.NDArray raise Refused
 pub fn Mat::zeros(Int32, Int32, channels? : Int32, depth? : Depth) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NormKind {
+  L1
+  L2
+  Inf
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OrbConfig {

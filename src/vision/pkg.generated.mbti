@@ -25,11 +25,19 @@ pub fn letterbox(@core.Mat, Int32, Int32, pad_val? : Double) -> (@core.Mat, Lett
 
 pub fn line_follow_offset(@core.Mat, row_ratio? : Double, thresh? : Double) -> Double raise @core.Refused
 
+pub fn mask_stability_score(@core.Mat, mask_thresh? : Double, offset? : Double) -> Double raise @core.Refused
+
 pub fn softmax(ArrayView[Double]) -> Array[Double]
+
+pub fn tile_grid(Int32, Int32, Int32, overlap? : Double) -> Array[(Int32, Int32, Int32, Int32)]
 
 pub fn top1_class(ArrayView[Double]) -> (Int32, Double)
 
 pub fn unletterbox_box(LetterboxMeta, Double, Double, Double, Double) -> (Double, Double, Double, Double)
+
+pub fn unletterbox_detections(LetterboxMeta, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+
+pub fn unletterbox_point(LetterboxMeta, Double, Double) -> (Double, Double)
 
 // Errors
 
@@ -50,6 +58,15 @@ pub struct EmbedModel {
 pub fn EmbedModel::encode(Self, @core.Mat, backend? : &@backend.Backend) -> Array[Double] raise @core.Refused
 pub fn EmbedModel::new(VisionModel, Int32, Int32) -> Self
 
+pub(all) struct ImageEmbed {
+  width : Int32
+  height : Int32
+  feat_w : Int32
+  feat_h : Int32
+  channels : Int32
+  data : Array[Double]
+}
+
 #derive(@debug.Debug)
 pub(all) struct LetterboxMeta {
   scale : Double
@@ -59,6 +76,63 @@ pub(all) struct LetterboxMeta {
   orig_h : Int32
 }
 
+pub struct MaskMemoryBank {
+  max_memory : Int32
+  entries : Array[MaskMemoryEntry]
+}
+pub fn MaskMemoryBank::best_match(Self, RleMask) -> (MaskMemoryEntry, Double)? raise @core.Refused
+pub fn MaskMemoryBank::latest_visible(Self) -> MaskMemoryEntry?
+pub fn MaskMemoryBank::len(Self) -> Int32
+pub fn MaskMemoryBank::new(max_memory? : Int32) -> Self
+pub fn MaskMemoryBank::push(Self, Int32, RleMask, Double, occluded? : Bool) -> Unit
+
+#derive(@debug.Debug)
+pub(all) struct MaskMemoryEntry {
+  frame_idx : Int32
+  mask : RleMask
+  iou_score : Double
+  occluded : Bool
+}
+
+#derive(@debug.Debug)
+pub struct PrePostSpec {
+  target_h : Int32
+  target_w : Int32
+  pad_val : Double
+  mean : Array[Double]
+  std : Array[Double]
+  scale : Double
+  nchw : Bool
+}
+pub fn PrePostSpec::new(Int32, Int32) -> Self
+pub fn PrePostSpec::preprocess(Self, @core.Mat) -> (Array[Double], LetterboxMeta) raise @core.Refused
+pub fn PrePostSpec::with_nchw(Self, Bool) -> Self
+pub fn PrePostSpec::with_norm(Self, Array[Double], Array[Double], scale? : Double) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct PromptMask {
+  mask : RleMask
+  iou_score : Double
+  stability_score : Double
+  area : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RleMask {
+  height : Int32
+  width : Int32
+  counts : Array[Int32]
+}
+pub fn RleMask::area(Self) -> Int32
+pub fn RleMask::from_mat(@core.Mat, thresh? : Double) -> Self raise @core.Refused
+pub fn RleMask::intersect(Self, Self) -> Self raise @core.Refused
+pub fn RleMask::iou(Self, Self) -> Double raise @core.Refused
+pub fn RleMask::subtract(Self, Self) -> Self raise @core.Refused
+pub fn RleMask::to_bbox(Self) -> @core.DetBox?
+pub fn RleMask::to_counts_string(Self) -> String
+pub fn RleMask::to_mat(Self) -> @core.Mat raise @core.Refused
+pub fn RleMask::union(Self, Self) -> Self raise @core.Refused
+
 pub struct VisionModel {
   proto : @proto.ModelProto
   input_name : String
@@ -67,7 +141,17 @@ pub struct VisionModel {
 pub fn VisionModel::forward(Self, @core.Mat, backend? : &@backend.Backend) -> Array[Double] raise @core.Refused
 pub fn VisionModel::from_onnx(@proto.ModelProto, input_name~ : String, output_name~ : String) -> Self
 
+pub(all) enum VisualPrompt {
+  Point(x~ : Double, y~ : Double, label~ : Int32)
+  Box(@core.DetBox)
+  MaskInput(@core.Mat)
+}
+
 // Type aliases
 pub using @video {type KalmanTracker2D}
 
 // Traits
+pub(open) trait PromptSegmenter {
+  fn encode_image(Self, @core.Mat) -> ImageEmbed raise @core.Refused
+  fn decode_prompt(Self, ImageEmbed, ArrayView[VisualPrompt]) -> Array[PromptMask] raise @core.Refused
+}

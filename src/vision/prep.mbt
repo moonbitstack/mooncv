@@ -98,3 +98,140 @@ pub fn unletterbox_box(
     clamp((y2 - meta.pad_y) * inv, oh),
   )
 }
+
+///|
+/// Maps a single letterboxed point `(x, y)` back into original image coordinates.
+pub fn unletterbox_point(
+  meta : LetterboxMeta,
+  x : Double,
+  y : Double,
+) -> (Double, Double) {
+  let inv = if meta.scale > 1.0e-12 { 1.0 / meta.scale } else { 1.0 }
+  let ow = meta.orig_w.to_double()
+  let oh = meta.orig_h.to_double()
+  let ox = (x - meta.pad_x) * inv
+  let oy = (y - meta.pad_y) * inv
+  (
+    if ox < 0.0 {
+      0.0
+    } else if ox > ow {
+      ow
+    } else {
+      ox
+    },
+    if oy < 0.0 {
+      0.0
+    } else if oy > oh {
+      oh
+    } else {
+      oy
+    },
+  )
+}
+
+///|
+/// Maps a batch of letterboxed `DetBox` detections back into original image coordinates.
+pub fn unletterbox_detections(
+  meta : LetterboxMeta,
+  boxes : ArrayView[@core.DetBox],
+) -> Array[@core.DetBox] {
+  let out : Array[@core.DetBox] = []
+  for b in boxes {
+    let (x1, y1, x2, y2) = unletterbox_box(meta, b.x1, b.y1, b.x2, b.y2)
+    out.push(
+      @core.DetBox::new(
+        x1,
+        y1,
+        x2,
+        y2,
+        score=b.score,
+        class_id=b.class_id,
+        tracker_id?=b.tracker_id,
+      ),
+    )
+  }
+  out
+}
+
+///|
+/// Declarative preprocessing pipeline specification (`letterbox` -> normalize -> layout).
+#derive(@debug.Debug)
+pub struct PrePostSpec {
+  target_h : Int32
+  target_w : Int32
+  pad_val : Double
+  mean : Array[Double]
+  std : Array[Double]
+  scale : Double
+  nchw : Bool
+}
+
+///|
+/// Creates a default `PrePostSpec` targeting `target_h x target_w` in `NHWC` order.
+pub fn PrePostSpec::new(target_h : Int32, target_w : Int32) -> PrePostSpec {
+  {
+    target_h,
+    target_w,
+    pad_val: 114.0,
+    mean: [0.0, 0.0, 0.0],
+    std: [1.0, 1.0, 1.0],
+    scale: 1.0 / 255.0,
+    nchw: false,
+  }
+}
+
+///|
+/// Configures channel-wise normalization `(pixel * scale - mean) / std`.
+pub fn PrePostSpec::with_norm(
+  self : PrePostSpec,
+  mean : Array[Double],
+  std : Array[Double],
+  scale~ : Double = 1.0 / 255.0,
+) -> PrePostSpec {
+  { ..self, mean, std, scale, }
+}
+
+///|
+/// Switches output layout between `NCHW` (`true`) and `NHWC` (`false`).
+pub fn PrePostSpec::with_nchw(self : PrePostSpec, nchw : Bool) -> PrePostSpec {
+  { ..self, nchw, }
+}
+
+///|
+/// Executes `letterbox`, scaling, mean/std normalization, and optional `NCHW`
+/// transpose, returning `(tensor_data, meta)`.
+pub fn PrePostSpec::preprocess(
+  self : PrePostSpec,
+  src : @core.Mat,
+) -> (Array[Double], LetterboxMeta) raise @core.Refused {
+  let (lb, meta) = letterbox(
+    src,
+    self.target_h,
+    self.target_w,
+    pad_val=self.pad_val,
+  )
+  let h = lb.rows.to_int()
+  let w = lb.cols.to_int()
+  let ch = lb.channels.to_int()
+  let buf = Array::make(h * w * ch, 0.0)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let m = if c < self.mean.length() { self.mean[c] } else { 0.0 }
+        let s = if c < self.std.length() && self.std[c].abs() > 1.0e-12 {
+          self.std[c]
+        } else {
+          1.0
+        }
+        let v = (lb.at(y, x, c~) * self.scale - m) / s
+        let idx = if self.nchw {
+          c * h * w + y * w + x
+        } else {
+          (y * w + x) * ch + c
+        }
+        buf[idx] = v
+      }
+    }
+  }
+  (buf, meta)
+}

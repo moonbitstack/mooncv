@@ -77,3 +77,74 @@ pub fn stitch_pair(
     Panorama => multi_band_blend_x(left, right_adj, overlap, bands~)
   }
 }
+
+///|
+/// Partitions an unordered image collection into connected panorama subsets
+/// given pairwise match edges `(img_i, img_j)`.
+pub fn find_connected_subsets(
+  num_images : Int32,
+  edges : ArrayView[(Int32, Int32)],
+) -> Array[Array[Int32]] {
+  let n = num_images.to_int()
+  if n <= 0 {
+    return []
+  }
+  let parent = Array::makei(n, fn(i) { i })
+  fn find(p : Array[Int32], x : Int32) -> Int32 {
+    let mut r = x
+    while p[r] != r {
+      r = p[r]
+    }
+    let mut cur = x
+    while p[cur] != r {
+      let nx = p[cur]
+      p[cur] = r
+      cur = nx
+    }
+    r
+  }
+  for e in edges {
+    let a = e.0.to_int()
+    let b = e.1.to_int()
+    if a >= 0 && a < n && b >= 0 && b < n {
+      let ra = find(parent, a)
+      let rb = find(parent, b)
+      if ra != rb {
+        parent[rb] = ra
+      }
+    }
+  }
+  let groups : Map[Int32, Array[Int32]] = Map([])
+  for i in 0..<n {
+    let r = find(parent, i)
+    match groups.get(r) {
+      Some(arr) => arr.push(i)
+      None => groups.set(r, [i])
+    }
+  }
+  let out : Array[Array[Int32]] = []
+  for _, arr in groups {
+    out.push(arr)
+  }
+  out
+}
+
+///|
+/// Sequentially stitches a list of horizontally overlapping frames using
+/// `mode` and per-seam overlap widths.
+pub fn stitch_panorama(
+  images : ArrayView[@core.Mat],
+  overlaps : ArrayView[Int32],
+  mode~ : StitchMode = Panorama,
+  bands~ : Int32 = 3,
+) -> @core.Mat raise @core.Refused {
+  if images.length() == 0 {
+    raise @core.Shape("stitch_panorama requires at least one image")
+  }
+  let mut acc = images[0]
+  for i in 1..<images.length() {
+    let ov = if i - 1 < overlaps.length() { overlaps[i - 1] } else { 0 }
+    acc = stitch_pair(acc, images[i], ov, mode~, bands~)
+  }
+  acc
+}

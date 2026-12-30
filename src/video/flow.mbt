@@ -149,3 +149,104 @@ pub fn flow_block(
   }
   flow
 }
+
+///|
+/// Computes per-pixel flow magnitude and orientation (radians) from a 2-channel
+/// `(u, v)` flow field.
+pub fn flow_mag_angle(
+  flow : @core.Mat,
+) -> (@core.Mat, @core.Mat) raise @core.Refused {
+  if flow.channels != 2 {
+    raise @core.Channel("flow_mag_angle requires a 2-channel flow Mat")
+  }
+  let h = flow.rows.to_int()
+  let w = flow.cols.to_int()
+  let mag = @core.Mat::zeros(flow.rows, flow.cols, channels=1, depth=@core.F64)
+  let ang = @core.Mat::zeros(flow.rows, flow.cols, channels=1, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let u = flow.at(y, x, c=0)
+      let v = flow.at(y, x, c=1)
+      mag.set(y, x, (u * u + v * v).sqrt(), c=0)
+      ang.set(y, x, @math.atan2(v, u), c=0)
+    }
+  }
+  (mag, ang)
+}
+
+///|
+/// Multi-scale pyramidal Lucas-Kanade optical flow with optional
+/// forward-backward consistency check (`fb_thresh > 0`).
+pub fn flow_lk_pyr(
+  prev : @core.Mat,
+  next : @core.Mat,
+  pts : Array[@imgproc.Point2f],
+  win_size~ : Int32 = 5,
+  levels~ : Int32 = 3,
+  fb_thresh~ : Double = 1.5,
+) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused {
+  if prev.rows != next.rows || prev.cols != next.cols {
+    raise @core.Shape("flow_lk_pyr requires matching dimensions")
+  }
+  let nlev = if levels < 1 { 1 } else { levels.to_int() }
+  let g0 = if prev.channels == 1 {
+    prev
+  } else {
+    @core.cvt_color(prev, @core.Rgb, @core.Gray)
+  }
+  let g1 = if next.channels == 1 {
+    next
+  } else {
+    @core.cvt_color(next, @core.Rgb, @core.Gray)
+  }
+  // Build coarse-to-fine pyramid by factor-2 downsampling.
+  let pyr0 : Array[@core.Mat] = [g0]
+  let pyr1 : Array[@core.Mat] = [g1]
+  for l in 1..<nlev {
+    let p0 = pyr0[l - 1]
+    let p1 = pyr1[l - 1]
+    let nw = p0.cols.to_int() / 2
+    let nh = p0.rows.to_int() / 2
+    if nw < 8 || nh < 8 {
+      break
+    }
+    pyr0.push(@imgproc.resize(p0, nh, nw))
+    pyr1.push(@imgproc.resize(p1, nh, nw))
+  }
+  let top = pyr0.length() - 1
+  let scale_top = (1 << top).to_double()
+  let cur : Array[@imgproc.Point2f] = Array::makei(pts.length(), fn(i) {
+    { x: pts[i].x / scale_top, y: pts[i].y / scale_top, }
+  })
+  let ok = Array::make(pts.length(), true)
+  for lev = top; lev >= 0; lev = lev - 1 {
+    let res = flow_lk(pyr0[lev], pyr1[lev], cur, win_size~)
+    for i in 0..<pts.length() {
+      if ok[i] && res[i].1 {
+        cur[i] = res[i].0
+      } else if !res[i].1 {
+        ok[i] = false
+      }
+    }
+    if lev > 0 {
+      for i in 0..<pts.length() {
+        cur[i] = { x: cur[i].x * 2.0, y: cur[i].y * 2.0, }
+      }
+    }
+  }
+  if fb_thresh > 0.0 {
+    let back = flow_lk(g1, g0, cur, win_size~)
+    for i in 0..<pts.length() {
+      if ok[i] && back[i].1 {
+        let dx = back[i].0.x - pts[i].x
+        let dy = back[i].0.y - pts[i].y
+        if (dx * dx + dy * dy).sqrt() > fb_thresh {
+          ok[i] = false
+        }
+      } else {
+        ok[i] = false
+      }
+    }
+  }
+  Array::makei(pts.length(), fn(i) { (cur[i], ok[i]) })
+}

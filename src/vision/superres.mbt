@@ -86,3 +86,45 @@ pub fn blend_tiles(
   }
   out
 }
+
+///|
+/// Computes overlapping tile windows `(x0, y0, w, h)` covering an `h x w` image
+/// with tile side `tile_size` and fractional overlap `overlap` in `[0, 0.9]`.
+pub fn tile_grid(
+  h : Int32,
+  w : Int32,
+  tile_size : Int32,
+  overlap~ : Double = 0.2,
+) -> Array[(Int32, Int32, Int32, Int32)] {
+  let hi = h.to_int()
+  let wi = w.to_int()
+  let ts = if tile_size > 0 { tile_size.to_int() } else { 64 }
+  let ov = if overlap < 0.0 {
+    0.0
+  } else if overlap > 0.9 {
+    0.9
+  } else {
+    overlap
+  }
+  let raw_step = (ts.to_double() * (1.0 - ov)).floor().to_int()
+  let step = if raw_step > 0 { raw_step } else { 1 }
+  let windows : Array[(Int32, Int32, Int32, Int32)] = []
+  let mut y = 0
+  while y < hi {
+    let th = if y + ts <= hi { ts } else { hi - y }
+    let mut x = 0
+    while x < wi {
+      let tw = if x + ts <= wi { ts } else { wi - x }
+      windows.push((x, y, tw, th))
+      if x + tw >= wi {
+        break
+      }
+      x = x + step
+    }
+    if y + th >= hi {
+      break
+    }
+    y = y + step
+  }
+  windows
+}

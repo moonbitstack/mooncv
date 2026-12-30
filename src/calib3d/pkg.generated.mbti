@@ -11,7 +11,11 @@ import {
 // Values
 pub fn align_ecc_shift(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32, Double) raise @core.Refused
 
+pub fn align_ecc_subpixel(@core.Mat, @core.Mat, max_shift? : Int32) -> (Double, Double, Double) raise @core.Refused
+
 pub fn calibrate_handeye(ArrayView[Pose], ArrayView[Pose]) -> Pose raise @core.Refused
+
+pub fn calibrate_handeye_with(ArrayView[Pose], ArrayView[Pose], HandEyeMethod) -> Pose raise @core.Refused
 
 pub fn calibrate_planar_focal(Array[Double], Double, Double) -> Double raise @core.Refused
 
@@ -31,6 +35,24 @@ pub fn find_saddle_corners(@core.Mat, min_response? : Double, max_corners? : Int
 
 pub fn fit_line_usac(Array[(Double, Double)], cfg? : UsacConfig) -> ((Double, Double, Double), Array[Bool])
 
+pub fn[M, S] fit_robust_usac(ArrayView[S], Int32, (ArrayView[S], ArrayView[Int32]) -> M?, (M, S) -> Double, cfg? : UsacConfig, seed? : UInt32) -> (M?, Array[Bool], Double)
+
+pub fn grad_pyramid_align(@core.Mat, @core.Mat, levels? : Int32, max_shift? : Int32) -> (Double, Double, Double) raise @core.Refused
+
+pub fn handeye_residual(ArrayView[Pose], ArrayView[Pose], Pose) -> Double raise @core.Refused
+
+pub fn[C : CameraModel] init_undistort_rectify_map(C, CameraIntrinsics, Int32, Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
+
+pub fn pose_from_rt(Array[Double], @f64.Vec3) -> Pose raise @core.Refused
+
+pub fn pose_inverse(Pose) -> Pose
+
+pub fn[C : CameraModel] project_jacobian(C, @f64.Vec3, eps? : Double) -> FixedArray[Double]
+
+pub fn refine_pnp_lm(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics, iters? : Int32) -> Pose raise @core.Refused
+
+pub fn reproject_3d(@core.Mat, CameraIntrinsics, Double) -> @core.Mat raise @core.Refused
+
 pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics) -> Double raise @core.Refused
 
 pub fn rodrigues(@f64.Vec3) -> Array[Double]
@@ -46,6 +68,8 @@ pub fn triangulate_dlt(Array[Double], Array[Double], @imgproc.Point2f, @imgproc.
 pub fn undistort(@core.Mat, CameraIntrinsics) -> @core.Mat raise @core.Refused
 
 pub fn undistort_points(Array[@imgproc.Point2f], CameraIntrinsics, iters? : Int32) -> Array[@imgproc.Point2f]
+
+pub fn validate_disp(@core.Mat, @core.Mat, max_diff? : Double) -> @core.Mat raise @core.Refused
 
 pub fn wls_filter_disparity(@core.Mat, @core.Mat, radius? : Int32, sigma_color? : Double) -> @core.Mat raise @core.Refused
 
@@ -75,6 +99,15 @@ pub(all) struct FisheyeCamera {
   k1 : Double
 }
 pub impl CameraModel for FisheyeCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HandEyeMethod {
+  Tsai
+  Park
+  Horaud
+  Andreff
+  Daniilidis
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LineScanCamera {

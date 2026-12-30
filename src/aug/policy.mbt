@@ -207,3 +207,113 @@ pub fn aug_mix(
   }
   out
 }
+
+///|
+/// Stateless `@moonrand/key.Key` variant of `rand_aug`.
+pub fn rand_aug_key(
+  sample : Sample,
+  n_ops : Int32,
+  magnitude : Double,
+  rng_key : @key.Key,
+) -> Sample raise @core.Refused {
+  let m = if magnitude < 0.0 {
+    0.0
+  } else if magnitude > 1.0 {
+    1.0
+  } else {
+    magnitude
+  }
+  let mut cur = sample
+  let n = if n_ops > 0 { n_ops.to_int() } else { 0 }
+  for i in 0..<n {
+    let idx = (rng_key.hash_at(i.to_uint64()) % 7UL).to_int()
+    cur = apply_op(cur, op_from_idx(idx), m)
+  }
+  cur
+}
+
+///|
+/// Stateless `@moonrand/key.Key` variant of `trivial_aug`.
+pub fn trivial_aug_key(
+  sample : Sample,
+  rng_key : @key.Key,
+) -> Sample raise @core.Refused {
+  let idx = (rng_key.hash_at(0UL) % 7UL).to_int()
+  let mag = rng_key.uniform_f64(1UL)
+  apply_op(sample, op_from_idx(idx), mag)
+}
+
+///|
+/// Stateless `@moonrand/key.Key` variant of `auto_aug`.
+pub fn auto_aug_key(
+  sample : Sample,
+  rng_key : @key.Key,
+) -> Sample raise @core.Refused {
+  let choice = (rng_key.hash_at(0UL) % 4UL).to_int()
+  match choice {
+    0 => {
+      let s1 = apply_op(sample, FlipH, 0.5)
+      apply_op(s1, AutoContrast, 0.5)
+    }
+    1 => {
+      let s1 = apply_op(sample, Posterize, 0.4)
+      apply_op(s1, Brightness, 0.6)
+    }
+    2 => {
+      let s1 = apply_op(sample, Solarize, 0.3)
+      apply_op(s1, FlipV, 0.5)
+    }
+    _ => {
+      let s1 = apply_op(sample, AutoContrast, 0.5)
+      apply_op(s1, Brightness, 0.4)
+    }
+  }
+}
+
+///|
+/// Stateless `@moonrand/key.Key` variant of `aug_mix`.
+pub fn aug_mix_key(
+  src : @core.Mat,
+  rng_key : @key.Key,
+  width~ : Int32 = 3,
+  depth~ : Int32 = 2,
+) -> @core.Mat raise @core.Refused {
+  let k = if width > 0 { width.to_int() } else { 1 }
+  let d = if depth > 0 { depth.to_int() } else { 1 }
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let acc = @core.Mat::zeros(h, w, channels=ch, depth=@core.F64)
+  let base_sample = Sample::new(src)
+  let chain_keys = rng_key.split_n(k)
+  let mut wsum = 0.0
+  for i in 0..<k {
+    let ck = chain_keys[i]
+    let wt = ck.uniform_f64(0UL) + 0.05
+    wsum = wsum + wt
+    let mut cur = base_sample
+    for j in 0..<d {
+      let idx = (ck.hash_at((j * 2 + 1).to_uint64()) % 7UL).to_int()
+      let mag = ck.uniform_f64((j * 2 + 2).to_uint64())
+      cur = apply_op(cur, op_from_idx(idx), mag)
+    }
+    for y in 0..<h {
+      for x in 0..<w {
+        for c in 0..<ch {
+          acc.set(y, x, acc.at(y, x, c~) + wt * cur.image.at(y, x, c~), c~)
+        }
+      }
+    }
+  }
+  let m = rng_key.uniform_f64(99UL) * 0.5 + 0.25
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let mix_v = acc.at(y, x, c~) / wsum
+        out.set(y, x, (1.0 - m) * src.at(y, x, c~) + m * mix_v, c~)
+      }
+    }
+  }
+  out
+}

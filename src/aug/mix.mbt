@@ -146,3 +146,107 @@ pub fn flip_3d_z(vol : ArrayView[@core.Mat]) -> Array[@core.Mat] {
   let n = vol.length()
   Array::makei(n, fn(i) { vol[n - 1 - i] })
 }
+
+///|
+/// Composes nine equal-size `Sample` tiles into a 3x3 Mosaic sample with
+/// grid-shifted bounding boxes and keypoints.
+pub fn mosaic9(tiles : ArrayView[Sample]) -> Sample raise @core.Refused {
+  if tiles.length() != 9 {
+    raise @core.Shape("mosaic9 requires exactly 9 samples")
+  }
+  let h = tiles[0].image.rows.to_int()
+  let w = tiles[0].image.cols.to_int()
+  let ch = tiles[0].image.channels.to_int()
+  let canvas = @core.Mat::zeros(h * 3, w * 3, channels=ch, depth=@core.F64)
+  let boxes : Array[@core.DetBox] = []
+  let keypoints : Array[(Double, Double)] = []
+  for idx in 0..<9 {
+    let s = tiles[idx]
+    let gy = idx / 3
+    let gx = idx % 3
+    let ox = gx * w
+    let oy = gy * h
+    for y in 0..<h {
+      for x in 0..<w {
+        for c in 0..<ch {
+          canvas.set(oy + y, ox + x, s.image.at(y, x, c~), c~)
+        }
+      }
+    }
+    let oxf = ox.to_double()
+    let oyf = oy.to_double()
+    for b in s.boxes {
+      boxes.push({
+        x1: b.x1 + oxf,
+        y1: b.y1 + oyf,
+        x2: b.x2 + oxf,
+        y2: b.y2 + oyf,
+        score: b.score,
+        class_id: b.class_id,
+        tracker_id: b.tracker_id,
+      })
+    }
+    for k in s.keypoints {
+      keypoints.push((k.0 + oxf, k.1 + oyf))
+    }
+  }
+  { image: canvas, mask: None, boxes, keypoints, }
+}
+
+///|
+/// Pastes masked foreground pixels and annotations from `fg` onto `bg`.
+pub fn copy_paste(
+  bg : Sample,
+  fg : Sample,
+  mask : @core.Mat,
+) -> Sample raise @core.Refused {
+  let image = synth_seg(bg.image, fg.image, mask)
+  let boxes = bg.boxes.copy()
+  for b in fg.boxes {
+    boxes.push(b)
+  }
+  let keypoints = bg.keypoints.copy()
+  for k in fg.keypoints {
+    keypoints.push(k)
+  }
+  let out_mask = match bg.mask {
+    None => Some(mask.clone())
+    Some(bm) => Some(synth_seg(bm, mask, mask))
+  }
+  { image, mask: out_mask, boxes, keypoints, }
+}
+
+///|
+/// Stacks equal-sized HWC `Mat` images into a contiguous `[B, C, H, W]` NCHW
+/// `@moonvec.NDArray` batch tensor.
+pub fn collate_batch(
+  images : ArrayView[@core.Mat],
+) -> @moonvec.NDArray raise @core.Refused {
+  if images.is_empty() {
+    raise @core.Shape("collate_batch requires at least one image")
+  }
+  let b = images.length()
+  let h = images[0].rows.to_int()
+  let w = images[0].cols.to_int()
+  let c = images[0].channels.to_int()
+  let buf = Array::make(b * c * h * w, 0.0)
+  for bi in 0..<b {
+    let img = images[bi]
+    if img.rows.to_int() != h ||
+      img.cols.to_int() != w ||
+      img.channels.to_int() != c {
+      raise @core.Shape("collate_batch requires uniform image shapes")
+    }
+    for y in 0..<h {
+      for x in 0..<w {
+        for ci in 0..<c {
+          let dst = ((bi * c + ci) * h + y) * w + x
+          buf[dst] = img.at(y, x, c=ci)
+        }
+      }
+    }
+  }
+  @moonvec.from_doubles(buf, [b, c, h, w]) catch {
+    err => raise @core.Runtime(Show::to_string(err))
+  }
+}

@@ -217,3 +217,61 @@ pub fn wls_filter_disparity(
   }
   out
 }
+
+///|
+/// Validates left-to-right disparity consistency, setting occluded/inconsistent
+/// pixels to `-1.0`.
+pub fn validate_disp(
+  disp_l : @core.Mat,
+  disp_r : @core.Mat,
+  max_diff~ : Double = 1.0,
+) -> @core.Mat raise @core.Refused {
+  if disp_l.rows != disp_r.rows || disp_l.cols != disp_r.cols {
+    raise @core.Shape("validate_disp requires matching dimensions")
+  }
+  let h = disp_l.rows.to_int()
+  let w = disp_l.cols.to_int()
+  let out = disp_l.clone()
+  for y in 0..<h {
+    for x in 0..<w {
+      let dl = disp_l.at(y, x)
+      let rx = (x.to_double() - dl).round().to_int()
+      if rx < 0 || rx >= w {
+        out.set(y, x, -1.0)
+      } else {
+        let dr = disp_r.at(y, rx)
+        if (dl - dr).abs() > max_diff {
+          out.set(y, x, -1.0)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Reprojects a dense disparity map into 3D camera coordinates `(X, Y, Z)` stored
+/// in a 3-channel `F64` `Mat` given pinhole intrinsics and stereo `baseline`.
+pub fn reproject_3d(
+  disp : @core.Mat,
+  cam : CameraIntrinsics,
+  baseline : Double,
+) -> @core.Mat raise @core.Refused {
+  let h = disp.rows.to_int()
+  let w = disp.cols.to_int()
+  let out = @core.Mat::zeros(h, w, channels=3, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let d = disp.at(y, x)
+      if d > 1.0e-6 {
+        let z = cam.fx * baseline / d
+        let px = (x.to_double() - cam.cx) * z / cam.fx
+        let py = (y.to_double() - cam.cy) * z / cam.fy
+        out.set(y, x, px, c=0)
+        out.set(y, x, py, c=1)
+        out.set(y, x, z, c=2)
+      }
+    }
+  }
+  out
+}

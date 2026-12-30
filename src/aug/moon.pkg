@@ -4,4 +4,5 @@ import {
   "moonbitstack/mooncv/core",
   "moonbitstack/moonrand",
   "moonbitstack/moonrand/key",
+  "moonbitstack/moonvec",
 }

@@ -131,3 +131,96 @@ pub fn detect_segments(
   }
   out
 }
+
+///|
+/// Computes a 256-bit multi-scale Line Band Descriptor (LBD) for segment `seg`.
+pub fn lbd_descriptor(
+  grad : @core.Mat,
+  seg : LineSeg,
+) -> Array[Byte] raise @core.Refused {
+  let h = grad.rows.to_int()
+  let w = grad.cols.to_int()
+  let dx = seg.x2 - seg.x1
+  let dy = seg.y2 - seg.y1
+  let len = if seg.length > 1.0e-6 { seg.length } else { 1.0 }
+  let nx = -dy / len
+  let ny = dx / len
+  let means = Array::make(16, 0.0)
+  for b in 0..<16 {
+    let off = b.to_double() - 7.5
+    let mut sum = 0.0
+    for t_i in 0..<8 {
+      let t = (t_i.to_double() + 0.5) / 8.0
+      let px = (seg.x1 + dx * t + nx * off).round().to_int()
+      let py = (seg.y1 + dy * t + ny * off).round().to_int()
+      if px >= 0 && px < w && py >= 0 && py < h {
+        sum = sum + grad.at(py, px, c=0)
+      }
+    }
+    means[b] = sum / 8.0
+  }
+  let desc = Array::make(32, b'\x00')
+  let mut bit = 0
+  for i in 0..<16 {
+    for j in 0..<16 {
+      if bit >= 256 {
+        break
+      }
+      if means[i] > means[j] {
+        let bi = bit / 8
+        let mask = 1 << (bit % 8)
+        desc[bi] = (desc[bi].to_int() | mask).to_byte()
+      }
+      bit = bit + 1
+    }
+  }
+  desc
+}
+
+///|
+/// Matches line segments by 64-bit descriptor Hamming distance with optional
+/// angle consistency tolerance (radians).
+pub fn match_line_segments(
+  segs1 : ArrayView[LineSeg],
+  descs1 : ArrayView[UInt64],
+  segs2 : ArrayView[LineSeg],
+  descs2 : ArrayView[UInt64],
+  max_dist~ : Int32 = 16,
+  max_angle~ : Double = 0.5,
+) -> Array[DMatch] {
+  let out : Array[DMatch] = []
+  let n1 = if segs1.length() < descs1.length() {
+    segs1.length()
+  } else {
+    descs1.length()
+  }
+  let n2 = if segs2.length() < descs2.length() {
+    segs2.length()
+  } else {
+    descs2.length()
+  }
+  for i in 0..<n1 {
+    let mut best_j = -1
+    let mut best_d = max_dist + 1
+    for j in 0..<n2 {
+      let da = (segs1[i].angle - segs2[j].angle).abs()
+      if da > max_angle {
+        continue
+      }
+      let d = hash_distance(descs1[i], descs2[j])
+      if d < best_d {
+        best_d = d
+        best_j = j
+      }
+    }
+    if best_j >= 0 && best_d <= max_dist {
+      out.push({
+        query_idx: i,
+        train_idx: best_j,
+        distance: best_d.to_double(),
+      })
+    }
+  }
+  out.sort_by((a, b) => a.distance.compare(b.distance))
+  out
+}

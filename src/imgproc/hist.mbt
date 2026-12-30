@@ -205,3 +205,137 @@ pub fn emd_1d(a : ArrayView[Double], b : ArrayView[Double]) -> Double {
   }
   total
 }
+
+///|
+/// Histogram comparison metrics matching OpenCV `compareHist`.
+#derive(Eq, @debug.Debug)
+pub(all) enum HistMetric {
+  Corr
+  ChiSqr
+  Intersect
+  Bhattacharyya
+}
+
+///|
+/// Compares two equal-length histograms using `metric`.
+pub fn hist_distance(
+  a : ArrayView[Double],
+  b : ArrayView[Double],
+  metric~ : HistMetric = Corr,
+) -> Double {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  if n == 0 {
+    return 0.0
+  }
+  match metric {
+    Corr => {
+      let mut ma = 0.0
+      let mut mb = 0.0
+      for i in 0..<n {
+        ma = ma + a[i]
+        mb = mb + b[i]
+      }
+      ma = ma / n.to_double()
+      mb = mb / n.to_double()
+      let mut num = 0.0
+      let mut da2 = 0.0
+      let mut db2 = 0.0
+      for i in 0..<n {
+        let da = a[i] - ma
+        let db = b[i] - mb
+        num = num + da * db
+        da2 = da2 + da * da
+        db2 = db2 + db * db
+      }
+      let den = (da2 * db2).sqrt()
+      if den < 1.0e-15 {
+        0.0
+      } else {
+        num / den
+      }
+    }
+    ChiSqr => {
+      let mut s = 0.0
+      for i in 0..<n {
+        if a[i].abs() > 1.0e-15 {
+          let d = a[i] - b[i]
+          s = s + d * d / a[i]
+        }
+      }
+      s
+    }
+    Intersect => {
+      let mut s = 0.0
+      for i in 0..<n {
+        s = s + (if a[i] < b[i] { a[i] } else { b[i] })
+      }
+      s
+    }
+    Bhattacharyya => {
+      let mut sa = 0.0
+      let mut sb = 0.0
+      let mut prod = 0.0
+      for i in 0..<n {
+        sa = sa + a[i]
+        sb = sb + b[i]
+        if a[i] > 0.0 && b[i] > 0.0 {
+          prod = prod + (a[i] * b[i]).sqrt()
+        }
+      }
+      if sa <= 0.0 || sb <= 0.0 {
+        return 1.0
+      }
+      let bc = prod / (sa * sb).sqrt()
+      let inside = 1.0 - bc
+      if inside <= 0.0 {
+        0.0
+      } else {
+        inside.sqrt()
+      }
+    }
+  }
+}
+
+///|
+/// Dynamic-range logarithmic intensity transform: `gain * log(1 + max(0, v))`.
+pub fn log_transform(
+  src : @core.Mat,
+  gain~ : Double = 1.0,
+) -> @core.Mat raise @core.Refused {
+  let d = src.to_doubles()
+  let out = Array::makei(d.length(), fn(i) {
+    let v = if d[i] < 0.0 { 0.0 } else { d[i] }
+    gain * @math.ln(1.0 + v)
+  })
+  @core.Mat::from_doubles(
+    src.rows,
+    src.cols,
+    src.channels,
+    out,
+    depth=@core.F64,
+  )
+}
+
+///|
+/// Back-projects a normalized 1D histogram onto single-channel `src`.
+pub fn back_project(
+  src : @core.Mat,
+  hist : ArrayView[Double],
+  bins~ : Int32 = 256,
+) -> @core.Mat raise @core.Refused {
+  let b = if bins < 1 { 1 } else { bins.to_int() }
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let out = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let v = src.at(y, x, c=0)
+      let idx = (v * b.to_double() / 256.0).floor().to_int()
+      let ci = if idx < 0 { 0 } else if idx >= b { b - 1 } else { idx }
+      if ci < hist.length() {
+        out.set(y, x, hist[ci])
+      }
+    }
+  }
+  out
+}

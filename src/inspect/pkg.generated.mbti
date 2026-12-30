@@ -9,15 +9,47 @@ import {
 // Values
 pub fn edges_sub_pix(@core.Mat, thresh? : Double) -> Array[SubpixPoint] raise @core.Refused
 
+pub fn fit_circle_huber(ArrayView[SubpixPoint], delta? : Double, iters? : Int32) -> CircleFit2d raise @core.Refused
+
+pub fn fit_line_huber(ArrayView[SubpixPoint], delta? : Double, iters? : Int32) -> LineFit2d raise @core.Refused
+
+pub fn inspect_bead(@core.Mat, ArrayView[(Double, Double)], half_width? : Double, min_width? : Double, max_width? : Double, min_amp? : Double) -> Array[BeadSample] raise @core.Refused
+
 pub fn lines_gauss(@core.Mat, min_response? : Double) -> Array[SubpixPoint] raise @core.Refused
 
+pub fn lines_gauss_config(@core.Mat, @core.StegerConfig) -> Array[SubpixPoint] raise @core.Refused
+
+pub fn measure_caliper_2d(@core.Mat, CaliperRect, min_amp? : Double, polarity? : EdgePolarity) -> Array[CaliperPair] raise @core.Refused
+
 pub fn measure_edge_pairs(ArrayView[Double], min_amp? : Double) -> Array[CaliperPair]
+
+pub fn periodic_notch_residual(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn sample_caliper_profile(@core.Mat, CaliperRect, n_samples? : Int32) -> Array[Double] raise @core.Refused
 
 pub fn subpix_peak_1d(ArrayView[Double], Int32) -> Double
 
 // Errors
 
 // Types and methods
+pub struct AnisoModel {
+  base : ShapeModel
+  scale_x_min : Double
+  scale_x_max : Double
+  scale_y_min : Double
+  scale_y_max : Double
+}
+pub fn AnisoModel::create(@core.Mat, min_mag? : Double, scale_x_min? : Double, scale_x_max? : Double, scale_y_min? : Double, scale_y_max? : Double) -> Self raise @core.Refused
+pub impl PatternModel for AnisoModel
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BeadSample {
+  x : Double
+  y : Double
+  width : Double
+  ok : Bool
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct CaliperPair {
   first : Double
@@ -26,10 +58,47 @@ pub(all) struct CaliperPair {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct CaliperRect {
+  cx : Double
+  cy : Double
+  angle : Double
+  length1 : Double
+  length2 : Double
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Chord {
   row : Int32
   x0 : Int32
   x1 : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CircleFit2d {
+  cx : Double
+  cy : Double
+  radius : Double
+  rms : Double
+}
+
+pub struct CompModel {
+  parts : Array[ShapeModel]
+}
+pub fn CompModel::create(Array[ShapeModel]) -> Self
+pub impl PatternModel for CompModel
+
+pub struct DeformModel {
+  base : ShapeModel
+  max_shift : Int32
+}
+pub fn DeformModel::create(@core.Mat, min_mag? : Double, max_shift? : Int32) -> Self raise @core.Refused
+pub impl PatternModel for DeformModel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EdgePolarity {
+  Rising
+  Falling
+  Any
 }
 
 #derive(Eq, @debug.Debug)
@@ -42,12 +111,47 @@ pub(all) struct Fixture2d {
 pub fn Fixture2d::new(Double, Double, Double) -> Self
 pub fn Fixture2d::transform(Self, Double, Double) -> (Double, Double)
 
+#derive(Eq, @debug.Debug)
+pub(all) struct GrayStats {
+  mean : Double
+  std : Double
+  min_val : Double
+  max_val : Double
+  count : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LineFit2d {
+  vx : Double
+  vy : Double
+  x0 : Double
+  y0 : Double
+  rms : Double
+}
+
 #derive(@debug.Debug)
 pub(all) struct MatchHit {
   x : Int32
   y : Int32
   score : Double
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MatchPose {
+  x : Double
+  y : Double
+  angle : Double
+  scale_x : Double
+  scale_y : Double
+  score : Double
+}
+
+pub struct MetrologyModel {
+  calipers : Array[CaliperRect]
+}
+pub fn MetrologyModel::add_caliper(Self, CaliperRect) -> Self
+pub fn MetrologyModel::measure(Self, @core.Mat, Fixture2d, min_amp? : Double) -> Array[Array[CaliperPair]] raise @core.Refused
+pub fn MetrologyModel::new() -> Self
 
 pub struct NccModel {
   w : Int32
@@ -57,16 +161,37 @@ pub struct NccModel {
 }
 pub fn NccModel::create(@core.Mat) -> Self raise @core.Refused
 pub fn NccModel::find(Self, @core.Mat) -> MatchHit raise @core.Refused
+pub impl PatternModel for NccModel
+
+pub struct PatchMemory {
+  patch_size : Int32
+  stride : Int32
+  bank : Array[Array[Double]]
+}
+pub fn PatchMemory::anomaly_map(Self, @core.Mat) -> @core.Mat raise @core.Refused
+pub fn PatchMemory::fit(Self, ArrayView[@core.Mat]) -> Unit raise @core.Refused
+pub fn PatchMemory::new(patch_size? : Int32, stride? : Int32) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Region {
   chords : Array[Chord]
 }
 pub fn Region::area(Self) -> Int32
+pub fn Region::bounding_box(Self) -> (Int32, Int32, Int32, Int32)?
 pub fn Region::centroid(Self) -> (Double, Double)
+pub fn Region::circularity(Self) -> Double
+pub fn Region::complement(Self, Int32, Int32) -> Self
+pub fn Region::connection(Self, eight_conn? : Bool) -> Array[Self]
+pub fn Region::contains(Self, Int32, Int32) -> Bool
+pub fn Region::dilate_rect(Self, Int32, Int32) -> Self
+pub fn Region::eccentricity(Self) -> Double
 pub fn Region::from_mask(@core.Mat, thresh? : Double) -> Self raise @core.Refused
+pub fn Region::gray_stats(Self, @core.Mat) -> GrayStats raise @core.Refused
 pub fn Region::intersect(Self, Self) -> Self
+pub fn Region::orientation(Self) -> Double
+pub fn Region::select_shape(ArrayView[Self], min_area? : Int32, max_area? : Int32, min_circ? : Double) -> Array[Self]
 pub fn Region::subtract(Self, Self) -> Self
+pub fn Region::sym_diff(Self, Self) -> Self
 pub fn Region::union(Self, Self) -> Self
 
 pub struct ShapeModel {
@@ -76,6 +201,8 @@ pub struct ShapeModel {
 }
 pub fn ShapeModel::create(@core.Mat, min_mag? : Double) -> Self raise @core.Refused
 pub fn ShapeModel::find(Self, @core.Mat) -> MatchHit raise @core.Refused
+pub fn ShapeModel::find_rotated(Self, @core.Mat, angle_start? : Double, angle_extent? : Double, angle_step? : Double) -> MatchPose raise @core.Refused
+pub impl PatternModel for ShapeModel
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SubpixPoint {
@@ -92,9 +219,22 @@ pub struct VariationModel {
   mut count : Int32
 }
 pub fn VariationModel::compare(Self, @core.Mat, abs_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
+pub fn VariationModel::hysteresis_defects(Self, @core.Mat, low_tol? : Double, high_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
 pub fn VariationModel::new(Int32, Int32) -> Self
 pub fn VariationModel::train(Self, @core.Mat) -> Unit raise @core.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Xld {
+  points : Array[SubpixPoint]
+  closed : Bool
+}
+pub fn Xld::area(Self) -> Double
+pub fn Xld::centroid(Self) -> (Double, Double)
+pub fn Xld::length(Self) -> Double
 
 // Type aliases
 
 // Traits
+pub(open) trait PatternModel {
+  fn find_pose(Self, @core.Mat) -> MatchPose raise @core.Refused
+}

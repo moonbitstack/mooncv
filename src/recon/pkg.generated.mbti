@@ -17,13 +17,86 @@ pub fn icp_align(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -> I
 
 pub fn photometric_normal(Double, Double, Double) -> (Point3d, Double)
 
+pub fn quat_to_rot3(Double, Double, Double, Double) -> Array[Double]
+
 pub fn sfm_reprojection_rmse(ArrayView[SfmCamera], ArrayView[Point3d], ArrayView[SfmObs]) -> Double
+
+pub fn splats_from_scene(ColmapScene, k_nn? : Int32, opacity? : Double) -> Array[GaussianSplat]
+
+pub fn splats_to_ply_ascii(ArrayView[GaussianSplat]) -> String
 
 pub fn unwrap_phase_1d(ArrayView[Double]) -> Array[Double]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ColmapCamera {
+  id : Int32
+  model : String
+  width : Int32
+  height : Int32
+  params : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColmapImage {
+  id : Int32
+  qw : Double
+  qx : Double
+  qy : Double
+  qz : Double
+  tx : Double
+  ty : Double
+  tz : Double
+  camera_id : Int32
+  name : String
+}
+pub fn ColmapImage::c2w_matrix(Self) -> Array[Double]
+pub fn ColmapImage::camera_center(Self) -> Point3d
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColmapPoint3d {
+  id : Int32
+  x : Double
+  y : Double
+  z : Double
+  r : Int32
+  g : Int32
+  b : Int32
+  error : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColmapScene {
+  cameras : Array[ColmapCamera]
+  images : Array[ColmapImage]
+  points3d : Array[ColmapPoint3d]
+}
+pub fn ColmapScene::from_sfm(ArrayView[SfmCamera], ArrayView[Point3d], Int32, Int32) -> Self
+pub fn ColmapScene::to_cameras_txt(Self) -> String
+pub fn ColmapScene::to_images_txt(Self) -> String
+pub fn ColmapScene::to_points3d_txt(Self) -> String
+pub fn ColmapScene::to_transforms_json(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GaussianSplat {
+  x : Double
+  y : Double
+  z : Double
+  scale_x : Double
+  scale_y : Double
+  scale_z : Double
+  qw : Double
+  qx : Double
+  qy : Double
+  qz : Double
+  r : Double
+  g : Double
+  b : Double
+  opacity : Double
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct IcpResult {
   rotation : Array[Double]
@@ -77,10 +150,13 @@ pub fn Point3d::new(Double, Double, Double) -> Self
 pub struct PointCloud {
   points : Array[Point3d]
 }
+pub fn PointCloud::bounds(Self) -> (Point3d, Point3d)?
 pub fn PointCloud::centroid(Self) -> Point3d
 pub fn PointCloud::len(Self) -> Int32
 pub fn PointCloud::new(Array[Point3d]) -> Self
+pub fn PointCloud::radius_outlier_filter(Self, Double, min_neighbors? : Int32) -> Self raise @core.Refused
 pub fn PointCloud::to_ply_ascii(Self) -> String
+pub fn PointCloud::to_xyz(Self) -> String
 pub fn PointCloud::voxel_downsample(Self, Double) -> Self raise @core.Refused
 
 #derive(Eq, @debug.Debug)

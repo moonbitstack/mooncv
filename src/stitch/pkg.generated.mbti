@@ -15,6 +15,8 @@ pub fn compensate_gain_blocks(@core.Mat, @core.Mat, Int32, block_h? : Int32) -> 
 
 pub fn feather_blend_x(@core.Mat, @core.Mat, Int32) -> @core.Mat raise @core.Refused
 
+pub fn find_connected_subsets(Int32, ArrayView[(Int32, Int32)]) -> Array[Array[Int32]]
+
 pub fn find_seam_dp(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
 
 pub fn find_seam_graphcut(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
@@ -25,7 +27,11 @@ pub fn multi_band_blend_x(@core.Mat, @core.Mat, Int32, bands? : Int32) -> @core.
 
 pub fn stitch_pair(@core.Mat, @core.Mat, Int32, mode? : StitchMode, bands? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn stitch_panorama(ArrayView[@core.Mat], ArrayView[Int32], mode? : StitchMode, bands? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn warp_cylindrical(Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn warp_image(@core.Mat, WarperKind, Double) -> @core.Mat raise @core.Refused
 
 pub fn warp_point(WarperKind, Double, Double, Double, Double, Double) -> (Double, Double)
 

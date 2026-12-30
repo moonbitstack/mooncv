@@ -143,3 +143,64 @@ pub fn accumulate_weighted(
     }
   }
 }
+
+///|
+/// Adds element-wise `src^2` into running accumulator `dst`.
+pub fn accumulate_square(
+  src : @core.Mat,
+  dst : @core.Mat,
+) -> Unit raise @core.Refused {
+  if src.rows != dst.rows ||
+    src.cols != dst.cols ||
+    src.channels != dst.channels {
+    raise @core.Shape("accumulate_square requires matching image dimensions")
+  }
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let v = src.at(y, x, c~)
+        dst.set(y, x, dst.at(y, x, c~) + v * v, c~)
+      }
+    }
+  }
+}
+
+///|
+/// Adds element-wise `a * b` into running accumulator `dst`.
+pub fn accumulate_product(
+  a : @core.Mat,
+  b : @core.Mat,
+  dst : @core.Mat,
+) -> Unit raise @core.Refused {
+  if a.rows != b.rows ||
+    a.cols != b.cols ||
+    a.channels != b.channels ||
+    a.rows != dst.rows ||
+    a.cols != dst.cols ||
+    a.channels != dst.channels {
+    raise @core.Shape("accumulate_product requires matching image dimensions")
+  }
+  let h = a.rows.to_int()
+  let w = a.cols.to_int()
+  let ch = a.channels.to_int()
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        dst.set(y, x, dst.at(y, x, c~) + a.at(y, x, c~) * b.at(y, x, c~), c~)
+      }
+    }
+  }
+}
+
+///|
+/// Computes upright sum, squared sum, and 45-degree tilted integral images in one call.
+pub fn integral3(
+  src : @core.Mat,
+) -> (@core.Mat, @core.Mat, @core.Mat) raise @core.Refused {
+  let (sat, sq) = integral2(src)
+  let tilted = integral_tilted(src)
+  (sat, sq, tilted)
+}

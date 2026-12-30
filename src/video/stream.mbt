@@ -68,3 +68,133 @@ pub fn decode_flo(data : BytesView) -> @core.Mat raise @core.Refused {
   }
   out
 }
+
+///|
+/// Sans-I/O source of video frames decoupling vision algorithms from container
+/// demuxers and live capture devices.
+pub(open) trait FrameSource {
+  fn next_frame(Self) -> @core.Mat?
+}
+
+///|
+/// Sans-I/O sink receiving processed video frames.
+pub(open) trait FrameSink {
+  fn write_frame(Self, @core.Mat) -> Unit raise @core.Refused
+}
+
+///|
+/// Selects sharp and visually diverse keyframes from a stream using Laplacian
+/// energy and compact average-hash Hamming distance deduplication.
+pub struct KeyframeSelector {
+  min_sharpness : Double
+  min_hash_dist : Int32
+  kept_hashes : Array[UInt64]
+}
+
+///|
+/// Creates a `KeyframeSelector`.
+pub fn KeyframeSelector::new(
+  min_sharpness~ : Double = 10.0,
+  min_hash_dist~ : Int32 = 6,
+) -> KeyframeSelector {
+  { min_sharpness, min_hash_dist, kept_hashes: [], }
+}
+
+///|
+fn frame_sharpness(gray : @core.Mat) -> Double raise @core.Refused {
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  if h < 3 || w < 3 {
+    return 0.0
+  }
+  let mut sum = 0.0
+  let mut sum2 = 0.0
+  let mut cnt = 0
+  for y in 1..<(h - 1) {
+    for x in 1..<(w - 1) {
+      let lap = gray.at(y - 1, x, c=0) +
+        gray.at(y + 1, x, c=0) +
+        gray.at(y, x - 1, c=0) +
+        gray.at(y, x + 1, c=0) -
+        4.0 * gray.at(y, x, c=0)
+      sum = sum + lap
+      sum2 = sum2 + lap * lap
+      cnt = cnt + 1
+    }
+  }
+  if cnt == 0 {
+    return 0.0
+  }
+  let m = sum / cnt.to_double()
+  let v = sum2 / cnt.to_double() - m * m
+  if v > 0.0 {
+    v
+  } else {
+    0.0
+  }
+}
+
+///|
+fn frame_avg_hash(gray : @core.Mat) -> UInt64 raise @core.Refused {
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  if h <= 0 || w <= 0 {
+    return 0UL
+  }
+  let vals = Array::make(64, 0.0)
+  let mut sum = 0.0
+  for gy in 0..<8 {
+    let sy = gy * h / 8
+    for gx in 0..<8 {
+      let sx = gx * w / 8
+      let v = gray.at(sy, sx, c=0)
+      vals[gy * 8 + gx] = v
+      sum = sum + v
+    }
+  }
+  let avg = sum / 64.0
+  let mut bits = 0UL
+  for i in 0..<64 {
+    if vals[i] >= avg {
+      bits = bits | (1UL << i)
+    }
+  }
+  bits
+}
+
+///|
+fn hamming_u64(a : UInt64, b : UInt64) -> Int32 {
+  let mut x = a ^ b
+  let mut cnt = 0
+  while x != 0UL {
+    x = x & (x - 1UL)
+    cnt = cnt + 1
+  }
+  cnt
+}
+
+///|
+/// Evaluates a candidate frame; returns `true` and records its hash if it passes
+/// sharpness and diversity thresholds.
+pub fn KeyframeSelector::accept(
+  self : KeyframeSelector,
+  frame : @core.Mat,
+) -> Bool raise @core.Refused {
+  let gray = if frame.channels == 1 {
+    frame
+  } else {
+    @core.cvt_color(frame, @core.Rgb, @core.Gray)
+  }
+  let sharp = frame_sharpness(gray)
+  if sharp < self.min_sharpness {
+    return false
+  }
+  let h = frame_avg_hash(gray)
+  for prev in self.kept_hashes {
+    if hamming_u64(prev, h) < self.min_hash_dist {
+      return false
+    }
+  }
+  self.kept_hashes.push(h)
+  true
+}

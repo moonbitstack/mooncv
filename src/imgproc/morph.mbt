@@ -158,3 +158,165 @@ pub fn morphology_ex(
     }
   }
 }
+
+///|
+/// Morphological white top-hat transform: `src - open(src)`.
+pub fn top_hat(
+  src : @core.Mat,
+  ksize~ : Int32 = 3,
+) -> @core.Mat raise @core.Refused {
+  let opened = morphology_ex(src, Open, ksize~)
+  @core.sub_mat(src, opened)
+}
+
+///|
+/// Morphological black-hat transform: `close(src) - src`.
+pub fn black_hat(
+  src : @core.Mat,
+  ksize~ : Int32 = 3,
+) -> @core.Mat raise @core.Refused {
+  let closed = morphology_ex(src, Close, ksize~)
+  @core.sub_mat(closed, src)
+}
+
+///|
+/// Geodesic reconstruction by dilation of `marker` under `mask` until convergence.
+pub fn geodesic_recon(
+  marker : @core.Mat,
+  mask : @core.Mat,
+  max_iters~ : Int32 = 128,
+) -> @core.Mat raise @core.Refused {
+  if marker.rows != mask.rows ||
+    marker.cols != mask.cols ||
+    marker.channels != mask.channels {
+    raise @core.Shape("geodesic_recon requires matching image dimensions")
+  }
+  let h = marker.rows.to_int()
+  let w = marker.cols.to_int()
+  let ch = marker.channels.to_int()
+  let mut cur = marker.clone()
+  for _it in 0..<max_iters {
+    let dil = morph_step(cur, 3, true)
+    let mut changed = false
+    for y in 0..<h {
+      for x in 0..<w {
+        for c in 0..<ch {
+          let m = mask.at(y, x, c~)
+          let dv = dil.at(y, x, c~)
+          let nv = if dv < m { dv } else { m }
+          if (nv - cur.at(y, x, c~)).abs() > 1.0e-12 {
+            changed = true
+          }
+          dil.set(y, x, nv, c~)
+        }
+      }
+    }
+    cur = dil
+    if !changed {
+      break
+    }
+  }
+  cur
+}
+
+///|
+/// Zhang-Suen binary morphological thinning skeletonization (`> 0` foreground).
+pub fn skeleton_thin(
+  binary : @core.Mat,
+  max_iters~ : Int32 = 64,
+) -> @core.Mat raise @core.Refused {
+  let h = binary.rows.to_int()
+  let w = binary.cols.to_int()
+  let grid = Array::makei(h * w, fn(i) {
+    let v = binary.at(i / w, i % w, c=0) catch { _ => 0.0 }
+    if v > 0.0 {
+      1
+    } else {
+      0
+    }
+  })
+  let to_clear : Array[Int32] = []
+  for _it in 0..<max_iters {
+    let mut any_changed = false
+    for sub in 0..<2 {
+      to_clear.clear()
+      for y in 1..<(h - 1) {
+        for x in 1..<(w - 1) {
+          let idx = y * w + x
+          if grid[idx] == 0 {
+            continue
+          }
+          let p2 = grid[(y - 1) * w + x]
+          let p3 = grid[(y - 1) * w + x + 1]
+          let p4 = grid[y * w + x + 1]
+          let p5 = grid[(y + 1) * w + x + 1]
+          let p6 = grid[(y + 1) * w + x]
+          let p7 = grid[(y + 1) * w + x - 1]
+          let p8 = grid[y * w + x - 1]
+          let p9 = grid[(y - 1) * w + x - 1]
+          let b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+          if b < 2 || b > 6 {
+            continue
+          }
+          let mut a = 0
+          if p2 == 0 && p3 == 1 {
+            a = a + 1
+          }
+          if p3 == 0 && p4 == 1 {
+            a = a + 1
+          }
+          if p4 == 0 && p5 == 1 {
+            a = a + 1
+          }
+          if p5 == 0 && p6 == 1 {
+            a = a + 1
+          }
+          if p6 == 0 && p7 == 1 {
+            a = a + 1
+          }
+          if p7 == 0 && p8 == 1 {
+            a = a + 1
+          }
+          if p8 == 0 && p9 == 1 {
+            a = a + 1
+          }
+          if p9 == 0 && p2 == 1 {
+            a = a + 1
+          }
+          if a != 1 {
+            continue
+          }
+          let ok = if sub == 0 {
+            p2 * p4 * p6 == 0 && p4 * p6 * p8 == 0
+          } else {
+            p2 * p4 * p8 == 0 && p2 * p6 * p8 == 0
+          }
+          if ok {
+            to_clear.push(idx)
+          }
+        }
+      }
+      if !to_clear.is_empty() {
+        any_changed = true
+        for idx in to_clear {
+          grid[idx] = 0
+        }
+      }
+    }
+    if !any_changed {
+      break
+    }
+  }
+  let out = @core.Mat::zeros(
+    binary.rows,
+    binary.cols,
+    channels=1,
+    depth=@core.U8,
+  )
+  for y in 0..<h {
+    for x in 0..<w {
+      out.set(y, x, if grid[y * w + x] == 1 { 255.0 } else { 0.0 })
+    }
+  }
+  out
+}

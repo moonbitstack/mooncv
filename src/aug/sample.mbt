@@ -66,3 +66,123 @@ pub fn Replay::to_json(self : Replay) -> Json {
     "crop": crop_json,
   })
 }
+
+///|
+/// Bounding-box coordinate encoding formats supported by `convert_box`.
+#derive(Eq, @debug.Debug)
+pub(all) enum BoxFormat {
+  Xyxy
+  Xywh
+  Cxcywh
+  Yolo
+}
+
+///|
+/// Converts a `DetBox` between `Xyxy`, `Xywh`, `Cxcywh`, and normalized `Yolo`.
+pub fn convert_box(
+  box : @core.DetBox,
+  from : BoxFormat,
+  to : BoxFormat,
+  img_w~ : Double = 1.0,
+  img_h~ : Double = 1.0,
+) -> (Double, Double, Double, Double) {
+  let w_inv = if img_w > 0.0 { 1.0 / img_w } else { 1.0 }
+  let h_inv = if img_h > 0.0 { 1.0 / img_h } else { 1.0 }
+  let (x1, y1, x2, y2) = match from {
+    Xyxy => (box.x1, box.y1, box.x2, box.y2)
+    Xywh => (box.x1, box.y1, box.x1 + box.x2, box.y1 + box.y2)
+    Cxcywh =>
+      (
+        box.x1 - 0.5 * box.x2,
+        box.y1 - 0.5 * box.y2,
+        box.x1 + 0.5 * box.x2,
+        box.y1 + 0.5 * box.y2,
+      )
+    Yolo => {
+      let cx = box.x1 * img_w
+      let cy = box.y1 * img_h
+      let bw = box.x2 * img_w
+      let bh = box.y2 * img_h
+      (cx - 0.5 * bw, cy - 0.5 * bh, cx + 0.5 * bw, cy + 0.5 * bh)
+    }
+  }
+  let bw = x2 - x1
+  let bh = y2 - y1
+  let cx = x1 + 0.5 * bw
+  let cy = y1 + 0.5 * bh
+  match to {
+    Xyxy => (x1, y1, x2, y2)
+    Xywh => (x1, y1, bw, bh)
+    Cxcywh => (cx, cy, bw, bh)
+    Yolo => (cx * w_inv, cy * h_inv, bw * w_inv, bh * h_inv)
+  }
+}
+
+///|
+/// Restores a `Replay` record from its JSON representation.
+pub fn Replay::from_json(json : Json) -> Replay raise @core.Refused {
+  match json {
+    Object(map) => {
+      let fh = match map.get("flip_h") {
+        Some(True) => true
+        _ => false
+      }
+      let fv = match map.get("flip_v") {
+        Some(True) => true
+        _ => false
+      }
+      let crop = match map.get("crop") {
+        Some(Array(arr)) if arr.length() == 4 =>
+          match (arr[0], arr[1], arr[2], arr[3]) {
+            (Number(y, ..), Number(x, ..), Number(h, ..), Number(w, ..)) =>
+              Some((y.to_int(), x.to_int(), h.to_int(), w.to_int()))
+            _ => None
+          }
+        _ => None
+      }
+      { flip_h: fh, flip_v: fv, crop, }
+    }
+    _ => raise @core.Shape("Replay::from_json expected JSON object")
+  }
+}
+
+///|
+/// Hierarchical replay node capturing nested `Compose`/`OneOf` pipelines.
+#derive(Debug)
+pub(all) struct ReplayNode {
+  op : String
+  params : Json
+  children : Array[ReplayNode]
+}
+
+///|
+/// Serializes a `ReplayNode` tree to JSON.
+pub fn ReplayNode::to_json(self : ReplayNode) -> Json {
+  Json::object({
+    "op": Json::string(self.op),
+    "params": self.params,
+    "children": Json::array(self.children.map(fn(c) { c.to_json() })),
+  })
+}
+
+///|
+/// Applies a sequence of `AugOp` stages deterministically by splitting `rng_key`.
+pub fn compose_ops(
+  ops : ArrayView[&AugOp],
+  sample : Sample,
+  rng_key : @key.Key,
+) -> (Sample, Array[Replay]) raise @core.Refused {
+  let n = ops.length()
+  if n == 0 {
+    return (sample, [])
+  }
+  let keys = rng_key.split_n(n)
+  let mut cur = sample
+  let replays : Array[Replay] = []
+  for i in 0..<n {
+    let (next_s, r) = ops[i].apply_sample(cur, keys[i])
+    cur = next_s
+    replays.push(r)
+  }
+  (cur, replays)
+}

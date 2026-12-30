@@ -148,3 +148,87 @@ pub fn boxes_from_voc_xml(
   }
   out
 }
+
+///|
+/// Open contract for lossless Sans-I/O detection annotation format codecs.
+pub(open) trait DatasetFormat {
+  fn encode(Self, ArrayView[@core.DetBox], Int32, Int32) -> String
+  fn decode(Self, String, Int32, Int32) -> Array[@core.DetBox] raise @core.Refused
+}
+
+///|
+/// Serializes `DetBox` entries to normalized YOLO label lines
+/// (`class_id cx cy w h`).
+pub fn boxes_to_yolo_txt(
+  boxes : ArrayView[@core.DetBox],
+  img_w : Int32,
+  img_h : Int32,
+) -> String {
+  let wf = img_w.to_double()
+  let hf = img_h.to_double()
+  let buf = StringBuilder()
+  for i in 0..<boxes.length() {
+    let b = boxes[i]
+    let (cx, cy, w, h) = xyxy_to_yolo(b, wf, hf)
+    if i > 0 {
+      buf.write_string("\n")
+    }
+    buf.write_string("\{b.class_id} \{cx} \{cy} \{w} \{h}")
+  }
+  buf.to_string()
+}
+
+///|
+/// Parses normalized YOLO label lines (`class_id cx cy w h`) into `DetBox` entries.
+pub fn boxes_from_yolo_txt(
+  text : String,
+  img_w : Int32,
+  img_h : Int32,
+) -> Array[@core.DetBox] raise @core.Refused {
+  let wf = img_w.to_double()
+  let hf = img_h.to_double()
+  let out : Array[@core.DetBox] = []
+  for raw in text.split("\n") {
+    let line = raw.trim().to_owned()
+    if line.is_empty() {
+      continue
+    }
+    let parts : Array[String] = []
+    for tok in line.split(" ") {
+      let t = tok.trim().to_owned()
+      if !t.is_empty() {
+        parts.push(t)
+      }
+    }
+    if parts.length() < 5 {
+      raise @core.Shape("YOLO line requires 5 fields: class cx cy w h")
+    }
+    let cid = parse_xml_double(parts[0]).to_int()
+    let cx = parse_xml_double(parts[1])
+    let cy = parse_xml_double(parts[2])
+    let w = parse_xml_double(parts[3])
+    let h = parse_xml_double(parts[4])
+    out.push(yolo_to_xyxy(cx, cy, w, h, wf, hf, score=1.0, class_id=cid))
+  }
+  out
+}
+
+///|
+/// Serializes `DetBox` entries into a Pascal VOC XML `<annotation>` document.
+pub fn boxes_to_voc_xml(
+  boxes : ArrayView[@core.DetBox],
+  img_w : Int32,
+  img_h : Int32,
+) -> String {
+  let buf = StringBuilder()
+  buf.write_string(
+    "<annotation><size><width>\{img_w}</width><height>\{img_h}</height></size>",
+  )
+  for b in boxes {
+    buf.write_string(
+      "<object><name>cls_\{b.class_id}</name><bndbox><xmin>\{b.x1}</xmin><ymin>\{b.y1}</ymin><xmax>\{b.x2}</xmax><ymax>\{b.y2}</ymax></bndbox></object>",
+    )
+  }
+  buf.write_string("</annotation>")
+  buf.to_string()
+}

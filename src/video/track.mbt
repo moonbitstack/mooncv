@@ -115,3 +115,80 @@ pub fn mean_shift(
   }
   (x, y)
 }
+
+///|
+/// Open single-object bounding-box tracker contract (`P05` Sans-I/O state
+/// machine).
+pub(open) trait Tracker {
+  fn init_box(Self, @core.Mat, @core.DetBox) -> Unit raise @core.Refused
+  fn track(Self, @core.Mat) -> (@core.DetBox, Bool) raise @core.Refused
+}
+
+///|
+/// Adaptive scale and orientation CamShift tracker over a non-negative
+/// back-projection probability map. Returns `(cx, cy, width, height, angle)`.
+pub fn cam_shift(
+  prob : @core.Mat,
+  x0 : Int32,
+  y0 : Int32,
+  win_w : Int32,
+  win_h : Int32,
+  max_iters~ : Int32 = 20,
+  eps~ : Double = 0.5,
+) -> (Double, Double, Double, Double, Double) raise @core.Refused {
+  let (mx, my) = mean_shift(prob, x0, y0, win_w, win_h, max_iters~, eps~)
+  let h = prob.rows.to_int()
+  let w = prob.cols.to_int()
+  let x1 = if mx < 0 { 0 } else { mx.to_int() }
+  let y1 = if my < 0 { 0 } else { my.to_int() }
+  let x2 = if mx.to_int() + win_w.to_int() > w {
+    w
+  } else {
+    mx.to_int() + win_w.to_int()
+  }
+  let y2 = if my.to_int() + win_h.to_int() > h {
+    h
+  } else {
+    my.to_int() + win_h.to_int()
+  }
+  let mut m00 = 0.0
+  let mut m10 = 0.0
+  let mut m01 = 0.0
+  let mut m20 = 0.0
+  let mut m02 = 0.0
+  let mut m11 = 0.0
+  for yy in y1..<y2 {
+    for xx in x1..<x2 {
+      let p = prob.at(yy, xx, c=0)
+      if p > 0.0 {
+        let fx = xx.to_double()
+        let fy = yy.to_double()
+        m00 = m00 + p
+        m10 = m10 + p * fx
+        m01 = m01 + p * fy
+        m20 = m20 + p * fx * fx
+        m02 = m02 + p * fy * fy
+        m11 = m11 + p * fx * fy
+      }
+    }
+  }
+  if m00 <= 1.0e-12 {
+    return (
+      mx.to_double() + win_w.to_double() * 0.5,
+      my.to_double() + win_h.to_double() * 0.5,
+      win_w.to_double(),
+      win_h.to_double(),
+      0.0,
+    )
+  }
+  let xc = m10 / m00
+  let yc = m01 / m00
+  let a = m20 / m00 - xc * xc
+  let b = 2.0 * (m11 / m00 - xc * yc)
+  let c = m02 / m00 - yc * yc
+  let angle = 0.5 * @math.atan2(b, a - c)
+  let disc = ((a - c) * (a - c) + b * b).sqrt()
+  let rw = 2.0 * (0.5 * (a + c + disc)).max(0.0).sqrt()
+  let rh = 2.0 * (0.5 * (a + c - disc)).max(0.0).sqrt()
+  (xc, yc, rw, rh, angle)
+}

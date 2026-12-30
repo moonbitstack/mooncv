@@ -17,13 +17,21 @@ pub fn decolor(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn focus_score(@core.Mat) -> Double raise @core.Refused
 
+pub fn ftrans_inpaint(@core.Mat, @core.Mat, radius? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn gmsd(@core.Mat, @core.Mat, c? : Double) -> Double raise @core.Refused
+
 pub fn grayworld_wb(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn info_flow_matting(@core.Mat, @core.Mat, sigma_color? : Double, sigma_space? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn inpaint_diffuse(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn inpaint_telea(@core.Mat, @core.Mat, radius? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn merge_mertens(Array[@core.Mat], sigma? : Double) -> @core.Mat raise @core.Refused
+
+pub fn ms_ssim(@core.Mat, @core.Mat, peak? : Double, levels? : Int32) -> Double raise @core.Refused
 
 pub fn mse(@core.Mat, @core.Mat) -> Double raise @core.Refused
 
@@ -32,6 +40,8 @@ pub fn nl_means(@core.Mat, h_param? : Double, patch_radius? : Int32, search_radi
 pub fn oil_paint(@core.Mat, radius? : Int32, levels? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn psnr(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
+
+pub fn retina_split(@core.Mat, alpha? : Double) -> (@core.Mat, @core.Mat) raise @core.Refused
 
 pub fn richardson_lucy(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise @core.Refused
 

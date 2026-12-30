@@ -10,11 +10,19 @@ import {
 // Values
 pub fn accumulate(@core.Mat, @core.Mat) -> Unit raise @core.Refused
 
+pub fn accumulate_product(@core.Mat, @core.Mat, @core.Mat) -> Unit raise @core.Refused
+
+pub fn accumulate_square(@core.Mat, @core.Mat) -> Unit raise @core.Refused
+
 pub fn accumulate_weighted(@core.Mat, @core.Mat, alpha? : Double) -> Unit raise @core.Refused
 
 pub fn approx_poly_dp(Array[Point2i], Double, closed? : Bool) -> Array[Point2i]
 
+pub fn back_project(@core.Mat, ArrayView[Double], bins? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -> @core.Mat raise @core.Refused
+
+pub fn black_hat(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn bounding_rect(Array[Point2i]) -> Rect
 
@@ -46,9 +54,15 @@ pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &@ke
 
 pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
 
+pub fn geodesic_recon(@core.Mat, @core.Mat, max_iters? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn grab_cut(@core.Mat, @core.Mat, sigma? : Double, lambda? : Double) -> @core.Mat raise @core.Refused
 
 pub fn guided_filter(@core.Mat, @core.Mat, radius? : Int32, eps? : Double) -> @core.Mat raise @core.Refused
+
+pub fn hessian_response(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn hist_distance(ArrayView[Double], ArrayView[Double], metric? : HistMetric) -> Double
 
 pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
@@ -60,6 +74,8 @@ pub fn in_circumcircle(Point2f, Point2f, Point2f, Point2f) -> Bool
 
 pub fn integral2(@core.Mat) -> (@core.Mat, @core.Mat) raise @core.Refused
 
+pub fn integral3(@core.Mat) -> (@core.Mat, @core.Mat, @core.Mat) raise @core.Refused
+
 pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn integral_tilted(@core.Mat) -> @core.Mat raise @core.Refused
@@ -68,6 +84,8 @@ pub fn l0_smooth(@core.Mat, config? : @core.L0SmoothConfig, max_iters? : Int32) 
 
 pub fn laplacian(@core.Mat) -> @core.Mat raise @core.Refused
 
+pub fn log_transform(@core.Mat, gain? : Double) -> @core.Mat raise @core.Refused
+
 pub fn match_hist(@core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn match_shapes(ImageMoments, ImageMoments) -> Double
@@ -75,6 +93,8 @@ pub fn match_shapes(ImageMoments, ImageMoments) -> Double
 pub fn match_template(@core.Mat, @core.Mat, method_? : MatchMethod) -> @core.Mat raise @core.Refused
 
 pub fn median_blur(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn meijering_neuriteness(@core.Mat, alpha? : Double) -> @core.Mat raise @core.Refused
 
 pub fn min_area_rect(Array[Point2i]) -> (Point2f, Double, Double, Double)
 
@@ -98,15 +118,21 @@ pub fn remap(@core.Mat, @core.Mat, @core.Mat, interp? : Interp) -> @core.Mat rai
 
 pub fn resize(@core.Mat, Int32, Int32, interp? : Interp) -> @core.Mat raise @core.Refused
 
+pub fn sato_tubeness(@core.Mat, black_ridges? : Bool) -> @core.Mat raise @core.Refused
+
 pub fn sauvola_threshold(@core.Mat, radius? : Int32, k? : Double, r? : Double) -> @core.Mat raise @core.Refused
 
 pub fn scharr(@core.Mat, Int32, Int32) -> @core.Mat raise @core.Refused
+
+pub fn skeleton_thin(@core.Mat, max_iters? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn slic_labels(@core.Mat, step? : Int32, compactness? : Double, iters? : Int32) -> Array[Int32] raise @core.Refused
 
 pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn threshold(@core.Mat, Double, max_val? : Double, kind? : ThreshKind, block_size? : Int32, c_offset? : Double) -> (Double, @core.Mat) raise @core.Refused
+
+pub fn top_hat(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn warp_affine(@core.Mat, Array[Double], Int32, Int32, interp? : Interp) -> @core.Mat raise @core.Refused
 
@@ -115,6 +141,14 @@ pub fn warp_perspective(@core.Mat, Array[Double], Int32, Int32, interp? : Interp
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum HistMetric {
+  Corr
+  ChiSqr
+  Intersect
+  Bhattacharyya
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct ImageMoments {
   m00 : Double

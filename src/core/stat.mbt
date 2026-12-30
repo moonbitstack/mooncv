@@ -193,3 +193,134 @@ pub fn kmeans(
   }
   (labels, centers)
 }
+
+///|
+/// Vector/matrix norm types for `norm` and `normalize_mat`.
+#derive(Eq, @debug.Debug)
+pub(all) enum NormKind {
+  L1
+  L2
+  Inf
+}
+
+///|
+/// Computes the global `L1`, `L2`, or `Inf` norm over all elements of `src`.
+pub fn norm(src : Mat, kind~ : NormKind = L2) -> Double {
+  let d = src.to_doubles()
+  match kind {
+    L1 => {
+      let mut s = 0.0
+      for v in d {
+        s = s + v.abs()
+      }
+      s
+    }
+    L2 => {
+      let mut s = 0.0
+      for v in d {
+        s = s + v * v
+      }
+      s.sqrt()
+    }
+    Inf => {
+      let mut m = 0.0
+      for v in d {
+        let a = v.abs()
+        if a > m {
+          m = a
+        }
+      }
+      m
+    }
+  }
+}
+
+///|
+/// Normalizes `src` so its `kind` norm equals `alpha` (or min-max maps into
+/// `[min(alpha, beta), max(alpha, beta)]` when `beta > alpha` and `kind == Inf`).
+pub fn normalize_mat(
+  src : Mat,
+  alpha~ : Double = 1.0,
+  kind~ : NormKind = L2,
+) -> Mat raise Refused {
+  let n = norm(src, kind~)
+  if n < 1.0e-15 {
+    return src.clone()
+  }
+  let scale = alpha / n
+  let d = src.to_doubles()
+  let out = Array::makei(d.length(), fn(i) { d[i] * scale })
+  Mat::from_doubles(src.rows, src.cols, src.channels, out, depth=F64)
+}
+
+///|
+/// Returns `(y, x)` coordinates of all nonzero pixels in single-channel `src`.
+pub fn find_nonzero(src : Mat) -> Array[(Int32, Int32)] raise Refused {
+  let pts : Array[(Int32, Int32)] = []
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  for y in 0..<h {
+    for x in 0..<w {
+      if src.at(y, x, c=0) != 0.0 {
+        pts.push((y, x))
+      }
+    }
+  }
+  pts
+}
+
+///|
+/// Computes per-row mean vector (`rows x 1`, `F64`) over channel 0.
+pub fn reduce_rows(src : Mat) -> Mat raise Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let out = Mat::zeros(h, 1, channels=1, depth=F64)
+  let inv = 1.0 / w.to_double()
+  for y in 0..<h {
+    let mut acc = 0.0
+    for x in 0..<w {
+      acc = acc + src.at(y, x, c=0)
+    }
+    out.set(y, 0, acc * inv)
+  }
+  out
+}
+
+///|
+/// Computes per-column mean vector (`1 x cols`, `F64`) over channel 0.
+pub fn reduce_cols(src : Mat) -> Mat raise Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let out = Mat::zeros(1, w, channels=1, depth=F64)
+  let inv = 1.0 / h.to_double()
+  for x in 0..<w {
+    let mut acc = 0.0
+    for y in 0..<h {
+      acc = acc + src.at(y, x, c=0)
+    }
+    out.set(0, x, acc * inv)
+  }
+  out
+}
+
+///|
+/// Computes element-wise gradient magnitude `sqrt(gx^2 + gy^2)`.
+pub fn magnitude(gx : Mat, gy : Mat) -> Mat raise Refused {
+  check_same_shape(gx, gy)
+  let xd = gx.to_doubles()
+  let yd = gy.to_doubles()
+  let out = Array::makei(xd.length(), fn(i) {
+    (xd[i] * xd[i] + yd[i] * yd[i]).sqrt()
+  })
+  Mat::from_doubles(gx.rows, gx.cols, gx.channels, out, depth=F64)
+}
+
+///|
+/// Computes element-wise orientation angle `atan2(gy, gx)` in radians.
+pub fn phase(gx : Mat, gy : Mat) -> Mat raise Refused {
+  check_same_shape(gx, gy)
+  let xd = gx.to_doubles()
+  let yd = gy.to_doubles()
+  let out = Array::makei(xd.length(), fn(i) { @math.atan2(yd[i], xd[i]) })
+  Mat::from_doubles(gx.rows, gx.cols, gx.channels, out, depth=F64)
+}

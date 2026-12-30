@@ -129,3 +129,143 @@ pub fn hog_descriptor(
   }
   out
 }
+
+///|
+/// Computes a normalized 256-bin Local Binary Pattern (LBP) texture histogram
+/// over a grayscale image.
+pub fn lbp_histogram(src : @core.Mat) -> Array[Double] raise @core.Refused {
+  let gray = to_gray(src)
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  let hist = Array::make(256, 0.0)
+  if h < 3 || w < 3 {
+    return hist
+  }
+  let mut total = 0.0
+  for y in 1..<(h - 1) {
+    for x in 1..<(w - 1) {
+      let c = gray.at(y, x)
+      let mut code = 0
+      if gray.at(y - 1, x - 1) >= c {
+        code = code | 1
+      }
+      if gray.at(y - 1, x) >= c {
+        code = code | 2
+      }
+      if gray.at(y - 1, x + 1) >= c {
+        code = code | 4
+      }
+      if gray.at(y, x + 1) >= c {
+        code = code | 8
+      }
+      if gray.at(y + 1, x + 1) >= c {
+        code = code | 16
+      }
+      if gray.at(y + 1, x) >= c {
+        code = code | 32
+      }
+      if gray.at(y + 1, x - 1) >= c {
+        code = code | 64
+      }
+      if gray.at(y, x - 1) >= c {
+        code = code | 128
+      }
+      hist[code] = hist[code] + 1.0
+      total = total + 1.0
+    }
+  }
+  if total > 0.0 {
+    for i in 0..<256 {
+      hist[i] = hist[i] / total
+    }
+  }
+  hist
+}
+
+///|
+/// Computes a Local Intensity Order Pattern (LIOP) histogram over a circular
+/// patch centered at `(cx, cy)`. Because only pairwise intensity rankings are
+/// used, the descriptor is invariant to strictly monotonic intensity changes
+/// (e.g. arbitrary gamma shifts).
+pub fn liop_descriptor(
+  src : @core.Mat,
+  cx : Int32,
+  cy : Int32,
+  radius~ : Int32 = 4,
+  bins~ : Int32 = 6,
+) -> Array[Double] raise @core.Refused {
+  let gray = to_gray(src)
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  let r = if radius < 2 { 2 } else { radius.to_int() }
+  let nb = if bins < 2 { 2 } else { bins.to_int() }
+  let n_perm = 24 // 4-sample ordinal pattern (4! = 24)
+  let out = Array::make(nb * n_perm, 0.0)
+  let ci = cx.to_int()
+  let cj = cy.to_int()
+  if ci - r - 1 < 0 || ci + r + 1 >= w || cj - r - 1 < 0 || cj + r + 1 >= h {
+    return out
+  }
+  let samples : Array[(Double, Double, Double)] = []
+  for dy = -r; dy <= r; dy = dy + 1 {
+    for dx = -r; dx <= r; dx = dx + 1 {
+      if dx * dx + dy * dy <= r * r {
+        let v = gray.at(cj + dy, ci + dx)
+        samples.push((v, dx.to_double(), dy.to_double()))
+      }
+    }
+  }
+  let n = samples.length()
+  if n == 0 {
+    return out
+  }
+  // Sort intensities to assign quantile bin.
+  let vals = Array::makei(n, fn(i) { samples[i].0 })
+  vals.sort_by((a, b) => a.compare(b))
+  for s in samples {
+    let v = s.0
+    let px = ci + s.1.to_int()
+    let py = cj + s.2.to_int()
+    // Ordinal rank of 4 neighbors around (px, py)
+    let nbrs = [
+      gray.at(py - 1, px),
+      gray.at(py, px + 1),
+      gray.at(py + 1, px),
+      gray.at(py, px - 1),
+    ]
+    // Lehmer code for 4-element permutation in [0, 23]
+    let mut code = 0
+    let fact = [6, 2, 1, 1]
+    for i in 0..<4 {
+      let mut inv = 0
+      for j in (i + 1)..<4 {
+        if nbrs[j] < nbrs[i] {
+          inv = inv + 1
+        }
+      }
+      code = code + inv * fact[i]
+    }
+    let mut rank = 0
+    for k in 0..<n {
+      if vals[k] < v {
+        rank = rank + 1
+      } else {
+        break
+      }
+    }
+    let b = rank * nb / n
+    let bi = if b >= nb { nb - 1 } else { b }
+    out[bi * n_perm + code] = out[bi * n_perm + code] + 1.0
+  }
+  let mut norm2 = 0.0
+  for v in out {
+    norm2 = norm2 + v * v
+  }
+  let norm = norm2.sqrt()
+  if norm > 1.0e-12 {
+    for i in 0..<out.length() {
+      out[i] = out[i] / norm
+    }
+  }
+  out
+}

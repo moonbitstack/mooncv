@@ -2,11 +2,18 @@
 package "moonbitstack/mooncv/video"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
   "moonbitstack/mooncv/imgproc",
 }
 
 // Values
+pub fn cam_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Double, Double, Double, Double, Double) raise @core.Refused
+
+pub fn cmax_estimate_velocity(EventStream, Int64, max_speed? : Double, steps? : Int32) -> (Double, Double, Double) raise @core.Refused
+
+pub fn cmax_warp(EventStream, Double, Double, Int64) -> (@core.Mat, Double) raise @core.Refused
+
 pub fn decode_flo(BytesView) -> @core.Mat raise @core.Refused
 
 pub fn encode_flo(@core.Mat) -> Bytes raise @core.Refused
@@ -15,6 +22,12 @@ pub fn flow_block(@core.Mat, @core.Mat, radius? : Int32, patch? : Int32) -> @cor
 
 pub fn flow_lk(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
 
+pub fn flow_lk_pyr(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : Int32, levels? : Int32, fb_thresh? : Double) -> Array[(@imgproc.Point2f, Bool)] raise @core.Refused
+
+pub fn flow_mag_angle(@core.Mat) -> (@core.Mat, @core.Mat) raise @core.Refused
+
+pub fn hungarian_iou_match(ArrayView[@core.DetBox], ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[(Int32, Int32)]
+
 pub fn l1_stab_smooth(ArrayView[Double], weight? : Double, max_crop? : Double, iters? : Int32) -> Array[Double]
 
 pub fn mean_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Int32, Int32) raise @core.Refused
@@ -22,6 +35,8 @@ pub fn mean_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps
 pub fn smooth_trajectory(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
 
 pub fn stabilization_offsets(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
+
+pub fn stabilize_2d(ArrayView[Double], ArrayView[Double], weight? : Double, max_crop? : Double, iters? : Int32) -> (Array[Double], Array[Double])
 
 pub fn update_mhi(@core.Mat, @core.Mat, timestamp~ : Double, duration? : Double) -> Unit raise @core.Refused
 
@@ -48,6 +63,51 @@ pub struct ByteTracker {
 }
 pub fn ByteTracker::new(high_thresh? : Double, low_thresh? : Double, iou_thresh? : Double, max_age? : Int32) -> Self
 pub fn ByteTracker::update(Self, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+pub impl MultiTracker for ByteTracker
+
+pub struct CntBg {
+  rows : Int32
+  cols : Int32
+  bg : Array[Double]
+  stability : Array[Int32]
+  min_stability : Int32
+  max_stability : Int32
+  mut initialized : Bool
+}
+pub fn CntBg::apply(Self, @core.Mat, thresh? : Double) -> @core.Mat raise @core.Refused
+pub fn CntBg::new(Int32, Int32, min_stability? : Int32, max_stability? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Event {
+  x : UInt16
+  y : UInt16
+  t_us : Int64
+  pol : Bool
+}
+pub fn Event::new(UInt16, UInt16, Int64, Bool) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct EventConfig {
+  decay_tau_us : Double
+  refractory_us : Int64
+  hot_pixel_rate : Double
+  bins : Int32
+}
+pub fn EventConfig::default(decay_tau_us? : Double, refractory_us? : Int64, hot_pixel_rate? : Double, bins? : Int32) -> Self
+
+pub struct EventStream {
+  width : Int32
+  height : Int32
+  events : Array[Event]
+}
+pub fn EventStream::filter_hot_pixels(Self, max_rate_hz? : Double) -> Self
+pub fn EventStream::filter_refractory(Self, refractory_us? : Int64) -> Self
+pub fn EventStream::is_empty(Self) -> Bool
+pub fn EventStream::len(Self) -> Int32
+pub fn EventStream::new(Int32, Int32) -> Self
+pub fn EventStream::push(Self, Event) -> Unit
+pub fn EventStream::slice_time(Self, Int64, Int64) -> Self
+pub fn EventStream::to_spike_tensor(Self, cfg? : EventConfig) -> (FixedArray[Int32], Array[Double])
 
 pub struct KalmanTracker2D {
   state : Array[Double]
@@ -59,6 +119,63 @@ pub fn KalmanTracker2D::new(x0? : Double, y0? : Double, q_noise? : Double, r_noi
 pub fn KalmanTracker2D::predict(Self, dt? : Double) -> @imgproc.Point2f
 pub fn KalmanTracker2D::update(Self, Double, Double) -> @imgproc.Point2f
 
+pub struct KeyframeSelector {
+  min_sharpness : Double
+  min_hash_dist : Int32
+  kept_hashes : Array[UInt64]
+}
+pub fn KeyframeSelector::accept(Self, @core.Mat) -> Bool raise @core.Refused
+pub fn KeyframeSelector::new(min_sharpness? : Double, min_hash_dist? : Int32) -> Self
+
+pub struct Mog2Bg {
+  rows : Int32
+  cols : Int32
+  w1 : Array[Double]
+  m1 : Array[Double]
+  v1 : Array[Double]
+  m2 : Array[Double]
+  v2 : Array[Double]
+  mut initialized : Bool
+}
+pub fn Mog2Bg::apply(Self, @core.Mat, alpha? : Double, var_thresh? : Double, detect_shadows? : Bool) -> @core.Mat raise @core.Refused
+pub fn Mog2Bg::new(Int32, Int32) -> Self
+
+pub struct SortTracker {
+  iou_thresh : Double
+  max_age : Int32
+  mut next_id : Int32
+  tracks : Array[(Int32, @core.DetBox, Int32)]
+}
+pub fn SortTracker::new(iou_thresh? : Double, max_age? : Int32) -> Self
+pub fn SortTracker::update(Self, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+pub impl MultiTracker for SortTracker
+
+pub struct TimeSurface {
+  rows : Int32
+  cols : Int32
+  last_ts_pos : Array[Int64]
+  last_ts_neg : Array[Int64]
+  tau_us : Double
+}
+pub fn TimeSurface::build(EventStream, tau_us? : Double) -> Self
+pub fn TimeSurface::sae_mat(Self, Int64) -> @core.Mat raise @core.Refused
+
 // Type aliases
 
 // Traits
+pub(open) trait FrameSink {
+  fn write_frame(Self, @core.Mat) -> Unit raise @core.Refused
+}
+
+pub(open) trait FrameSource {
+  fn next_frame(Self) -> @core.Mat?
+}
+
+pub(open) trait MultiTracker {
+  fn step(Self, ArrayView[@core.DetBox]) -> Array[@core.DetBox]
+}
+
+pub(open) trait Tracker {
+  fn init_box(Self, @core.Mat, @core.DetBox) -> Unit raise @core.Refused
+  fn track(Self, @core.Mat) -> (@core.DetBox, Bool) raise @core.Refused
+}

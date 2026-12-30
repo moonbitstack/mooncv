@@ -299,3 +299,53 @@ pub fn undistort(
   }
   @imgproc.remap(src, mx, my, interp=@imgproc.Bilinear)
 }
+
+///|
+/// Computes the 2x3 row-major Jacobian `d(u, v) / d(X, Y, Z)` of any
+/// `CameraModel::project` at 3D point `p` using central finite differences.
+pub fn[C : CameraModel] project_jacobian(
+  cam : C,
+  p : @math64.Vec3,
+  eps~ : Double = 1.0e-6,
+) -> FixedArray[Double] {
+  let inv2 = 0.5 / eps
+  let pxp = cam.project(@math64.Vec3::new(p.x + eps, p.y, p.z))
+  let pxm = cam.project(@math64.Vec3::new(p.x - eps, p.y, p.z))
+  let pyp = cam.project(@math64.Vec3::new(p.x, p.y + eps, p.z))
+  let pym = cam.project(@math64.Vec3::new(p.x, p.y - eps, p.z))
+  let pzp = cam.project(@math64.Vec3::new(p.x, p.y, p.z + eps))
+  let pzm = cam.project(@math64.Vec3::new(p.x, p.y, p.z - eps))
+  [
+    (pxp.x - pxm.x) * inv2,
+    (pyp.x - pym.x) * inv2,
+    (pzp.x - pzm.x) * inv2,
+    (pxp.y - pxm.y) * inv2,
+    (pyp.y - pym.y) * inv2,
+    (pzp.y - pzm.y) * inv2,
+  ]
+}
+
+///|
+/// Builds generic undistortion remap maps `(map_x, map_y)` projecting ideal
+/// pinhole rays through any distorted `CameraModel`.
+pub fn[C : CameraModel] init_undistort_rectify_map(
+  cam : C,
+  new_cam : CameraIntrinsics,
+  rows : Int32,
+  cols : Int32,
+) -> (@core.Mat, @core.Mat) raise @core.Refused {
+  let h = rows.to_int()
+  let w = cols.to_int()
+  let mx = @core.Mat::zeros(rows, cols, channels=1, depth=@core.F64)
+  let my = @core.Mat::zeros(rows, cols, channels=1, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let xn = (x.to_double() - new_cam.cx) / new_cam.fx
+      let yn = (y.to_double() - new_cam.cy) / new_cam.fy
+      let pt = cam.project(@math64.Vec3::new(xn, yn, 1.0))
+      mx.set(y, x, pt.x)
+      my.set(y, x, pt.y)
+    }
+  }
+  (mx, my)
+}

@@ -93,3 +93,61 @@ pub fn orb_detect_and_compute(
   }
   (kps, descs)
 }
+
+///|
+/// Unified batch container for binary or float local descriptors.
+#derive(@debug.Debug)
+pub(all) enum DescBatch {
+  Binary(bits~ : Int32, data~ : Array[Array[Byte]])
+  Float(dim~ : Int32, data~ : Array[Array[Double]])
+}
+
+///|
+/// Open keypoint detector contract (`P01` strategy bridge).
+pub(open) trait KeypointDetector {
+  fn detect(Self, @core.Mat) -> Array[KeyPoint] raise @core.Refused
+}
+
+///|
+/// Open descriptor extractor contract (`P01` strategy bridge).
+pub(open) trait DescriptorExtractor {
+  fn compute(Self, @core.Mat, ArrayView[KeyPoint]) -> DescBatch raise @core.Refused
+}
+
+///|
+/// Computes upright 256-bit BRIEF binary descriptors at supplied keypoints.
+pub fn brief_compute(
+  src : @core.Mat,
+  kps : ArrayView[KeyPoint],
+) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused {
+  let gray = to_gray(src)
+  let blurred = @imgproc.gaussian_blur(gray, ksize=3)
+  let h = blurred.rows.to_int()
+  let w = blurred.cols.to_int()
+  let out_kps : Array[KeyPoint] = []
+  let out_descs : Array[Array[Byte]] = []
+  for kp in kps {
+    let cx = kp.x.to_int()
+    let cy = kp.y.to_int()
+    if cx < 8 || cx >= w - 8 || cy < 8 || cy >= h - 8 {
+      continue
+    }
+    let desc = Array::make(32, b'\x00')
+    for bit = 0; bit < 256; bit = bit + 1 {
+      let ox1 = (bit * 7 + 3) % 13 - 6
+      let oy1 = (bit * 11 + 5) % 13 - 6
+      let ox2 = (bit * 13 + 7) % 13 - 6
+      let oy2 = (bit * 17 + 1) % 13 - 6
+      let p1 = blurred.at(clamp_coord(cy + oy1, h), clamp_coord(cx + ox1, w))
+      let p2 = blurred.at(clamp_coord(cy + oy2, h), clamp_coord(cx + ox2, w))
+      if p1 < p2 {
+        let byte_i = bit / 8
+        let mask = 1 << (bit % 8)
+        desc[byte_i] = (desc[byte_i].to_int() | mask).to_byte()
+      }
+    }
+    out_kps.push(kp)
+    out_descs.push(desc)
+  }
+  (out_kps, out_descs)
+}

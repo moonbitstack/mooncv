@@ -13,7 +13,13 @@ pub fn boxes_from_coco_json(String) -> Array[@core.DetBox] raise @core.Refused
 
 pub fn boxes_from_voc_xml(String) -> Array[@core.DetBox] raise @core.Refused
 
+pub fn boxes_from_yolo_txt(String, Int32, Int32) -> Array[@core.DetBox] raise @core.Refused
+
 pub fn boxes_to_coco_json(ArrayView[@core.DetBox], Int32, Int32) -> String
+
+pub fn boxes_to_voc_xml(ArrayView[@core.DetBox], Int32, Int32) -> String
+
+pub fn boxes_to_yolo_txt(ArrayView[@core.DetBox], Int32, Int32) -> String
 
 pub fn coco_to_xyxy(Double, Double, Double, Double, score? : Double, class_id? : Int32) -> @core.DetBox
 
@@ -55,7 +61,11 @@ pub fn rs_verify(ArrayView[Byte], Int32) -> Bool
 
 pub fn sample_marker_bits(@core.Mat, Int32, thresh? : Double) -> Array[Bool] raise @core.Refused
 
+pub fn soft_nms_xyxy(ArrayView[@core.DetBox], sigma? : Double, score_thresh? : Double, class_aware? : Bool) -> Array[(Int32, Double)]
+
 pub fn subject_cutout(@core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn wbf_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[@core.DetBox]
 
 pub fn xy_cut_markdown(ArrayView[TextBlock], col_gap? : Double) -> String
 
@@ -119,6 +129,15 @@ pub(all) struct HaarStump {
   right_val : Double
 }
 
+pub struct Slicer {
+  slice_w : Int32
+  slice_h : Int32
+  overlap : Double
+  iou_thresh : Double
+}
+pub fn Slicer::new(slice_w? : Int32, slice_h? : Int32, overlap? : Double, iou_thresh? : Double) -> Self
+pub fn Slicer::run(Self, @core.Mat, &Detector) -> Array[@core.DetBox] raise @core.Refused
+
 #derive(@debug.Debug)
 pub(all) struct TextBlock {
   box_ : @core.DetBox
@@ -130,4 +149,13 @@ pub(all) struct TextBlock {
 // Traits
 pub(open) trait CodeReader {
   fn read_code(Self, @core.Mat) -> String? raise @core.Refused
+}
+
+pub(open) trait DatasetFormat {
+  fn encode(Self, ArrayView[@core.DetBox], Int32, Int32) -> String
+  fn decode(Self, String, Int32, Int32) -> Array[@core.DetBox] raise @core.Refused
+}
+
+pub(open) trait Detector {
+  fn detect(Self, @core.Mat) -> Array[@core.DetBox] raise @core.Refused
 }

@@ -108,3 +108,90 @@ pub fn PointCloud::to_ply_ascii(self : PointCloud) -> String {
   }
   buf.to_string()
 }
+
+///|
+/// Returns the axis-aligned bounding box `(min_pt, max_pt)` of the cloud.
+pub fn PointCloud::bounds(self : PointCloud) -> (Point3d, Point3d)? {
+  if self.points.is_empty() {
+    return None
+  }
+  let p0 = self.points[0]
+  let mut min_x = p0.x
+  let mut min_y = p0.y
+  let mut min_z = p0.z
+  let mut max_x = p0.x
+  let mut max_y = p0.y
+  let mut max_z = p0.z
+  for p in self.points {
+    if p.x < min_x {
+      min_x = p.x
+    }
+    if p.y < min_y {
+      min_y = p.y
+    }
+    if p.z < min_z {
+      min_z = p.z
+    }
+    if p.x > max_x {
+      max_x = p.x
+    }
+    if p.y > max_y {
+      max_y = p.y
+    }
+    if p.z > max_z {
+      max_z = p.z
+    }
+  }
+  Some((Point3d::new(min_x, min_y, min_z), Point3d::new(max_x, max_y, max_z)))
+}
+
+///|
+/// Filters out isolated points having fewer than `min_neighbors` other points
+/// within Euclidean radius `radius`.
+pub fn PointCloud::radius_outlier_filter(
+  self : PointCloud,
+  radius : Double,
+  min_neighbors~ : Int32 = 2,
+) -> PointCloud raise @core.Refused {
+  if radius <= 0.0 || min_neighbors < 0 {
+    raise @core.Shape(
+      "radius_outlier_filter requires radius > 0 and min_neighbors >= 0",
+    )
+  }
+  let r2 = radius * radius
+  let out : Array[Point3d] = []
+  let n = self.points.length()
+  for i in 0..<n {
+    let pi = self.points[i]
+    let mut cnt = 0
+    for j in 0..<n {
+      if i == j {
+        continue
+      }
+      let pj = self.points[j]
+      let dx = pi.x - pj.x
+      let dy = pi.y - pj.y
+      let dz = pi.z - pj.z
+      if dx * dx + dy * dy + dz * dz <= r2 {
+        cnt = cnt + 1
+        if cnt >= min_neighbors {
+          break
+        }
+      }
+    }
+    if cnt >= min_neighbors {
+      out.push(pi)
+    }
+  }
+  { points: out, }
+}
+
+///|
+/// Encodes the point cloud as an ASCII XYZ string (`x y z` per line).
+pub fn PointCloud::to_xyz(self : PointCloud) -> String {
+  let buf = StringBuilder()
+  for p in self.points {
+    buf.write_string("\{p.x} \{p.y} \{p.z}\n")
+  }
+  buf.to_string()
+}

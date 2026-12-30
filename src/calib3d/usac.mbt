@@ -100,3 +100,64 @@ pub fn fit_line_usac(
   }
   (best_model, best_inliers)
 }
+
+///|
+/// Runs generic deterministic USAC/MAGSAC++ estimation using caller-supplied
+/// minimal-sample solver `fit` and point-to-model `residual` callbacks.
+pub fn[M, S] fit_robust_usac(
+  samples : ArrayView[S],
+  min_samples : Int32,
+  fit : (ArrayView[S], ArrayView[Int32]) -> M?,
+  residual : (M, S) -> Double,
+  cfg~ : UsacConfig = UsacConfig::default(),
+  seed~ : UInt32 = 0x9E3779B9U,
+) -> (M?, Array[Bool], Double) {
+  let n = samples.length()
+  let k = min_samples.to_int()
+  if n < k || k <= 0 {
+    return (None, Array::make(n, false), 0.0)
+  }
+  let mut s = seed
+  let next_idx = fn(m : Int32) -> Int32 {
+    s = s * 1664525U + 1013904223U
+    (s % m.reinterpret_as_uint()).reinterpret_as_int()
+  }
+  let mut best_model : M? = None
+  let mut best_score = -1.0
+  let mut best_inliers = Array::make(n, false)
+  for _it in 0..<cfg.max_iters {
+    let idxs : Array[Int32] = []
+    for _j in 0..<k {
+      let mut cand = next_idx(n)
+      let mut tries = 0
+      while tries < 8 {
+        let mut dup = false
+        for prev in idxs {
+          if prev == cand {
+            dup = true
+            break
+          }
+        }
+        if !dup {
+          break
+        }
+        cand = (cand + 1) % n
+        tries = tries + 1
+      }
+      idxs.push(cand)
+    }
+    match fit(samples, idxs[:]) {
+      None => continue
+      Some(m) => {
+        let res = Array::makei(n, fn(i) { residual(m, samples[i]) })
+        let (_, sc) = consensus_score(res, cfg)
+        if sc > best_score {
+          best_score = sc
+          best_model = Some(m)
+          best_inliers = Array::makei(n, fn(i) { res[i].abs() <= cfg.threshold })
+        }
+      }
+    }
+  }
+  (best_model, best_inliers, if best_score > 0.0 { best_score } else { 0.0 })
+}

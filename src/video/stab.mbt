@@ -75,3 +75,20 @@ pub fn l1_stab_smooth(
   }
   out
 }
+
+///|
+/// 2D camera stabilization offsets produced from raw `(dx, dy)` trajectory
+/// sequences using bounded L1 total-variation smoothing.
+pub fn stabilize_2d(
+  traj_x : ArrayView[Double],
+  traj_y : ArrayView[Double],
+  weight~ : Double = 0.25,
+  max_crop~ : Double = 10.0,
+  iters~ : Int32 = 20,
+) -> (Array[Double], Array[Double]) {
+  let sx = l1_stab_smooth(traj_x, weight~, max_crop~, iters~)
+  let sy = l1_stab_smooth(traj_y, weight~, max_crop~, iters~)
+  let ox = Array::makei(traj_x.length(), fn(i) { sx[i] - traj_x[i] })
+  let oy = Array::makei(traj_y.length(), fn(i) { sy[i] - traj_y[i] })
+  (ox, oy)
+}

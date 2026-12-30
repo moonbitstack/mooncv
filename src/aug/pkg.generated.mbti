@@ -6,6 +6,7 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/mooncv/core",
   "moonbitstack/moonrand/key",
+  "moonbitstack/moonvec",
 }
 
 // Values
@@ -13,37 +14,122 @@ pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -> @core.Mat raise @core
 
 pub fn add_gaussian_noise_key(@core.Mat, Double, @key.Key) -> @core.Mat raise @core.Refused
 
+pub fn add_poisson_noise(@core.Mat, @key.Key, scale? : Double) -> @core.Mat raise @core.Refused
+
+pub fn affine_matrix_2d(angle_rad? : Double, scale_x? : Double, scale_y? : Double, tx? : Double, ty? : Double, shear_x? : Double, shear_y? : Double) -> FixedArray[Double]
+
 pub fn aug_mix(@core.Mat, width? : Int32, depth? : Int32, BytesView) -> @core.Mat raise @core.Refused
 
+pub fn aug_mix_key(@core.Mat, @key.Key, width? : Int32, depth? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn auto_aug(Sample, BytesView) -> Sample raise @core.Refused
+
+pub fn auto_aug_key(Sample, @key.Key) -> Sample raise @core.Refused
+
+pub fn batch_color_jitter(@moonvec.NDArray, @key.Key, brightness? : Double, contrast? : Double) -> @moonvec.NDArray raise @core.Refused
+
+pub fn batch_grid_sample(@moonvec.NDArray, @moonvec.NDArray, mode? : GridSampleMode, padding? : PaddingMode, align_corners? : Bool) -> @moonvec.NDArray raise @core.Refused
+
+pub fn batch_warp_affine(@moonvec.NDArray, ArrayView[FixedArray[Double]], out_h~ : Int32, out_w~ : Int32, mode? : GridSampleMode, padding? : PaddingMode) -> @moonvec.NDArray raise @core.Refused
+
+pub fn batch_warp_persp(@moonvec.NDArray, ArrayView[FixedArray[Double]], out_h~ : Int32, out_w~ : Int32, mode? : GridSampleMode, padding? : PaddingMode) -> @moonvec.NDArray raise @core.Refused
+
+pub fn coarse_dropout(Sample, @key.Key, max_holes? : Int32, hole_h? : Int32, hole_w? : Int32, fill? : Double) -> Sample raise @core.Refused
+
+pub fn collate_batch(ArrayView[@core.Mat]) -> @moonvec.NDArray raise @core.Refused
+
+pub fn color_jitter(@core.Mat, @key.Key, brightness? : Double, contrast? : Double, saturation? : Double) -> @core.Mat raise @core.Refused
+
+pub fn compose_ops(ArrayView[&AugOp], Sample, @key.Key) -> (Sample, Array[Replay]) raise @core.Refused
+
+pub fn convert_box(@core.DetBox, BoxFormat, BoxFormat, img_w? : Double, img_h? : Double) -> (Double, Double, Double, Double)
+
+pub fn copy_paste(Sample, Sample, @core.Mat) -> Sample raise @core.Refused
+
+pub fn crop_3d(ArrayView[@core.Mat], Int32, Int32, Int32, Int32, Int32, Int32) -> Array[@core.Mat] raise @core.Refused
 
 pub fn crop_sample(Sample, Int32, Int32, Int32, Int32) -> Sample raise @core.Refused
 
 pub fn cutmix(@core.Mat, @core.Mat, Int32, Int32, Int32, Int32) -> @core.Mat raise @core.Refused
 
+pub fn fda_adapt(@core.Mat, @core.Mat, beta? : Double) -> @core.Mat raise @core.Refused
+
+pub fn flip_3d_h(ArrayView[@core.Mat]) -> Array[@core.Mat] raise @core.Refused
+
 pub fn flip_3d_z(ArrayView[@core.Mat]) -> Array[@core.Mat]
 
 pub fn flip_h(Sample) -> Sample raise @core.Refused
 
+pub fn flip_h_swap(Sample, ArrayView[(Int32, Int32)]) -> Sample raise @core.Refused
+
 pub fn flip_v(Sample) -> Sample raise @core.Refused
+
+pub fn invert_homography(FixedArray[Double]) -> FixedArray[Double] raise @core.Refused
+
+pub fn matmul3(FixedArray[Double], FixedArray[Double]) -> FixedArray[Double]
 
 pub fn mixup(@core.Mat, @core.Mat, Double) -> @core.Mat raise @core.Refused
 
 pub fn mosaic4(Sample, Sample, Sample, Sample) -> Sample raise @core.Refused
 
+pub fn mosaic9(ArrayView[Sample]) -> Sample raise @core.Refused
+
+pub fn motion_blur(@core.Mat, Int32, Double) -> @core.Mat raise @core.Refused
+
 pub fn planckian_shift(@core.Mat, Double) -> @core.Mat raise @core.Refused
 
 pub fn rand_aug(Sample, Int32, Double, BytesView) -> Sample raise @core.Refused
 
+pub fn rand_aug_key(Sample, Int32, Double, @key.Key) -> Sample raise @core.Refused
+
+pub fn random_shadow(@core.Mat, @key.Key, strength? : Double) -> @core.Mat raise @core.Refused
+
 pub fn replay_sample(Sample, Replay) -> Sample raise @core.Refused
+
+pub fn resize_sample(Sample, Int32, Int32) -> Sample raise @core.Refused
+
+pub fn rotate_sample(Sample, Double) -> Sample raise @core.Refused
 
 pub fn synth_seg(@core.Mat, @core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn trivial_aug(Sample, BytesView) -> Sample raise @core.Refused
 
+pub fn trivial_aug_key(Sample, @key.Key) -> Sample raise @core.Refused
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BoxFormat {
+  Xyxy
+  Xywh
+  Cxcywh
+  Yolo
+}
+
+pub struct GpuAugPipe {
+  transforms : Array[FixedArray[Double]]
+}
+pub fn GpuAugPipe::add_transform(Self, FixedArray[Double]) -> Self
+pub fn GpuAugPipe::apply(Self, @moonvec.NDArray, out_h~ : Int32, out_w~ : Int32, mode? : GridSampleMode, padding? : PaddingMode, color_key? : @key.Key, brightness? : Double, contrast? : Double) -> @moonvec.NDArray raise @core.Refused
+pub fn GpuAugPipe::fused_matrix(Self) -> FixedArray[Double]
+pub fn GpuAugPipe::new() -> Self
+pub fn GpuAugPipe::transform_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GridSampleMode {
+  Nearest
+  Bilinear
+  Bicubic
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaddingMode {
+  Zeros
+  Border
+  Reflection
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum PolicyOp {
   Identity
@@ -61,8 +147,17 @@ pub(all) struct Replay {
   flip_v : Bool
   crop : (Int32, Int32, Int32, Int32)?
 }
+pub fn Replay::from_json(@json.Json) -> Self raise @core.Refused
 pub fn Replay::identity() -> Self
 pub fn Replay::to_json(Self) -> @json.Json
+
+#derive(@debug.Debug)
+pub(all) struct ReplayNode {
+  op : String
+  params : @json.Json
+  children : Array[ReplayNode]
+}
+pub fn ReplayNode::to_json(Self) -> @json.Json
 
 pub(all) struct Sample {
   image : @core.Mat

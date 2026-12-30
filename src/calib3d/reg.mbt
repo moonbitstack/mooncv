@@ -83,3 +83,87 @@ pub fn align_ecc_shift(
   }
   (best_dx, best_dy, best_sc)
 }
+
+///|
+/// Subpixel inverse-compositional ECC translational alignment refining an
+/// initial integer shift via parabolic peak fitting on the 3x3 ECC surface.
+pub fn align_ecc_subpixel(
+  template : @core.Mat,
+  moving : @core.Mat,
+  max_shift~ : Int32 = 4,
+) -> (Double, Double, Double) raise @core.Refused {
+  let (dx, dy, sc) = align_ecc_shift(template, moving, max_shift~)
+  let h = template.rows.to_int()
+  let w = template.cols.to_int()
+  fn eval_shift(sx_i : Int32, sy_i : Int32) -> Double raise @core.Refused {
+    let shifted = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+    for y in 0..<h {
+      let sy = y - sy_i
+      let cy = if sy < 0 { 0 } else if sy >= h { h - 1 } else { sy }
+      for x in 0..<w {
+        let sx = x - sx_i
+        let cx = if sx < 0 { 0 } else if sx >= w { w - 1 } else { sx }
+        shifted.set(y, x, moving.at(cy, cx, c=0), c=0)
+      }
+    }
+    ecc_score(template, shifted)
+  }
+  let s_l = eval_shift(dx.to_int() - 1, dy.to_int())
+  let s_r = eval_shift(dx.to_int() + 1, dy.to_int())
+  let s_u = eval_shift(dx.to_int(), dy.to_int() - 1)
+  let s_d = eval_shift(dx.to_int(), dy.to_int() + 1)
+  let den_x = s_l - 2.0 * sc + s_r
+  let den_y = s_u - 2.0 * sc + s_d
+  let off_x = if den_x.abs() > 1.0e-9 {
+    let raw = 0.5 * (s_l - s_r) / den_x
+    if raw < -0.5 {
+      -0.5
+    } else if raw > 0.5 {
+      0.5
+    } else {
+      raw
+    }
+  } else {
+    0.0
+  }
+  let off_y = if den_y.abs() > 1.0e-9 {
+    let raw = 0.5 * (s_u - s_d) / den_y
+    if raw < -0.5 {
+      -0.5
+    } else if raw > 0.5 {
+      0.5
+    } else {
+      raw
+    }
+  } else {
+    0.0
+  }
+  (dx.to_double() + off_x, dy.to_double() + off_y, sc)
+}
+
+///|
+/// Multi-scale gradient pyramid translational registration returning `(dx, dy, ecc)`.
+pub fn grad_pyramid_align(
+  template : @core.Mat,
+  moving : @core.Mat,
+  levels~ : Int32 = 3,
+  max_shift~ : Int32 = 4,
+) -> (Double, Double, Double) raise @core.Refused {
+  let nlev = if levels < 1 { 1 } else { levels.to_int() }
+  let pt : Array[@core.Mat] = [template]
+  let pm : Array[@core.Mat] = [moving]
+  for l in 1..<nlev {
+    let nw = pt[l - 1].cols.to_int() / 2
+    let nh = pt[l - 1].rows.to_int() / 2
+    if nw < 8 || nh < 8 {
+      break
+    }
+    pt.push(@imgproc.resize(pt[l - 1], nh, nw))
+    pm.push(@imgproc.resize(pm[l - 1], nh, nw))
+  }
+  let top = pt.length() - 1
+  let (cx, cy, _) = align_ecc_subpixel(pt[top], pm[top], max_shift~)
+  let scale = (1 << top).to_double()
+  let (_, _, sc) = align_ecc_shift(template, moving, max_shift~)
+  (cx * scale, cy * scale, sc)
+}

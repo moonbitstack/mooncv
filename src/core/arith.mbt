@@ -179,3 +179,139 @@ pub fn posterize(src : Mat, bits : Int32) -> Mat raise Refused {
   })
   Mat::from_doubles(src.rows, src.cols, src.channels, out, depth=src.depth)
 }
+
+///|
+/// Element-wise saturated multiplication `dst = sat(scale * a * b)`.
+pub fn mul_mat(a : Mat, b : Mat, scale~ : Double = 1.0) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    sat_depth(scale * ad[i] * bd[i], a.depth)
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=a.depth)
+}
+
+///|
+/// Element-wise saturated division `dst = sat(scale * a / b)` (0 where `b == 0`).
+pub fn div_mat(a : Mat, b : Mat, scale~ : Double = 1.0) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    if bd[i].abs() < 1.0e-15 {
+      0.0
+    } else {
+      sat_depth(scale * ad[i] / bd[i], a.depth)
+    }
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=a.depth)
+}
+
+///|
+/// Linear scale and absolute value `dst = sat(|alpha * src + beta|)`.
+pub fn scale_abs(
+  src : Mat,
+  alpha~ : Double = 1.0,
+  beta~ : Double = 0.0,
+) -> Mat raise Refused {
+  let d = src.to_doubles()
+  let out = Array::makei(d.length(), fn(i) {
+    sat_depth((alpha * d[i] + beta).abs(), src.depth)
+  })
+  Mat::from_doubles(src.rows, src.cols, src.channels, out, depth=src.depth)
+}
+
+///|
+fn to_byte_int(v : Double) -> Int32 {
+  let r = v.round().to_int()
+  if r < 0 {
+    0
+  } else if r > 255 {
+    255
+  } else {
+    r
+  }
+}
+
+///|
+/// Element-wise bitwise AND over clamped 8-bit pixel values.
+pub fn bitwise_and(a : Mat, b : Mat) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    (to_byte_int(ad[i]) & to_byte_int(bd[i])).to_double()
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=a.depth)
+}
+
+///|
+/// Element-wise bitwise OR over clamped 8-bit pixel values.
+pub fn bitwise_or(a : Mat, b : Mat) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    (to_byte_int(ad[i]) | to_byte_int(bd[i])).to_double()
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=a.depth)
+}
+
+///|
+/// Element-wise bitwise XOR over clamped 8-bit pixel values.
+pub fn bitwise_xor(a : Mat, b : Mat) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    (to_byte_int(ad[i]) ^ to_byte_int(bd[i])).to_double()
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=a.depth)
+}
+
+///|
+/// Element-wise bitwise NOT over clamped 8-bit pixel values.
+pub fn bitwise_not(src : Mat) -> Mat raise Refused {
+  let d = src.to_doubles()
+  let out = Array::makei(d.length(), fn(i) {
+    (0xFF ^ to_byte_int(d[i])).to_double()
+  })
+  Mat::from_doubles(src.rows, src.cols, src.channels, out, depth=src.depth)
+}
+
+///|
+/// Comparison predicates for `compare_mat`.
+#derive(Eq, @debug.Debug)
+pub(all) enum CmpOp {
+  Eq
+  Gt
+  Ge
+  Lt
+  Le
+  Ne
+}
+
+///|
+/// Element-wise comparison returning `255.0` where true and `0.0` otherwise.
+pub fn compare_mat(a : Mat, b : Mat, op : CmpOp) -> Mat raise Refused {
+  check_same_shape(a, b)
+  let ad = a.to_doubles()
+  let bd = b.to_doubles()
+  let out = Array::makei(ad.length(), fn(i) {
+    let ok = match op {
+      Eq => ad[i] == bd[i]
+      Gt => ad[i] > bd[i]
+      Ge => ad[i] >= bd[i]
+      Lt => ad[i] < bd[i]
+      Le => ad[i] <= bd[i]
+      Ne => ad[i] != bd[i]
+    }
+    if ok {
+      255.0
+    } else {
+      0.0
+    }
+  })
+  Mat::from_doubles(a.rows, a.cols, a.channels, out, depth=U8)
+}

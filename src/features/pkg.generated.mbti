@@ -4,6 +4,7 @@ package "moonbitstack/mooncv/features"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/mooncv/core",
+  "moonbitstack/moonvec/index",
 }
 
 // Values
@@ -15,9 +16,15 @@ pub fn bf_match_hamming(Array[Array[Byte]], Array[Array[Byte]], ratio? : Double)
 
 pub fn bf_match_l2(Array[Array[Double]], Array[Array[Double]], ratio? : Double) -> Array[DMatch]
 
+pub fn block_mean_hash(@core.Mat) -> UInt64 raise @core.Refused
+
+pub fn brief_compute(@core.Mat, ArrayView[KeyPoint]) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
 pub fn corner_sub_pix(@core.Mat, ArrayView[KeyPoint], win? : Int32, max_iters? : Int32, eps? : Double) -> Array[KeyPoint] raise @core.Refused
 
 pub fn d_hash(@core.Mat) -> UInt64 raise @core.Refused
+
+pub fn dedup_images(ArrayView[UInt64], max_dist? : Int32) -> Array[Array[Int32]]
 
 pub fn detect_segments(@core.Mat, min_len? : Int32, grad_thresh? : Double) -> Array[LineSeg] raise @core.Refused
 
@@ -31,11 +38,23 @@ pub fn hash_distance(UInt64, UInt64) -> Int32
 
 pub fn hog_descriptor(@core.Mat, cell_size? : Int32, bins? : Int32) -> Array[Double] raise @core.Refused
 
+pub fn lbd_descriptor(@core.Mat, LineSeg) -> Array[Byte] raise @core.Refused
+
+pub fn lbp_histogram(@core.Mat) -> Array[Double] raise @core.Refused
+
 pub fn line_descriptor(@core.Mat, LineSeg) -> UInt64 raise @core.Refused
+
+pub fn liop_descriptor(@core.Mat, Int32, Int32, radius? : Int32, bins? : Int32) -> Array[Double] raise @core.Refused
 
 pub fn match_gms(ArrayView[KeyPoint], ArrayView[KeyPoint], ArrayView[DMatch], radius? : Double, min_support? : Int32) -> Array[DMatch]
 
+pub fn match_line_segments(ArrayView[LineSeg], ArrayView[UInt64], ArrayView[LineSeg], ArrayView[UInt64], max_dist? : Int32, max_angle? : Double) -> Array[DMatch]
+
+pub fn match_logos(ArrayView[KeyPoint], ArrayView[KeyPoint], ArrayView[DMatch], radius? : Double, min_support? : Int32, angle_tol_deg? : Double) -> Array[DMatch]
+
 pub fn orb_detect_and_compute(@core.Mat, max_features? : Int32, fast_thresh? : Double) -> (Array[KeyPoint], Array[Array[Byte]]) raise @core.Refused
+
+pub fn p_hash(@core.Mat) -> UInt64 raise @core.Refused
 
 pub fn root_sift(ArrayView[Double]) -> Array[Double]
 
@@ -44,6 +63,8 @@ pub fn shi_tomasi_corners(@core.Mat, quality_level? : Double, max_corners? : Int
 pub fn sift_detect_and_compute(@core.Mat, max_features? : Int32) -> (Array[KeyPoint], Array[Array[Double]]) raise @core.Refused
 
 pub fn simulate_tilt(@core.Mat, Double) -> @core.Mat raise @core.Refused
+
+pub fn vlad_encode(ArrayView[Array[Double]], ArrayView[Array[Double]]) -> Array[Double]
 
 // Errors
 
@@ -54,6 +75,20 @@ pub(all) struct DMatch {
   train_idx : Int32
   distance : Double
 }
+
+#derive(@debug.Debug)
+pub(all) enum DescBatch {
+  Binary(bits~ : Int32, data~ : Array[Array[Byte]])
+  Float(dim~ : Int32, data~ : Array[Array[Double]])
+}
+
+pub struct FlannMatcher {
+  tree : @index.KdTree
+  count : Int32
+  ratio : Double
+}
+pub fn FlannMatcher::build(Array[Array[Double]], ratio? : Double) -> Self
+pub fn FlannMatcher::query(Self, Array[Array[Double]]) -> Array[DMatch]
 
 #derive(Eq, @debug.Debug)
 pub(all) struct KeyPoint {
@@ -78,3 +113,14 @@ pub(all) struct LineSeg {
 // Type aliases
 
 // Traits
+pub(open) trait DescriptorExtractor {
+  fn compute(Self, @core.Mat, ArrayView[KeyPoint]) -> DescBatch raise @core.Refused
+}
+
+pub(open) trait KeypointDetector {
+  fn detect(Self, @core.Mat) -> Array[KeyPoint] raise @core.Refused
+}
+
+pub(open) trait Matcher {
+  fn match_batch(Self, DescBatch, DescBatch) -> Array[DMatch]
+}
