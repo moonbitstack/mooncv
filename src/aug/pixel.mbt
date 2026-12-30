@@ -73,3 +73,41 @@ pub fn add_gaussian_noise(
     depth=src.depth,
   )
 }
+
+///|
+/// Adds stateless cross-target deterministic Gaussian noise using `@moonrand/key.Key`
+/// (Box-Muller transform keyed by pixel index).
+pub fn add_gaussian_noise_key(
+  src : @core.Mat,
+  sigma : Double,
+  rng_key : @key.Key,
+) -> @core.Mat raise @core.Refused {
+  let d = src.to_doubles()
+  let two_pi = 6.283185307179586
+  let out = Array::makei(d.length(), fn(i) {
+    let idx = i.to_uint64()
+    let u1_raw = rng_key.uniform_f64(idx * 2UL)
+    let u1 = if u1_raw < 1.0e-12 { 1.0e-12 } else { u1_raw }
+    let u2 = rng_key.uniform_f64(idx * 2UL + 1UL)
+    let z = (-2.0 * @math.ln(u1)).sqrt() * @math.cos(two_pi * u2)
+    let v = d[i] + z * sigma
+    if src.depth == @core.Depth::U8 {
+      if v < 0.0 {
+        0.0
+      } else if v > 255.0 {
+        255.0
+      } else {
+        v
+      }
+    } else {
+      v
+    }
+  })
+  @core.Mat::from_doubles(
+    src.rows,
+    src.cols,
+    src.channels,
+    out,
+    depth=src.depth,
+  )
+}

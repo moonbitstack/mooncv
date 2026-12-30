@@ -21,4 +21,5 @@ import {
   "moonbitstack/mooncv/video",
   "moonbitstack/moonmath/f64",
   "moonbitstack/moononnx/proto" @onnx_proto,
+  "moonbitstack/moonrand/key",
 } for "test"

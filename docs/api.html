@@ -54,7 +54,7 @@
       <div class="case-tag"><i></i><span data-zh="案卷 CV–01 · API 索引">Case File CV–01 · The API Index</span></div>
       <h1 data-zh="API <em>索引。</em>">The API <em>index.</em></h1>
       <p class="sub" data-zh="按包归档的全部公开类型、函数、方法与重导出，由各包的 <code>pkg.generated.mbti</code> 与源码里的 <code>///</code> 注释生成。在左侧输入名字就能筛选整本索引。">Every public type, function, method and re-export, filed by package and generated from each <code>pkg.generated.mbti</code> plus the <code>///</code> comments in the sources. Type a name at the left to filter the whole index.</p>
-      <div class="meta"><span>packages: <b>14</b></span><span>entries: <b>483</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
+      <div class="meta"><span>packages: <b>14</b></span><span>entries: <b>541</b></span><span>source: <b>pkg.generated.mbti</b></span></div>
     </div>
 
     <div class="api-layout">
@@ -62,24 +62,24 @@
         <div class="api-search">
           <label for="api-filter"><span data-zh="检索索引">Search the index</span></label>
           <input id="api-filter" type="search" placeholder="gaussian_blur, Mat, Point2f…" autocomplete="off" spellcheck="false">
-          <span class="count" id="api-count">483 / 483 entries</span>
+          <span class="count" id="api-count">541 / 541 entries</span>
         </div>
         <nav class="api-nav" aria-label="Packages">
           <h2 data-zh="在档包">Packages on file</h2>
           <a class="pkg-link" href="#mooncv"><b>mooncv</b><span data-pkg-count="mooncv">63</span></a>
-<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">101</span></a>
-<a class="pkg-link" href="#imgproc"><b>imgproc</b><span data-pkg-count="imgproc">51</span></a>
+<a class="pkg-link" href="#core"><b>core</b><span data-pkg-count="core">134</span></a>
+<a class="pkg-link" href="#imgproc"><b>imgproc</b><span data-pkg-count="imgproc">61</span></a>
 <a class="pkg-link" href="#features"><b>features</b><span data-pkg-count="features">22</span></a>
-<a class="pkg-link" href="#calib3d"><b>calib3d</b><span data-pkg-count="calib3d">32</span></a>
+<a class="pkg-link" href="#calib3d"><b>calib3d</b><span data-pkg-count="calib3d">33</span></a>
 <a class="pkg-link" href="#vision"><b>vision</b><span data-pkg-count="vision">21</span></a>
 <a class="pkg-link" href="#photo"><b>photo</b><span data-pkg-count="photo">24</span></a>
-<a class="pkg-link" href="#detect"><b>detect</b><span data-pkg-count="detect">36</span></a>
+<a class="pkg-link" href="#detect"><b>detect</b><span data-pkg-count="detect">40</span></a>
 <a class="pkg-link" href="#inspect"><b>inspect</b><span data-pkg-count="inspect">28</span></a>
-<a class="pkg-link" href="#aug"><b>aug</b><span data-pkg-count="aug">20</span></a>
+<a class="pkg-link" href="#aug"><b>aug</b><span data-pkg-count="aug">23</span></a>
 <a class="pkg-link" href="#recon"><b>recon</b><span data-pkg-count="recon">30</span></a>
 <a class="pkg-link" href="#stitch"><b>stitch</b><span data-pkg-count="stitch">18</span></a>
 <a class="pkg-link" href="#video"><b>video</b><span data-pkg-count="video">19</span></a>
-<a class="pkg-link" href="#laws"><b>laws</b><span data-pkg-count="laws">18</span></a>
+<a class="pkg-link" href="#laws"><b>laws</b><span data-pkg-count="laws">25</span></a>
           <p class="api-tip">Every entry is generated; rerun <code>scripts/gen_api.py</code> after changing an interface.</p>
         </nav>
       </aside>
@@ -356,7 +356,7 @@
 <article class="api-item" id="mooncv-mat" data-name="mat" data-kind="using">
 <div class="api-item-top"><h4>Mat</h4><span class="kind">using</span><a class="anchor" href="#mooncv-mat" aria-label="link to Mat">#</a></div>
 <pre class="sig"><code>pub using @core {type Mat}</code></pre>
-<p class="doc">Row-major image container backed by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
+<p class="doc">Row-major image container backed directly by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
 </article>
 <article class="api-item" id="mooncv-matchmethod" data-name="matchmethod" data-kind="using">
 <div class="api-item-top"><h4>MatchMethod</h4><span class="kind">using</span><a class="anchor" href="#mooncv-matchmethod" aria-label="link to MatchMethod">#</a></div>
@@ -495,6 +495,11 @@
 <pre class="sig"><code>pub fn flip(Mat, horiz? : Bool, vert? : Bool) -&gt; Mat raise Refused</code></pre>
 <p class="doc">Flips <code>src</code> horizontally (<code>horiz = true</code>) and/or vertically (<code>vert = true</code>).</p>
 </article>
+<article class="api-item" id="core-hconcat" data-name="hconcat" data-kind="fn">
+<div class="api-item-top"><h4>hconcat</h4><span class="kind">fn</span><a class="anchor" href="#core-hconcat" aria-label="link to hconcat">#</a></div>
+<pre class="sig"><code>pub fn hconcat(ArrayView[Mat]) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Concatenates equal-height, equal-channel images horizontally.</p>
+</article>
 <article class="api-item" id="core-i420_to_rgb" data-name="i420_to_rgb" data-kind="fn">
 <div class="api-item-top"><h4>i420_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-i420_to_rgb" aria-label="link to i420_to_rgb">#</a></div>
 <pre class="sig"><code>pub fn i420_to_rgb(BytesView, Int32, Int32) -&gt; Mat raise Refused</code></pre>
@@ -560,6 +565,11 @@
 <pre class="sig"><code>pub fn posterize(Mat, Int32) -&gt; Mat raise Refused</code></pre>
 <p class="doc">Quantizes pixel values to the top <code>bits</code> bits (1..8).</p>
 </article>
+<article class="api-item" id="core-rotate_90" data-name="rotate_90" data-kind="fn">
+<div class="api-item-top"><h4>rotate_90</h4><span class="kind">fn</span><a class="anchor" href="#core-rotate_90" aria-label="link to rotate_90">#</a></div>
+<pre class="sig"><code>pub fn rotate_90(Mat, k? : Int32) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Rotates <code>src</code> clockwise by <code>90 * (k mod 4)</code> degrees without resampling.</p>
+</article>
 <article class="api-item" id="core-solarize" data-name="solarize" data-kind="fn">
 <div class="api-item-top"><h4>solarize</h4><span class="kind">fn</span><a class="anchor" href="#core-solarize" aria-label="link to solarize">#</a></div>
 <pre class="sig"><code>pub fn solarize(Mat, thresh? : Double) -&gt; Mat raise Refused</code></pre>
@@ -585,6 +595,11 @@
 <pre class="sig"><code>pub fn transpose(Mat) -&gt; Mat raise Refused</code></pre>
 <p class="doc">Transposes image spatial axes <code>[h, w, c] -&gt; [w, h, c]</code>.</p>
 </article>
+<article class="api-item" id="core-vconcat" data-name="vconcat" data-kind="fn">
+<div class="api-item-top"><h4>vconcat</h4><span class="kind">fn</span><a class="anchor" href="#core-vconcat" aria-label="link to vconcat">#</a></div>
+<pre class="sig"><code>pub fn vconcat(ArrayView[Mat]) -&gt; Mat raise Refused</code></pre>
+<p class="doc">Concatenates equal-width, equal-channel images vertically.</p>
+</article>
 <article class="api-item" id="core-yuyv_to_rgb" data-name="yuyv_to_rgb" data-kind="fn">
 <div class="api-item-top"><h4>yuyv_to_rgb</h4><span class="kind">fn</span><a class="anchor" href="#core-yuyv_to_rgb" aria-label="link to yuyv_to_rgb">#</a></div>
 <pre class="sig"><code>pub fn yuyv_to_rgb(BytesView, Int32, Int32) -&gt; Mat raise Refused</code></pre>
@@ -602,7 +617,14 @@ pub(all) struct AsiftConfig {
   tilt_step : Double
   base_rot_deg : Double
 }</code></pre>
-<p class="doc">Affine-invariant ASIFT tilt sampling parameters.</p>
+</article>
+<article class="api-item" id="core-blurannotator" data-name="blurannotator" data-kind="struct">
+<div class="api-item-top"><h4>BlurAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-blurannotator" aria-label="link to BlurAnnotator">#</a></div>
+<pre class="sig"><code>pub struct BlurAnnotator {
+  radius : Int32
+}
+pub impl Annotator for BlurAnnotator</code></pre>
+<p class="doc">Masks detected regions with a uniform box blur.</p>
 </article>
 <article class="api-item" id="core-bm3dconfig" data-name="bm3dconfig" data-kind="struct">
 <div class="api-item-top"><h4>Bm3dConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-bm3dconfig" aria-label="link to Bm3dConfig">#</a></div>
@@ -613,7 +635,6 @@ pub(all) struct Bm3dConfig {
   search_window : Int32
   max_matches : Int32
 }</code></pre>
-<p class="doc">BM3D collaborative transform-domain denoising parameters.</p>
 </article>
 <article class="api-item" id="core-borderkind" data-name="borderkind" data-kind="enum">
 <div class="api-item-top"><h4>BorderKind</h4><span class="kind">enum</span><a class="anchor" href="#core-borderkind" aria-label="link to BorderKind">#</a></div>
@@ -645,7 +666,6 @@ pub(all) struct ByteTrackConfig {
   match_thresh : Double
   track_buffer : Int32
 }</code></pre>
-<p class="doc">Two-stage ByteTrack multi-object association parameters.</p>
 </article>
 <article class="api-item" id="core-claheconfig" data-name="claheconfig" data-kind="struct">
 <div class="api-item-top"><h4>ClaheConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-claheconfig" aria-label="link to ClaheConfig">#</a></div>
@@ -656,7 +676,6 @@ pub(all) struct ClaheConfig {
   grid_x : Int32
   bins : Int32
 }</code></pre>
-<p class="doc">CLAHE local contrast-limited histogram equalization parameters.</p>
 </article>
 <article class="api-item" id="core-colorspace" data-name="colorspace" data-kind="enum">
 <div class="api-item-top"><h4>ColorSpace</h4><span class="kind">enum</span><a class="anchor" href="#core-colorspace" aria-label="link to ColorSpace">#</a></div>
@@ -684,6 +703,15 @@ pub(all) enum ColormapKind {
   Turbo
 }</code></pre>
 <p class="doc">Scientific pseudo-color palette kinds for heatmaps and depth visualization.</p>
+</article>
+<article class="api-item" id="core-cornerannotator" data-name="cornerannotator" data-kind="struct">
+<div class="api-item-top"><h4>CornerAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-cornerannotator" aria-label="link to CornerAnnotator">#</a></div>
+<pre class="sig"><code>pub struct CornerAnnotator {
+  color : Array[Double]
+  tick : Int32
+}
+pub impl Annotator for CornerAnnotator</code></pre>
+<p class="doc">Draws bracketed corner ticks around each detection box.</p>
 </article>
 <article class="api-item" id="core-depth" data-name="depth" data-kind="enum">
 <div class="api-item-top"><h4>Depth</h4><span class="kind">enum</span><a class="anchor" href="#core-depth" aria-label="link to Depth">#</a></div>
@@ -715,6 +743,25 @@ pub(all) struct DetBox {
 }</code></pre>
 <p class="doc">Bounding box detection record consumed by annotators and crossing zones.</p>
 </article>
+<article class="api-item" id="core-eventconfig" data-name="eventconfig" data-kind="struct">
+<div class="api-item-top"><h4>EventConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-eventconfig" aria-label="link to EventConfig">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct EventConfig {
+  decay_tau_us : Double
+  refractory_us : Int32
+  hot_pixel_rate : Double
+  bins : Int32
+}</code></pre>
+</article>
+<article class="api-item" id="core-haloannotator" data-name="haloannotator" data-kind="struct">
+<div class="api-item-top"><h4>HaloAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-haloannotator" aria-label="link to HaloAnnotator">#</a></div>
+<pre class="sig"><code>pub struct HaloAnnotator {
+  color : Array[Double]
+  alpha : Double
+}
+pub impl Annotator for HaloAnnotator</code></pre>
+<p class="doc">Draws a translucent spotlight halo inside each detection box.</p>
+</article>
 <article class="api-item" id="core-l0smoothconfig" data-name="l0smoothconfig" data-kind="struct">
 <div class="api-item-top"><h4>L0SmoothConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-l0smoothconfig" aria-label="link to L0SmoothConfig">#</a></div>
 <pre class="sig"><code>#derive(Eq, @debug.Debug)
@@ -722,7 +769,6 @@ pub(all) struct L0SmoothConfig {
   lambda : Double
   kappa : Double
 }</code></pre>
-<p class="doc">L0 gradient minimization smoothing parameters.</p>
 </article>
 <article class="api-item" id="core-linezone" data-name="linezone" data-kind="struct">
 <div class="api-item-top"><h4>LineZone</h4><span class="kind">struct</span><a class="anchor" href="#core-linezone" aria-label="link to LineZone">#</a></div>
@@ -749,7 +795,6 @@ pub(all) struct L0SmoothConfig {
 <div class="api-item-top"><h4>Mat</h4><span class="kind">struct</span><a class="anchor" href="#core-mat" aria-label="link to Mat">#</a></div>
 <pre class="sig"><code>pub struct Mat {
   array : @moonvec.NDArray
-  buf : Array[Double]
   rows : Int32
   cols : Int32
   channels : Int32
@@ -757,7 +802,7 @@ pub(all) struct L0SmoothConfig {
   offset : Int32
   row_stride : Int32
 }</code></pre>
-<p class="doc">Row-major image container backed by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
+<p class="doc">Row-major image container backed directly by <code>@moonvec.NDArray</code> with zero-copy ROI views.</p>
 </article>
 <article class="api-item" id="core-orbconfig" data-name="orbconfig" data-kind="struct">
 <div class="api-item-top"><h4>OrbConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-orbconfig" aria-label="link to OrbConfig">#</a></div>
@@ -768,7 +813,6 @@ pub(all) struct OrbConfig {
   levels : Int32
   fast_thresh : Double
 }</code></pre>
-<p class="doc">ORB multi-scale FAST and rotated BRIEF parameters.</p>
 </article>
 <article class="api-item" id="core-pixelateannotator" data-name="pixelateannotator" data-kind="struct">
 <div class="api-item-top"><h4>PixelateAnnotator</h4><span class="kind">struct</span><a class="anchor" href="#core-pixelateannotator" aria-label="link to PixelateAnnotator">#</a></div>
@@ -778,6 +822,23 @@ pub(all) struct OrbConfig {
 pub impl Annotator for PixelateAnnotator</code></pre>
 <p class="doc">Masks detected regions with a coarse block pixelation mosaic.</p>
 </article>
+<article class="api-item" id="core-polyzone" data-name="polyzone" data-kind="struct">
+<div class="api-item-top"><h4>PolyZone</h4><span class="kind">struct</span><a class="anchor" href="#core-polyzone" aria-label="link to PolyZone">#</a></div>
+<pre class="sig"><code>pub struct PolyZone {
+  vertices : Array[(Double, Double)]
+}</code></pre>
+<p class="doc">Counts detections whose center lies inside a polygon region.</p>
+</article>
+<article class="api-item" id="core-promptconfig" data-name="promptconfig" data-kind="struct">
+<div class="api-item-top"><h4>PromptConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-promptconfig" aria-label="link to PromptConfig">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct PromptConfig {
+  mask_thresh : Double
+  stability_offset : Double
+  stability_thresh : Double
+  max_memory : Int32
+}</code></pre>
+</article>
 <article class="api-item" id="core-sauvolaconfig" data-name="sauvolaconfig" data-kind="struct">
 <div class="api-item-top"><h4>SauvolaConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-sauvolaconfig" aria-label="link to SauvolaConfig">#</a></div>
 <pre class="sig"><code>#derive(Eq, @debug.Debug)
@@ -786,7 +847,6 @@ pub(all) struct SauvolaConfig {
   k : Double
   r : Double
 }</code></pre>
-<p class="doc">Sauvola adaptive document binarization parameters.</p>
 </article>
 <article class="api-item" id="core-sgbmconfig" data-name="sgbmconfig" data-kind="struct">
 <div class="api-item-top"><h4>SgbmConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-sgbmconfig" aria-label="link to SgbmConfig">#</a></div>
@@ -799,7 +859,6 @@ pub(all) struct SgbmConfig {
   p2_scale : Int32
   uniqueness : Int32
 }</code></pre>
-<p class="doc">Semi-global block matching stereo parameters.</p>
 </article>
 <article class="api-item" id="core-shapemodelconfig" data-name="shapemodelconfig" data-kind="struct">
 <div class="api-item-top"><h4>ShapeModelConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-shapemodelconfig" aria-label="link to ShapeModelConfig">#</a></div>
@@ -811,7 +870,6 @@ pub(all) struct ShapeModelConfig {
   min_score : Double
   greediness : Double
 }</code></pre>
-<p class="doc">Shape-based industrial pattern matching parameters.</p>
 </article>
 <article class="api-item" id="core-siftconfig" data-name="siftconfig" data-kind="struct">
 <div class="api-item-top"><h4>SiftConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-siftconfig" aria-label="link to SiftConfig">#</a></div>
@@ -822,7 +880,6 @@ pub(all) struct SiftConfig {
   edge_thresh : Double
   sigma : Double
 }</code></pre>
-<p class="doc">SIFT scale-space feature extraction parameters.</p>
 </article>
 <article class="api-item" id="core-slicerconfig" data-name="slicerconfig" data-kind="struct">
 <div class="api-item-top"><h4>SlicerConfig</h4><span class="kind">struct</span><a class="anchor" href="#core-slicerconfig" aria-label="link to SlicerConfig">#</a></div>
@@ -833,7 +890,6 @@ pub(all) struct SlicerConfig {
   overlap : Double
   iou_thresh : Double
 }</code></pre>
-<p class="doc">Tiled small-object inference slicer configuration.</p>
 </article>
 <article class="api-item" id="core-stagerecorder" data-name="stagerecorder" data-kind="struct">
 <div class="api-item-top"><h4>StageRecorder</h4><span class="kind">struct</span><a class="anchor" href="#core-stagerecorder" aria-label="link to StageRecorder">#</a></div>
@@ -852,14 +908,24 @@ pub(all) struct StegerConfig {
   low_response : Double
   high_response : Double
 }</code></pre>
-<p class="doc">Steger subpixel curvilinear structure extraction parameters.</p>
+</article>
+<article class="api-item" id="core-validregion" data-name="validregion" data-kind="struct">
+<div class="api-item-top"><h4>ValidRegion</h4><span class="kind">struct</span><a class="anchor" href="#core-validregion" aria-label="link to ValidRegion">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct ValidRegion {
+  y0 : Int32
+  x0 : Int32
+  h : Int32
+  w : Int32
+}</code></pre>
+<p class="doc">Valid interior region <code>(y0, x0, h, w)</code> after propagating filter halo radii.</p>
 </article>
 <article class="api-item" id="core-visiongraph" data-name="visiongraph" data-kind="struct">
 <div class="api-item-top"><h4>VisionGraph</h4><span class="kind">struct</span><a class="anchor" href="#core-visiongraph" aria-label="link to VisionGraph">#</a></div>
 <pre class="sig"><code>pub struct VisionGraph {
-  stages : Array[(String, &amp;CustomFilter)]
+  stages : Array[(String, &amp;CustomFilter, Int32)]
 }</code></pre>
-<p class="doc">Composable lazy vision pipeline chaining <code>CustomFilter</code> stages.</p>
+<p class="doc">Composable lazy vision pipeline chaining <code>CustomFilter</code> / <code>TileOp</code> stages.</p>
 </article>
 <article class="api-item" id="core-annotator" data-name="annotator" data-kind="trait">
 <div class="api-item-top"><h4>Annotator</h4><span class="kind">trait</span><a class="anchor" href="#core-annotator" aria-label="link to Annotator">#</a></div>
@@ -882,6 +948,14 @@ pub(all) struct StegerConfig {
 }</code></pre>
 <p class="doc">Open observer contract invoked after named stages inside <code>VisionGraph::run</code>.</p>
 </article>
+<article class="api-item" id="core-tileop" data-name="tileop" data-kind="trait">
+<div class="api-item-top"><h4>TileOp</h4><span class="kind">trait</span><a class="anchor" href="#core-tileop" aria-label="link to TileOp">#</a></div>
+<pre class="sig"><code>pub(open) trait TileOp {
+  fn halo(Self) -&gt; Int32
+  fn apply_tile(Self, Mat) -&gt; Mat raise Refused
+}</code></pre>
+<p class="doc">Open contract for tile-aware vision operators that advertise halo radius.</p>
+</article>
 </div></div>
 <div class="api-group" data-group="methods">
 <h3><span data-zh="方法">Methods</span></h3>
@@ -889,12 +963,22 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-asiftconfig-default" data-name="asiftconfig::default" data-kind="method">
 <div class="api-item-top"><h4>AsiftConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-asiftconfig-default" aria-label="link to AsiftConfig::default">#</a></div>
 <pre class="sig"><code>pub fn AsiftConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default ASIFT configuration.</p>
+</article>
+<article class="api-item" id="core-asiftconfig-resolve" data-name="asiftconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>AsiftConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-asiftconfig-resolve" aria-label="link to AsiftConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn AsiftConfig::resolve(config? : Self, num_tilts? : Int32, tilt_step? : Double, base_rot_deg? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-blurannotator-new" data-name="blurannotator::new" data-kind="method">
+<div class="api-item-top"><h4>BlurAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-blurannotator-new" aria-label="link to BlurAnnotator::new">#</a></div>
+<pre class="sig"><code>pub fn BlurAnnotator::new(radius? : Int32) -&gt; Self</code></pre>
 </article>
 <article class="api-item" id="core-bm3dconfig-default" data-name="bm3dconfig::default" data-kind="method">
 <div class="api-item-top"><h4>Bm3dConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-bm3dconfig-default" aria-label="link to Bm3dConfig::default">#</a></div>
 <pre class="sig"><code>pub fn Bm3dConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default BM3D configuration.</p>
+</article>
+<article class="api-item" id="core-bm3dconfig-resolve" data-name="bm3dconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>Bm3dConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-bm3dconfig-resolve" aria-label="link to Bm3dConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn Bm3dConfig::resolve(config? : Self, sigma? : Double, patch_size? : Int32, search_window? : Int32, max_matches? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-boxannotator-new" data-name="boxannotator::new" data-kind="method">
 <div class="api-item-top"><h4>BoxAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-boxannotator-new" aria-label="link to BoxAnnotator::new">#</a></div>
@@ -904,32 +988,51 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-bytetrackconfig-default" data-name="bytetrackconfig::default" data-kind="method">
 <div class="api-item-top"><h4>ByteTrackConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-bytetrackconfig-default" aria-label="link to ByteTrackConfig::default">#</a></div>
 <pre class="sig"><code>pub fn ByteTrackConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default ByteTrack configuration.</p>
+</article>
+<article class="api-item" id="core-bytetrackconfig-resolve" data-name="bytetrackconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>ByteTrackConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-bytetrackconfig-resolve" aria-label="link to ByteTrackConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn ByteTrackConfig::resolve(config? : Self, high_thresh? : Double, low_thresh? : Double, match_thresh? : Double, track_buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-claheconfig-default" data-name="claheconfig::default" data-kind="method">
 <div class="api-item-top"><h4>ClaheConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-claheconfig-default" aria-label="link to ClaheConfig::default">#</a></div>
 <pre class="sig"><code>pub fn ClaheConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default CLAHE configuration (<code>clip_limit = 2.0</code>, <code>8x8</code> tiles, <code>256</code> bins).</p>
 </article>
 <article class="api-item" id="core-claheconfig-resolve" data-name="claheconfig::resolve" data-kind="method">
 <div class="api-item-top"><h4>ClaheConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-claheconfig-resolve" aria-label="link to ClaheConfig::resolve">#</a></div>
 <pre class="sig"><code>pub fn ClaheConfig::resolve(config? : Self, clip_limit? : Double, grid_y? : Int32, grid_x? : Int32, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
-<p class="doc">Merge preset, <code>config</code>, and flat overrides via <code>@moonknob</code> three-tier precedence (<code>Preset &lt; Config &lt; Flat</code>), settling conflicts with <code>clash</code>.</p>
+</article>
+<article class="api-item" id="core-cornerannotator-new" data-name="cornerannotator::new" data-kind="method">
+<div class="api-item-top"><h4>CornerAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-cornerannotator-new" aria-label="link to CornerAnnotator::new">#</a></div>
+<pre class="sig"><code>pub fn CornerAnnotator::new(color? : Array[Double], tick? : Int32) -&gt; Self</code></pre>
 </article>
 <article class="api-item" id="core-detbox-new" data-name="detbox::new" data-kind="method">
 <div class="api-item-top"><h4>DetBox::new</h4><span class="kind">method</span><a class="anchor" href="#core-detbox-new" aria-label="link to DetBox::new">#</a></div>
 <pre class="sig"><code>pub fn DetBox::new(Double, Double, Double, Double, score? : Double, class_id? : Int32, tracker_id? : Int32) -&gt; Self</code></pre>
 <p class="doc">Constructs a <code>DetBox</code>.</p>
 </article>
+<article class="api-item" id="core-eventconfig-default" data-name="eventconfig::default" data-kind="method">
+<div class="api-item-top"><h4>EventConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-eventconfig-default" aria-label="link to EventConfig::default">#</a></div>
+<pre class="sig"><code>pub fn EventConfig::default() -&gt; Self</code></pre>
+</article>
+<article class="api-item" id="core-eventconfig-resolve" data-name="eventconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>EventConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-eventconfig-resolve" aria-label="link to EventConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn EventConfig::resolve(config? : Self, decay_tau_us? : Double, refractory_us? : Int32, hot_pixel_rate? : Double, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
+</article>
+<article class="api-item" id="core-haloannotator-new" data-name="haloannotator::new" data-kind="method">
+<div class="api-item-top"><h4>HaloAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-haloannotator-new" aria-label="link to HaloAnnotator::new">#</a></div>
+<pre class="sig"><code>pub fn HaloAnnotator::new(color? : Array[Double], alpha? : Double) -&gt; Self</code></pre>
+</article>
 <article class="api-item" id="core-l0smoothconfig-default" data-name="l0smoothconfig::default" data-kind="method">
 <div class="api-item-top"><h4>L0SmoothConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-l0smoothconfig-default" aria-label="link to L0SmoothConfig::default">#</a></div>
 <pre class="sig"><code>pub fn L0SmoothConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default L0 smoothing configuration.</p>
+</article>
+<article class="api-item" id="core-l0smoothconfig-resolve" data-name="l0smoothconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>L0SmoothConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-l0smoothconfig-resolve" aria-label="link to L0SmoothConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn L0SmoothConfig::resolve(config? : Self, lambda? : Double, kappa? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-linezone-new" data-name="linezone::new" data-kind="method">
 <div class="api-item-top"><h4>LineZone::new</h4><span class="kind">method</span><a class="anchor" href="#core-linezone-new" aria-label="link to LineZone::new">#</a></div>
 <pre class="sig"><code>pub fn LineZone::new(Double, Double, Double, Double) -&gt; Self</code></pre>
-<p class="doc">Creates a <code>LineZone</code> spanning <code>(ax, ay)</code> to <code>(bx, by)</code>.</p>
 </article>
 <article class="api-item" id="core-linezone-trigger" data-name="linezone::trigger" data-kind="method">
 <div class="api-item-top"><h4>LineZone::trigger</h4><span class="kind">method</span><a class="anchor" href="#core-linezone-trigger" aria-label="link to LineZone::trigger">#</a></div>
@@ -949,7 +1052,7 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-mat-at" data-name="mat::at" data-kind="method">
 <div class="api-item-top"><h4>Mat::at</h4><span class="kind">method</span><a class="anchor" href="#core-mat-at" aria-label="link to Mat::at">#</a></div>
 <pre class="sig"><code>pub fn Mat::at(Self, Int32, Int32, c? : Int32) -&gt; Double raise Refused</code></pre>
-<p class="doc">Reads pixel value at <code>(y, x, c)</code>.</p>
+<p class="doc">Reads pixel value at <code>(y, x, c)</code> directly from the backing <code>@moonvec.NDArray</code>.</p>
 </article>
 <article class="api-item" id="core-mat-clone" data-name="mat::clone" data-kind="method">
 <div class="api-item-top"><h4>Mat::clone</h4><span class="kind">method</span><a class="anchor" href="#core-mat-clone" aria-label="link to Mat::clone">#</a></div>
@@ -969,7 +1072,7 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-mat-from_ndarray" data-name="mat::from_ndarray" data-kind="method">
 <div class="api-item-top"><h4>Mat::from_ndarray</h4><span class="kind">method</span><a class="anchor" href="#core-mat-from_ndarray" aria-label="link to Mat::from_ndarray">#</a></div>
 <pre class="sig"><code>pub fn Mat::from_ndarray(@moonvec.NDArray, depth? : Depth) -&gt; Self raise Refused</code></pre>
-<p class="doc">Wraps a 2D or 3D <code>@moonvec.NDArray</code> as a <code>Mat</code>.</p>
+<p class="doc">Wraps a 2D or 3D <code>@moonvec.NDArray</code> as a zero-copy <code>Mat</code>.</p>
 </article>
 <article class="api-item" id="core-mat-pixel_color" data-name="mat::pixel_color" data-kind="method">
 <div class="api-item-top"><h4>Mat::pixel_color</h4><span class="kind">method</span><a class="anchor" href="#core-mat-pixel_color" aria-label="link to Mat::pixel_color">#</a></div>
@@ -984,7 +1087,7 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-mat-set" data-name="mat::set" data-kind="method">
 <div class="api-item-top"><h4>Mat::set</h4><span class="kind">method</span><a class="anchor" href="#core-mat-set" aria-label="link to Mat::set">#</a></div>
 <pre class="sig"><code>pub fn Mat::set(Self, Int32, Int32, Double, c? : Int32) -&gt; Unit raise Refused</code></pre>
-<p class="doc">Writes pixel value <code>v</code> at <code>(y, x, c)</code>.</p>
+<p class="doc">Writes pixel value <code>v</code> at <code>(y, x, c)</code> directly into the backing <code>@moonvec.NDArray</code>.</p>
 </article>
 <article class="api-item" id="core-mat-to_doubles" data-name="mat::to_doubles" data-kind="method">
 <div class="api-item-top"><h4>Mat::to_doubles</h4><span class="kind">method</span><a class="anchor" href="#core-mat-to_doubles" aria-label="link to Mat::to_doubles">#</a></div>
@@ -1009,37 +1112,71 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-orbconfig-default" data-name="orbconfig::default" data-kind="method">
 <div class="api-item-top"><h4>OrbConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-orbconfig-default" aria-label="link to OrbConfig::default">#</a></div>
 <pre class="sig"><code>pub fn OrbConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default ORB configuration.</p>
+</article>
+<article class="api-item" id="core-orbconfig-resolve" data-name="orbconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>OrbConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-orbconfig-resolve" aria-label="link to OrbConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn OrbConfig::resolve(config? : Self, max_features? : Int32, scale_factor? : Double, levels? : Int32, fast_thresh? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-pixelateannotator-new" data-name="pixelateannotator::new" data-kind="method">
 <div class="api-item-top"><h4>PixelateAnnotator::new</h4><span class="kind">method</span><a class="anchor" href="#core-pixelateannotator-new" aria-label="link to PixelateAnnotator::new">#</a></div>
 <pre class="sig"><code>pub fn PixelateAnnotator::new(block? : Int32) -&gt; Self</code></pre>
-<p class="doc">Creates a <code>PixelateAnnotator</code> with cell size <code>block</code> pixels.</p>
+</article>
+<article class="api-item" id="core-polyzone-new" data-name="polyzone::new" data-kind="method">
+<div class="api-item-top"><h4>PolyZone::new</h4><span class="kind">method</span><a class="anchor" href="#core-polyzone-new" aria-label="link to PolyZone::new">#</a></div>
+<pre class="sig"><code>pub fn PolyZone::new(Array[(Double, Double)]) -&gt; Self</code></pre>
+</article>
+<article class="api-item" id="core-polyzone-trigger" data-name="polyzone::trigger" data-kind="method">
+<div class="api-item-top"><h4>PolyZone::trigger</h4><span class="kind">method</span><a class="anchor" href="#core-polyzone-trigger" aria-label="link to PolyZone::trigger">#</a></div>
+<pre class="sig"><code>pub fn PolyZone::trigger(Self, ArrayView[DetBox]) -&gt; Int32</code></pre>
+<p class="doc">Returns the number of detections whose center lies inside <code>self</code>.</p>
+</article>
+<article class="api-item" id="core-promptconfig-default" data-name="promptconfig::default" data-kind="method">
+<div class="api-item-top"><h4>PromptConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-promptconfig-default" aria-label="link to PromptConfig::default">#</a></div>
+<pre class="sig"><code>pub fn PromptConfig::default() -&gt; Self</code></pre>
+</article>
+<article class="api-item" id="core-promptconfig-resolve" data-name="promptconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>PromptConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-promptconfig-resolve" aria-label="link to PromptConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn PromptConfig::resolve(config? : Self, mask_thresh? : Double, stability_offset? : Double, stability_thresh? : Double, max_memory? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-sauvolaconfig-default" data-name="sauvolaconfig::default" data-kind="method">
 <div class="api-item-top"><h4>SauvolaConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-sauvolaconfig-default" aria-label="link to SauvolaConfig::default">#</a></div>
 <pre class="sig"><code>pub fn SauvolaConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default Sauvola configuration (<code>15x15</code>, <code>k = 0.2</code>, <code>r = 128.0</code>).</p>
+</article>
+<article class="api-item" id="core-sauvolaconfig-resolve" data-name="sauvolaconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>SauvolaConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-sauvolaconfig-resolve" aria-label="link to SauvolaConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn SauvolaConfig::resolve(config? : Self, window_size? : Int32, k? : Double, r? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-sgbmconfig-default" data-name="sgbmconfig::default" data-kind="method">
 <div class="api-item-top"><h4>SgbmConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-sgbmconfig-default" aria-label="link to SgbmConfig::default">#</a></div>
 <pre class="sig"><code>pub fn SgbmConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default SGBM stereo configuration.</p>
+</article>
+<article class="api-item" id="core-sgbmconfig-resolve" data-name="sgbmconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>SgbmConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-sgbmconfig-resolve" aria-label="link to SgbmConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn SgbmConfig::resolve(config? : Self, min_disp? : Int32, num_disp? : Int32, block_size? : Int32, p1_scale? : Int32, p2_scale? : Int32, uniqueness? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-shapemodelconfig-default" data-name="shapemodelconfig::default" data-kind="method">
 <div class="api-item-top"><h4>ShapeModelConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-shapemodelconfig-default" aria-label="link to ShapeModelConfig::default">#</a></div>
 <pre class="sig"><code>pub fn ShapeModelConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default shape-model configuration covering the full <code>[-pi, pi]</code> circle.</p>
+</article>
+<article class="api-item" id="core-shapemodelconfig-resolve" data-name="shapemodelconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>ShapeModelConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-shapemodelconfig-resolve" aria-label="link to ShapeModelConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn ShapeModelConfig::resolve(config? : Self, levels? : Int32, angle_start? : Double, angle_extent? : Double, min_score? : Double, greediness? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-siftconfig-default" data-name="siftconfig::default" data-kind="method">
 <div class="api-item-top"><h4>SiftConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-siftconfig-default" aria-label="link to SiftConfig::default">#</a></div>
 <pre class="sig"><code>pub fn SiftConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default SIFT configuration.</p>
+</article>
+<article class="api-item" id="core-siftconfig-resolve" data-name="siftconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>SiftConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-siftconfig-resolve" aria-label="link to SiftConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn SiftConfig::resolve(config? : Self, octave_layers? : Int32, contrast_thresh? : Double, edge_thresh? : Double, sigma? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-slicerconfig-default" data-name="slicerconfig::default" data-kind="method">
 <div class="api-item-top"><h4>SlicerConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-slicerconfig-default" aria-label="link to SlicerConfig::default">#</a></div>
 <pre class="sig"><code>pub fn SlicerConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default tiled slicer configuration.</p>
+</article>
+<article class="api-item" id="core-slicerconfig-resolve" data-name="slicerconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>SlicerConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-slicerconfig-resolve" aria-label="link to SlicerConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn SlicerConfig::resolve(config? : Self, slice_w? : Int32, slice_h? : Int32, overlap? : Double, iou_thresh? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-stagerecorder-names" data-name="stagerecorder::names" data-kind="method">
 <div class="api-item-top"><h4>StageRecorder::names</h4><span class="kind">method</span><a class="anchor" href="#core-stagerecorder-names" aria-label="link to StageRecorder::names">#</a></div>
@@ -1054,12 +1191,15 @@ pub(all) struct StegerConfig {
 <article class="api-item" id="core-stegerconfig-default" data-name="stegerconfig::default" data-kind="method">
 <div class="api-item-top"><h4>StegerConfig::default</h4><span class="kind">method</span><a class="anchor" href="#core-stegerconfig-default" aria-label="link to StegerConfig::default">#</a></div>
 <pre class="sig"><code>pub fn StegerConfig::default() -&gt; Self</code></pre>
-<p class="doc">Default Steger configuration.</p>
+</article>
+<article class="api-item" id="core-stegerconfig-resolve" data-name="stegerconfig::resolve" data-kind="method">
+<div class="api-item-top"><h4>StegerConfig::resolve</h4><span class="kind">method</span><a class="anchor" href="#core-stegerconfig-resolve" aria-label="link to StegerConfig::resolve">#</a></div>
+<pre class="sig"><code>pub fn StegerConfig::resolve(config? : Self, sigma? : Double, low_response? : Double, high_response? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self raise Refused</code></pre>
 </article>
 <article class="api-item" id="core-visiongraph-add" data-name="visiongraph::add" data-kind="method">
 <div class="api-item-top"><h4>VisionGraph::add</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-add" aria-label="link to VisionGraph::add">#</a></div>
-<pre class="sig"><code>pub fn VisionGraph::add(Self, String, &amp;CustomFilter) -&gt; Self</code></pre>
-<p class="doc">Appends a named <code>CustomFilter</code> stage to the graph and returns <code>self</code>.</p>
+<pre class="sig"><code>pub fn VisionGraph::add(Self, String, &amp;CustomFilter, halo? : Int32) -&gt; Self</code></pre>
+<p class="doc">Appends a named <code>CustomFilter</code> stage with optional halo radius and returns <code>self</code>.</p>
 </article>
 <article class="api-item" id="core-visiongraph-len" data-name="visiongraph::len" data-kind="method">
 <div class="api-item-top"><h4>VisionGraph::len</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-len" aria-label="link to VisionGraph::len">#</a></div>
@@ -1075,6 +1215,16 @@ pub(all) struct StegerConfig {
 <div class="api-item-top"><h4>VisionGraph::run</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-run" aria-label="link to VisionGraph::run">#</a></div>
 <pre class="sig"><code>pub fn VisionGraph::run(Self, Mat, tap? : &amp;DebugTap) -&gt; Mat raise Refused</code></pre>
 <p class="doc">Executes every stage sequentially on <code>input</code>, optionally recording each intermediate frame into <code>tap</code>.</p>
+</article>
+<article class="api-item" id="core-visiongraph-total_halo" data-name="visiongraph::total_halo" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::total_halo</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-total_halo" aria-label="link to VisionGraph::total_halo">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::total_halo(Self) -&gt; Int32</code></pre>
+<p class="doc">Returns the cumulative border halo radius across all stages.</p>
+</article>
+<article class="api-item" id="core-visiongraph-valid_region" data-name="visiongraph::valid_region" data-kind="method">
+<div class="api-item-top"><h4>VisionGraph::valid_region</h4><span class="kind">method</span><a class="anchor" href="#core-visiongraph-valid_region" aria-label="link to VisionGraph::valid_region">#</a></div>
+<pre class="sig"><code>pub fn VisionGraph::valid_region(Self, Int32, Int32) -&gt; ValidRegion raise Refused</code></pre>
+<p class="doc">Computes the statically valid interior rectangle for an input frame of <code>(rows, cols)</code>.</p>
 </article>
 </div></div>
 <div class="api-group" data-group="errors">
@@ -1140,6 +1290,11 @@ pub impl Show for Refused</code></pre>
 <pre class="sig"><code>pub fn canny(@core.Mat, Double, Double) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Canny edge detector (Sobel gradients, non-maximum suppression, dual-threshold hysteresis).</p>
 </article>
+<article class="api-item" id="imgproc-clahe" data-name="clahe" data-kind="fn">
+<div class="api-item-top"><h4>clahe</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-clahe" aria-label="link to clahe">#</a></div>
+<pre class="sig"><code>pub fn clahe(@core.Mat, config? : @core.ClaheConfig) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Contrast-Limited Adaptive Histogram Equalization (CLAHE) with bilinear tile interpolation (Zuiderveld, 1994).</p>
+</article>
 <article class="api-item" id="imgproc-convolve2d_tile" data-name="convolve2d_tile" data-kind="fn">
 <div class="api-item-top"><h4>convolve2d_tile</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-convolve2d_tile" aria-label="link to convolve2d_tile">#</a></div>
 <pre class="sig"><code>pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &amp;@kernel.TileBackend) -&gt; @core.Mat raise @core.Refused</code></pre>
@@ -1164,6 +1319,11 @@ pub impl Show for Refused</code></pre>
 <div class="api-item-top"><h4>equalize_hist</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-equalize_hist" aria-label="link to equalize_hist">#</a></div>
 <pre class="sig"><code>pub fn equalize_hist(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Applies global histogram equalization to a single-channel 8-bit scale <code>Mat</code>.</p>
+</article>
+<article class="api-item" id="imgproc-fgs_smooth" data-name="fgs_smooth" data-kind="fn">
+<div class="api-item-top"><h4>fgs_smooth</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-fgs_smooth" aria-label="link to fgs_smooth">#</a></div>
+<pre class="sig"><code>pub fn fgs_smooth(@core.Mat, lambda? : Double, sigma_color? : Double, iters? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Fast global edge-preserving smoother via alternating horizontal/vertical weighted tridiagonal sweeps (Min et al., TIP 2014).</p>
 </article>
 <article class="api-item" id="imgproc-find_contours" data-name="find_contours" data-kind="fn">
 <div class="api-item-top"><h4>find_contours</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-find_contours" aria-label="link to find_contours">#</a></div>
@@ -1190,6 +1350,11 @@ pub impl Show for Refused</code></pre>
 <pre class="sig"><code>pub fn grab_cut(@core.Mat, @core.Mat, sigma? : Double, lambda? : Double) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Binary graph-cut segmentation backed by <code>@moongraph/flow</code> (Boykov-Kolmogorov). <code>seed_mask</code> marks definite background (<code>&lt; 0</code>), definite foreground (<code>&gt; 0</code>), and unknown pixels (<code>0</code>). Returns a single-channel mask of <code>{0.0, 255.0}</code>.</p>
 </article>
+<article class="api-item" id="imgproc-guided_filter" data-name="guided_filter" data-kind="fn">
+<div class="api-item-top"><h4>guided_filter</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-guided_filter" aria-label="link to guided_filter">#</a></div>
+<pre class="sig"><code>pub fn guided_filter(@core.Mat, @core.Mat, radius? : Int32, eps? : Double) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Edge-preserving guided image filter (He et al., TPAMI 2013) per channel.</p>
+</article>
 <article class="api-item" id="imgproc-hough_circles" data-name="hough_circles" data-kind="fn">
 <div class="api-item-top"><h4>hough_circles</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-hough_circles" aria-label="link to hough_circles">#</a></div>
 <pre class="sig"><code>pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -&gt; Array[(Int32, Int32, Int32, Int32)] raise @core.Refused</code></pre>
@@ -1199,6 +1364,11 @@ pub impl Show for Refused</code></pre>
 <div class="api-item-top"><h4>hough_lines</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-hough_lines" aria-label="link to hough_lines">#</a></div>
 <pre class="sig"><code>pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -&gt; Array[(Double, Double, Int32)] raise @core.Refused</code></pre>
 <p class="doc">Standard Hough transform returning <code>(rho, theta, votes)</code> lines.</p>
+</article>
+<article class="api-item" id="imgproc-hu_moments" data-name="hu_moments" data-kind="fn">
+<div class="api-item-top"><h4>hu_moments</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-hu_moments" aria-label="link to hu_moments">#</a></div>
+<pre class="sig"><code>pub fn hu_moments(ImageMoments) -&gt; FixedArray[Double]</code></pre>
+<p class="doc">Computes the 7 translation-, scale-, and rotation-invariant Hu moments.</p>
 </article>
 <article class="api-item" id="imgproc-in_circumcircle" data-name="in_circumcircle" data-kind="fn">
 <div class="api-item-top"><h4>in_circumcircle</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-in_circumcircle" aria-label="link to in_circumcircle">#</a></div>
@@ -1220,10 +1390,25 @@ pub impl Show for Refused</code></pre>
 <pre class="sig"><code>pub fn integral_tilted(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Computes the 45-degree tilted integral image (<code>(h+1) x (w+1)</code>, <code>F64</code>) supporting rotated Haar-like rectangular queries.</p>
 </article>
+<article class="api-item" id="imgproc-l0_smooth" data-name="l0_smooth" data-kind="fn">
+<div class="api-item-top"><h4>l0_smooth</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-l0_smooth" aria-label="link to l0_smooth">#</a></div>
+<pre class="sig"><code>pub fn l0_smooth(@core.Mat, config? : @core.L0SmoothConfig, max_iters? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">L0 gradient minimization smoothing via half-quadratic splitting (Xu et al., TOG 2011).</p>
+</article>
 <article class="api-item" id="imgproc-laplacian" data-name="laplacian" data-kind="fn">
 <div class="api-item-top"><h4>laplacian</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-laplacian" aria-label="link to laplacian">#</a></div>
 <pre class="sig"><code>pub fn laplacian(@core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Applies a 4-neighbor discrete Laplacian operator.</p>
+</article>
+<article class="api-item" id="imgproc-match_hist" data-name="match_hist" data-kind="fn">
+<div class="api-item-top"><h4>match_hist</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-match_hist" aria-label="link to match_hist">#</a></div>
+<pre class="sig"><code>pub fn match_hist(@core.Mat, @core.Mat) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Matches the intensity histogram of single-channel <code>src</code> to <code>reference</code>.</p>
+</article>
+<article class="api-item" id="imgproc-match_shapes" data-name="match_shapes" data-kind="fn">
+<div class="api-item-top"><h4>match_shapes</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-match_shapes" aria-label="link to match_shapes">#</a></div>
+<pre class="sig"><code>pub fn match_shapes(ImageMoments, ImageMoments) -&gt; Double</code></pre>
+<p class="doc">Log-transformed Hu moment shape distance (0 for identical shapes).</p>
 </article>
 <article class="api-item" id="imgproc-match_template" data-name="match_template" data-kind="fn">
 <div class="api-item-top"><h4>match_template</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-match_template" aria-label="link to match_template">#</a></div>
@@ -1240,6 +1425,11 @@ pub impl Show for Refused</code></pre>
 <pre class="sig"><code>pub fn min_area_rect(Array[Point2i]) -&gt; (Point2f, Double, Double, Double)</code></pre>
 <p class="doc">Returns <code>(center, width, height, angle)</code> bounding box for 2D points.</p>
 </article>
+<article class="api-item" id="imgproc-moments" data-name="moments" data-kind="fn">
+<div class="api-item-top"><h4>moments</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-moments" aria-label="link to moments">#</a></div>
+<pre class="sig"><code>pub fn moments(@core.Mat, binary? : Bool) -&gt; ImageMoments raise @core.Refused</code></pre>
+<p class="doc">Computes spatial, central, and scale-normalized image moments for a single-channel <code>Mat</code>.</p>
+</article>
 <article class="api-item" id="imgproc-morphology_ex" data-name="morphology_ex" data-kind="fn">
 <div class="api-item-top"><h4>morphology_ex</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-morphology_ex" aria-label="link to morphology_ex">#</a></div>
 <pre class="sig"><code>pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
@@ -1254,6 +1444,11 @@ pub impl Show for Refused</code></pre>
 <div class="api-item-top"><h4>order_quad_points</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-order_quad_points" aria-label="link to order_quad_points">#</a></div>
 <pre class="sig"><code>pub fn order_quad_points(Array[Point2f]) -&gt; Array[Point2f] raise @core.Refused</code></pre>
 <p class="doc">Order 4 quad corners as <code>[top_left, top_right, bottom_right, bottom_left]</code>.</p>
+</article>
+<article class="api-item" id="imgproc-point_in_poly" data-name="point_in_poly" data-kind="fn">
+<div class="api-item-top"><h4>point_in_poly</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-point_in_poly" aria-label="link to point_in_poly">#</a></div>
+<pre class="sig"><code>pub fn point_in_poly(ArrayView[Point2f], Double, Double) -&gt; Bool</code></pre>
+<p class="doc">Ray-casting point-in-polygon test (<code>true</code> if <code>(px, py)</code> lies inside <code>poly</code>).</p>
 </article>
 <article class="api-item" id="imgproc-random_walker" data-name="random_walker" data-kind="fn">
 <div class="api-item-top"><h4>random_walker</h4><span class="kind">fn</span><a class="anchor" href="#imgproc-random_walker" aria-label="link to random_walker">#</a></div>
@@ -1319,6 +1514,30 @@ pub impl Show for Refused</code></pre>
 <div class="api-group" data-group="types">
 <h3><span data-zh="类型">Types</span></h3>
 <div class="api-items">
+<article class="api-item" id="imgproc-imagemoments" data-name="imagemoments" data-kind="struct">
+<div class="api-item-top"><h4>ImageMoments</h4><span class="kind">struct</span><a class="anchor" href="#imgproc-imagemoments" aria-label="link to ImageMoments">#</a></div>
+<pre class="sig"><code>#derive(Eq, @debug.Debug)
+pub(all) struct ImageMoments {
+  m00 : Double
+  m10 : Double
+  m01 : Double
+  mu20 : Double
+  mu11 : Double
+  mu02 : Double
+  mu30 : Double
+  mu21 : Double
+  mu12 : Double
+  mu03 : Double
+  nu20 : Double
+  nu11 : Double
+  nu02 : Double
+  nu30 : Double
+  nu21 : Double
+  nu12 : Double
+  nu03 : Double
+}</code></pre>
+<p class="doc">Spatial, central, and scale-normalized image moments up to order 3.</p>
+</article>
 <article class="api-item" id="imgproc-interp" data-name="interp" data-kind="enum">
 <div class="api-item-top"><h4>Interp</h4><span class="kind">enum</span><a class="anchor" href="#imgproc-interp" aria-label="link to Interp">#</a></div>
 <pre class="sig"><code>#derive(Eq, @debug.Debug)
@@ -1579,6 +1798,11 @@ pub(all) struct LineSeg {
 <div class="api-item-top"><h4>filter_speckles</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-filter_speckles" aria-label="link to filter_speckles">#</a></div>
 <pre class="sig"><code>pub fn filter_speckles(@core.Mat, max_diff? : Double, min_neighbors? : Int32) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Removes isolated disparity speckles smaller than <code>min_neighbors</code> agreeing within <code>max_diff</code> inside a 3x3 window.</p>
+</article>
+<article class="api-item" id="calib3d-find_essential_mat" data-name="find_essential_mat" data-kind="fn">
+<div class="api-item-top"><h4>find_essential_mat</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-find_essential_mat" aria-label="link to find_essential_mat">#</a></div>
+<pre class="sig"><code>pub fn find_essential_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f], CameraIntrinsics) -&gt; Array[Double] raise @core.Refused</code></pre>
+<p class="doc">Computes the essential matrix <code>E = K^T F K</code> with equal-singular-value <code>(s, s, 0)</code> projection for calibrated pinhole correspondences.</p>
 </article>
 <article class="api-item" id="calib3d-find_fundamental_mat" data-name="find_fundamental_mat" data-kind="fn">
 <div class="api-item-top"><h4>find_fundamental_mat</h4><span class="kind">fn</span><a class="anchor" href="#calib3d-find_fundamental_mat" aria-label="link to find_fundamental_mat">#</a></div>
@@ -2108,10 +2332,20 @@ pub(all) struct ColorCardModel {
 <pre class="sig"><code>pub fn ear_score(ArrayView[(Double, Double)]) -&gt; Double</code></pre>
 <p class="doc">Computes the standard 6-point Eye Aspect Ratio (EAR) used for blink detection. Landmarks follow <code>[p1, p2, p3, p4, p5, p6]</code> ordered around the eye contour.</p>
 </article>
+<article class="api-item" id="detect-gf256_div" data-name="gf256_div" data-kind="fn">
+<div class="api-item-top"><h4>gf256_div</h4><span class="kind">fn</span><a class="anchor" href="#detect-gf256_div" aria-label="link to gf256_div">#</a></div>
+<pre class="sig"><code>pub fn gf256_div(Int32, Int32) -&gt; Int32 raise @core.Refused</code></pre>
+<p class="doc">Division <code>a / b</code> in <code>GF(2^8)</code>.</p>
+</article>
 <article class="api-item" id="detect-gf256_exp" data-name="gf256_exp" data-kind="fn">
 <div class="api-item-top"><h4>gf256_exp</h4><span class="kind">fn</span><a class="anchor" href="#detect-gf256_exp" aria-label="link to gf256_exp">#</a></div>
 <pre class="sig"><code>pub fn gf256_exp(Int32) -&gt; Int32</code></pre>
 <p class="doc">Raises <code>alpha = 2</code> to power <code>exp</code> in <code>GF(2^8)</code>.</p>
+</article>
+<article class="api-item" id="detect-gf256_inv" data-name="gf256_inv" data-kind="fn">
+<div class="api-item-top"><h4>gf256_inv</h4><span class="kind">fn</span><a class="anchor" href="#detect-gf256_inv" aria-label="link to gf256_inv">#</a></div>
+<pre class="sig"><code>pub fn gf256_inv(Int32) -&gt; Int32 raise @core.Refused</code></pre>
+<p class="doc">Multiplicative inverse in <code>GF(2^8)</code> via Fermat&#x27;s little theorem (<code>a^254</code>).</p>
 </article>
 <article class="api-item" id="detect-gf256_mul" data-name="gf256_mul" data-kind="fn">
 <div class="api-item-top"><h4>gf256_mul</h4><span class="kind">fn</span><a class="anchor" href="#detect-gf256_mul" aria-label="link to gf256_mul">#</a></div>
@@ -2157,6 +2391,11 @@ pub(all) struct ColorCardModel {
 <div class="api-item-top"><h4>ocv_verify</h4><span class="kind">fn</span><a class="anchor" href="#detect-ocv_verify" aria-label="link to ocv_verify">#</a></div>
 <pre class="sig"><code>pub fn ocv_verify(@core.Mat, @core.Mat) -&gt; Double raise @core.Refused</code></pre>
 <p class="doc">Optical character verification (OCV) comparing a candidate glyph patch against a golden reference glyph via normalized cross-correlation in <code>[-1, 1]</code>.</p>
+</article>
+<article class="api-item" id="detect-rs_decode" data-name="rs_decode" data-kind="fn">
+<div class="api-item-top"><h4>rs_decode</h4><span class="kind">fn</span><a class="anchor" href="#detect-rs_decode" aria-label="link to rs_decode">#</a></div>
+<pre class="sig"><code>pub fn rs_decode(ArrayView[Byte], Int32) -&gt; Array[Byte] raise @core.Refused</code></pre>
+<p class="doc">Corrects up to <code>ec_len / 2</code> byte errors in <code>codeword</code> using Berlekamp-Massey, Chien search, and Forney&#x27;s formula. Returns the corrected codeword.</p>
 </article>
 <article class="api-item" id="detect-rs_encode" data-name="rs_encode" data-kind="fn">
 <div class="api-item-top"><h4>rs_encode</h4><span class="kind">fn</span><a class="anchor" href="#detect-rs_encode" aria-label="link to rs_encode">#</a></div>
@@ -2281,6 +2520,13 @@ pub(all) struct TextBlock {
   text : String
 }</code></pre>
 <p class="doc">Recognized text block with bounding box for layout ordering.</p>
+</article>
+<article class="api-item" id="detect-codereader" data-name="codereader" data-kind="trait">
+<div class="api-item-top"><h4>CodeReader</h4><span class="kind">trait</span><a class="anchor" href="#detect-codereader" aria-label="link to CodeReader">#</a></div>
+<pre class="sig"><code>pub(open) trait CodeReader {
+  fn read_code(Self, @core.Mat) -&gt; String? raise @core.Refused
+}</code></pre>
+<p class="doc">Open contract for 2D matrix code and 1D barcode readers.</p>
 </article>
 </div></div>
 <div class="api-group" data-group="methods">
@@ -2512,6 +2758,11 @@ pub(all) struct SubpixPoint {
 <pre class="sig"><code>pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -&gt; @core.Mat raise @core.Refused</code></pre>
 <p class="doc">Adds deterministic seeded Gaussian noise with standard deviation <code>sigma</code>.</p>
 </article>
+<article class="api-item" id="aug-add_gaussian_noise_key" data-name="add_gaussian_noise_key" data-kind="fn">
+<div class="api-item-top"><h4>add_gaussian_noise_key</h4><span class="kind">fn</span><a class="anchor" href="#aug-add_gaussian_noise_key" aria-label="link to add_gaussian_noise_key">#</a></div>
+<pre class="sig"><code>pub fn add_gaussian_noise_key(@core.Mat, Double, @key.Key) -&gt; @core.Mat raise @core.Refused</code></pre>
+<p class="doc">Adds stateless cross-target deterministic Gaussian noise using <code>@moonrand/key.Key</code> (Box-Muller transform keyed by pixel index).</p>
+</article>
 <article class="api-item" id="aug-aug_mix" data-name="aug_mix" data-kind="fn">
 <div class="api-item-top"><h4>aug_mix</h4><span class="kind">fn</span><a class="anchor" href="#aug-aug_mix" aria-label="link to aug_mix">#</a></div>
 <pre class="sig"><code>pub fn aug_mix(@core.Mat, width? : Int32, depth? : Int32, BytesView) -&gt; @core.Mat raise @core.Refused</code></pre>
@@ -2620,6 +2871,13 @@ pub(all) struct Replay {
 }</code></pre>
 <p class="doc">Synchronized multi-modal vision sample for atomic data augmentation.</p>
 </article>
+<article class="api-item" id="aug-augop" data-name="augop" data-kind="trait">
+<div class="api-item-top"><h4>AugOp</h4><span class="kind">trait</span><a class="anchor" href="#aug-augop" aria-label="link to AugOp">#</a></div>
+<pre class="sig"><code>pub(open) trait AugOp {
+  fn apply_sample(Self, Sample, @key.Key) -&gt; (Sample, Replay) raise @core.Refused
+}</code></pre>
+<p class="doc">Open contract for deterministic, replayable multi-modal augmentation ops driven by stateless <code>@moonrand/key.Key</code>.</p>
+</article>
 </div></div>
 <div class="api-group" data-group="methods">
 <h3><span data-zh="方法">Methods</span></h3>
@@ -2628,6 +2886,11 @@ pub(all) struct Replay {
 <div class="api-item-top"><h4>Replay::identity</h4><span class="kind">method</span><a class="anchor" href="#aug-replay-identity" aria-label="link to Replay::identity">#</a></div>
 <pre class="sig"><code>pub fn Replay::identity() -&gt; Self</code></pre>
 <p class="doc">Empty identity replay record.</p>
+</article>
+<article class="api-item" id="aug-replay-to_json" data-name="replay::to_json" data-kind="method">
+<div class="api-item-top"><h4>Replay::to_json</h4><span class="kind">method</span><a class="anchor" href="#aug-replay-to_json" aria-label="link to Replay::to_json">#</a></div>
+<pre class="sig"><code>pub fn Replay::to_json(Self) -&gt; @json.Json</code></pre>
+<p class="doc">Serializes a <code>Replay</code> record to JSON for deterministic cross-run reproduction.</p>
 </article>
 <article class="api-item" id="aug-sample-new" data-name="sample::new" data-kind="method">
 <div class="api-item-top"><h4>Sample::new</h4><span class="kind">method</span><a class="anchor" href="#aug-sample-new" aria-label="link to Sample::new">#</a></div>
@@ -2659,7 +2922,7 @@ pub(all) struct Replay {
 <article class="api-item" id="recon-icp_align" data-name="icp_align" data-kind="fn">
 <div class="api-item-top"><h4>icp_align</h4><span class="kind">fn</span><a class="anchor" href="#recon-icp_align" aria-label="link to icp_align">#</a></div>
 <pre class="sig"><code>pub fn icp_align(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -&gt; IcpResult raise @core.Refused</code></pre>
-<p class="doc">Runs translation-and-correspondence point-to-point ICP alignment for up to <code>max_iters</code> steps, stopping when delta RMSE drops below <code>tol</code>.</p>
+<p class="doc">Runs 6-DoF rigid point-to-point ICP alignment (Kabsch SVD step per iteration) for up to <code>max_iters</code> steps, stopping when delta RMSE drops below <code>tol</code>.</p>
 </article>
 <article class="api-item" id="recon-photometric_normal" data-name="photometric_normal" data-kind="fn">
 <div class="api-item-top"><h4>photometric_normal</h4><span class="kind">fn</span><a class="anchor" href="#recon-photometric_normal" aria-label="link to photometric_normal">#</a></div>
@@ -2684,6 +2947,7 @@ pub(all) struct Replay {
 <div class="api-item-top"><h4>IcpResult</h4><span class="kind">struct</span><a class="anchor" href="#recon-icpresult" aria-label="link to IcpResult">#</a></div>
 <pre class="sig"><code>#derive(Eq, @debug.Debug)
 pub(all) struct IcpResult {
+  rotation : Array[Double]
   translation : Point3d
   rmse : Double
   iterations : Int32
@@ -3117,6 +3381,21 @@ pub(all) enum WarperKind {
 <div class="api-group" data-group="values">
 <h3><span data-zh="值">Values</span></h3>
 <div class="api-items">
+<article class="api-item" id="laws-batch_pixel_offset_safe" data-name="batch_pixel_offset_safe" data-kind="fn">
+<div class="api-item-top"><h4>batch_pixel_offset_safe</h4><span class="kind">fn</span><a class="anchor" href="#laws-batch_pixel_offset_safe" aria-label="link to batch_pixel_offset_safe">#</a></div>
+<pre class="sig"><code>pub fn batch_pixel_offset_safe(Int32, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="doc">2D spatial pixel index <code>y * w + x</code> stays in <code>[0, h * w - 1]</code>.</p>
+</article>
+<article class="api-item" id="laws-batch_plane_offset_safe" data-name="batch_plane_offset_safe" data-kind="fn">
+<div class="api-item-top"><h4>batch_plane_offset_safe</h4><span class="kind">fn</span><a class="anchor" href="#laws-batch_plane_offset_safe" aria-label="link to batch_plane_offset_safe">#</a></div>
+<pre class="sig"><code>pub fn batch_plane_offset_safe(Int32, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="doc">2D batch-channel plane index <code>b * c_sz + c</code> stays in <code>[0, b_sz * c_sz - 1]</code>.</p>
+</article>
+<article class="api-item" id="laws-camera_center_involution" data-name="camera_center_involution" data-kind="fn">
+<div class="api-item-top"><h4>camera_center_involution</h4><span class="kind">fn</span><a class="anchor" href="#laws-camera_center_involution" aria-label="link to camera_center_involution">#</a></div>
+<pre class="sig"><code>pub fn camera_center_involution(Int32) -&gt; Int32</code></pre>
+<p class="doc">1D translation camera center involution: <code>-( -c ) == c</code>.</p>
+</article>
 <article class="api-item" id="laws-chord_len_pos" data-name="chord_len_pos" data-kind="fn">
 <div class="api-item-top"><h4>chord_len_pos</h4><span class="kind">fn</span><a class="anchor" href="#laws-chord_len_pos" aria-label="link to chord_len_pos">#</a></div>
 <pre class="sig"><code>pub fn chord_len_pos(Int32, Int32) -&gt; Int32</code></pre>
@@ -3141,6 +3420,16 @@ pub(all) enum WarperKind {
 <div class="api-item-top"><h4>demorgan_region_bit</h4><span class="kind">fn</span><a class="anchor" href="#laws-demorgan_region_bit" aria-label="link to demorgan_region_bit">#</a></div>
 <pre class="sig"><code>pub fn demorgan_region_bit(Int32, Int32) -&gt; Bool</code></pre>
 <p class="doc">De Morgan duality law on binary region membership bits (<code>0</code> or <code>1</code>).</p>
+</article>
+<article class="api-item" id="laws-event_bin_in_bounds" data-name="event_bin_in_bounds" data-kind="fn">
+<div class="api-item-top"><h4>event_bin_in_bounds</h4><span class="kind">fn</span><a class="anchor" href="#laws-event_bin_in_bounds" aria-label="link to event_bin_in_bounds">#</a></div>
+<pre class="sig"><code>pub fn event_bin_in_bounds(Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+<p class="doc">Neuromorphic event timestamp <code>t</code> maps to a valid bin index in <code>[0, bins - 1]</code>.</p>
+</article>
+<article class="api-item" id="laws-event_window_disjoint" data-name="event_window_disjoint" data-kind="fn">
+<div class="api-item-top"><h4>event_window_disjoint</h4><span class="kind">fn</span><a class="anchor" href="#laws-event_window_disjoint" aria-label="link to event_window_disjoint">#</a></div>
+<pre class="sig"><code>pub fn event_window_disjoint(Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="doc">Two consecutive event-stream windows <code>[t0, t0+dt)</code> and <code>[t0+dt, t0+2*dt)</code> partition without overlap.</p>
 </article>
 <article class="api-item" id="laws-integral_rect_nonneg" data-name="integral_rect_nonneg" data-kind="fn">
 <div class="api-item-top"><h4>integral_rect_nonneg</h4><span class="kind">fn</span><a class="anchor" href="#laws-integral_rect_nonneg" aria-label="link to integral_rect_nonneg">#</a></div>
@@ -3191,6 +3480,16 @@ pub(all) enum WarperKind {
 <div class="api-item-top"><h4>region_xor_self_zero</h4><span class="kind">fn</span><a class="anchor" href="#laws-region_xor_self_zero" aria-label="link to region_xor_self_zero">#</a></div>
 <pre class="sig"><code>pub fn region_xor_self_zero(Int32) -&gt; Int32</code></pre>
 <p class="doc">Symmetric difference of a region bit with itself is identically empty (<code>0</code>).</p>
+</article>
+<article class="api-item" id="laws-rle_area_conserved" data-name="rle_area_conserved" data-kind="fn">
+<div class="api-item-top"><h4>rle_area_conserved</h4><span class="kind">fn</span><a class="anchor" href="#laws-rle_area_conserved" aria-label="link to rle_area_conserved">#</a></div>
+<pre class="sig"><code>pub fn rle_area_conserved(Int32, Int32) -&gt; Bool</code></pre>
+<p class="doc">Splitting a foreground RLE mask run of length <code>n</code> at offset <code>k</code> conserves total area.</p>
+</article>
+<article class="api-item" id="laws-rle_two_run_total" data-name="rle_two_run_total" data-kind="fn">
+<div class="api-item-top"><h4>rle_two_run_total</h4><span class="kind">fn</span><a class="anchor" href="#laws-rle_two_run_total" aria-label="link to rle_two_run_total">#</a></div>
+<pre class="sig"><code>pub fn rle_two_run_total(Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+<p class="doc">Adjacent RLE runs encode non-overlapping half-open intervals whose lengths sum cleanly.</p>
 </article>
 <article class="api-item" id="laws-roi_nested_safe" data-name="roi_nested_safe" data-kind="fn">
 <div class="api-item-top"><h4>roi_nested_safe</h4><span class="kind">fn</span><a class="anchor" href="#laws-roi_nested_safe" aria-label="link to roi_nested_safe">#</a></div>

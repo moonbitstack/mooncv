@@ -261,7 +261,7 @@
           <a class="btn btn-gas" href="guide.html"><span data-zh="翻开实地指南">Open the Field Guide</span></a>
         </div>
         <div class="hero-stats">
-          <div><span data-zh="在档包">Packages on file</span><b data-zh="七个包">Seven packages</b></div>
+          <div><span data-zh="在档包">Packages on file</span><b data-zh="十四个包">14 packages</b></div>
           <div><span data-zh="通过后端">Targets cleared</span><b data-zh="四个后端">Four backends</b></div>
           <div><span data-zh="底片载体">Plate carrier</span><b data-zh="零拷贝 Mat">Zero-copy Mat</b></div>
         </div>
@@ -440,6 +440,12 @@
               <button class="seg-btn on" type="button" data-mode="local" data-zh="局部窗口">Local window</button>
               <button class="seg-btn" type="button" data-mode="whole" data-zh="整张底片">Whole plate</button>
             </div>
+            <h4 style="margin-top:12px" data-zh="暗房光源">Darkroom lamp</h4>
+            <div class="seg seg-3" id="lamp-seg">
+              <button class="seg-btn on" type="button" data-spectrum="normal" data-zh="煤气灯">Gaslight</button>
+              <button class="seg-btn" type="button" data-spectrum="red" data-zh="红光灯">Safelight</button>
+              <button class="seg-btn" type="button" data-spectrum="uv" data-zh="365nm UV">365nm UV</button>
+            </div>
             <div class="readout" style="margin-top:10px">
               <div><span data-zh="焦点坐标">Focus point</span><b id="read-point">x 270 · y 214</b></div>
               <div><span data-zh="局部窗口">Local window</span><b>114 × 90 px</b></div>
@@ -498,7 +504,7 @@
     <section id="records">
       <div class="head">
         <span class="idx" data-zh="第五章 / 财物清单">Chapter V / Property List</span>
-        <h2 data-zh="七个包，<em>封存归档。</em>">Seven packages, <em>sealed and filed.</em></h2>
+        <h2 data-zh="十四个包，<em>封存归档。</em>">Fourteen packages, <em>sealed and filed.</em></h2>
         <p data-zh="本案的清点：底片上用到的每个函数，都归属于这些证物之一。">The inventory of the case: every function used on the plate belongs to one of these exhibits.</p>
       </div>
       <div class="records">
@@ -507,13 +513,20 @@
           <h3 data-zh="本案财物。">Property of the enquiry.</h3>
           <p data-zh="每个包负责一类检验。只引入本案用得上的那几件证物。">Each package covers one class of examination. Import only the exhibits the case calls for.</p>
           <ul class="rows">
-            <li><b>01</b><strong>core</strong><span data-zh="基于 moonvec.NDArray 的 Mat、零拷贝 ROI、色彩空间、CustomFilter">Mat over moonvec.NDArray, zero-copy ROI, colour spaces, CustomFilter</span></li>
-            <li><b>02</b><strong>imgproc</strong><span data-zh="高斯、锐化卷积、形态学腐蚀/膨胀、Canny、变换、文档矫正">Gaussian, sharpen convolve, morphology erode/dilate, Canny, warp, rectification</span></li>
-            <li><b>03</b><strong>features</strong><span data-zh="FAST、ORB、SIFT、Harris、Shi-Tomasi、Hamming / L2 / FLANN 匹配">FAST, ORB, SIFT, Harris, Shi-Tomasi, Hamming / L2 / FLANN matching</span></li>
-            <li><b>04</b><strong>calib3d</strong><span data-zh="RANSAC 单应、基础矩阵、solvePnP、去畸变、立体匹配">RANSAC homography, fundamental matrix, solvePnP, undistort, stereo</span></li>
-            <li><b>05</b><strong>vision</strong><span data-zh="Lucas-Kanade 光流、卡尔曼跟踪、循线、ONNX 桥接">Lucas-Kanade flow, Kalman tracker, line following, ONNX bridge</span></li>
-            <li><b>06</b><strong>laws</strong><span data-zh="经形式化证明的像素边界、钳制与线性下标定律">Formally proved pixel bounds, clamping and linear index laws</span></li>
-            <li><b>07</b><strong>mooncv</strong><span data-zh="统一入口：一次导入即可用到全部常用算子">The umbrella import that re-exports every operator in one place</span></li>
+            <li><b>01</b><strong>core</strong><span data-zh="零拷贝 moonvec.NDArray Mat/view、色彩空间、raw、标注器、VisionGraph 与 moonknob 预设">Zero-copy moonvec.NDArray Mat/view, colour spaces, raw, annotators, VisionGraph &amp; moonknob presets</span></li>
+            <li><b>02</b><strong>imgproc</strong><span data-zh="瓦片卷积、引导/FGS/L0 保边平滑、CLAHE、形态学、Canny、变换与 Hu 矩">Tiled conv, guided/FGS/L0 smooth, CLAHE, morphology, Canny, warp &amp; Hu moments</span></li>
+            <li><b>03</b><strong>photo</strong><span data-zh="修复、NLMeans/TV/RL 去噪、HDR 色调映射、泊松克隆、抠图、色卡与 IQA">Inpainting, NLMeans/TV/RL denoise, HDR tonemap, cloning, matting, CCM &amp; IQA</span></li>
+            <li><b>04</b><strong>features</strong><span data-zh="FAST、ORB、SIFT、ASIFT、线段描述子、感知哈希与 Hamming/L2/FLANN 匹配">FAST, ORB, SIFT, ASIFT, line descriptors, image hashes &amp; Hamming/L2/FLANN match</span></li>
+            <li><b>05</b><strong>calib3d</strong><span data-zh="六类镜头、USAC、单应/本质/基础矩阵、solvePnP、手眼、ECC 与立体视差">6 camera models, USAC, H/E/F matrices, solvePnP, hand-eye, ECC &amp; stereo</span></li>
+            <li><b>06</b><strong>recon</strong><span data-zh="点云、TSDF、Linemod、6-DoF Kabsch ICP、增量 SfM、结构光与线激光">PointCloud, TSDF, Linemod, 6-DoF Kabsch ICP, SfM, phase unwrap &amp; laser profiler</span></li>
+            <li><b>07</b><strong>stitch</strong><span data-zh="全景与扫描双模、十投影、图割/DP 接缝与多频段融合">Panorama/scans, 10 warpers, graph-cut/DP seams &amp; multi-band blending</span></li>
+            <li><b>08</b><strong>detect</strong><span data-zh="NMS/NMM、COCO/YOLO/VOC、级联、GF(256) RS 纠错、条码/ArUco、人脸与 OCR">NMS/NMM, COCO/YOLO/VOC, cascade, GF(256) RS decode, barcode/ArUco, face &amp; OCR</span></li>
+            <li><b>09</b><strong>inspect</strong><span data-zh="游程 Region 布尔格、Steger 亚像素 XLD、形状匹配、卡尺与异常检测">RLE Region lattice, Steger subpixel XLD, shape match, caliper &amp; anomaly</span></li>
+            <li><b>10</b><strong>video</strong><span data-zh="帧流与 .flo、光流/MHI、背景减除、KCF/Kalman、ByteTrack 与稳像">Frame flow/.flo, optical flow/MHI, bg subtraction, trackers, ByteTrack &amp; stab</span></li>
+            <li><b>11</b><strong>aug</strong><span data-zh="多模态 Sample/Replay、AugOp、moonrand/key 增强、策略与 MixUp/CutMix">Multi-modal Sample/Replay, AugOp, moonrand/key aug, policies &amp; MixUp/CutMix</span></li>
+            <li><b>12</b><strong>vision</strong><span data-zh="PrePost letterbox、VisionModel/Classify/Embed ONNX 推理桥与瓦片超分">PrePost letterbox, VisionModel/Classify/Embed ONNX bridge &amp; tiled superres</span></li>
+            <li><b>13</b><strong>laws</strong><span data-zh="24 条 Z3 moon prove 定理锁定边界、ROI、积分图、游程、RLE 与事件流不变量">24 Z3 moon prove theorems for bounds, ROI, integral, RLE &amp; event-stream laws</span></li>
+            <li><b>14</b><strong>mooncv</strong><span data-zh="统一入口：纯 pub using 零实现逻辑门面">The umbrella import re-exporting core operators in one place</span></li>
           </ul>
           <span class="stamp" data-zh="四个后端全部通过">4 targets cleared</span>
         </article>

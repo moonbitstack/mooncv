@@ -42,6 +42,8 @@ pub fn draw_rect(Mat, Int32, Int32, Int32, Int32, ArrayView[Double]) -> Unit rai
 
 pub fn flip(Mat, horiz? : Bool, vert? : Bool) -> Mat raise Refused
 
+pub fn hconcat(ArrayView[Mat]) -> Mat raise Refused
+
 pub fn i420_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
 pub fn in_range(Mat, ArrayView[Double], ArrayView[Double]) -> Mat raise Refused
@@ -68,6 +70,8 @@ pub fn polar_to_cart(Mat, Mat) -> (Mat, Mat) raise Refused
 
 pub fn posterize(Mat, Int32) -> Mat raise Refused
 
+pub fn rotate_90(Mat, k? : Int32) -> Mat raise Refused
+
 pub fn solarize(Mat, thresh? : Double) -> Mat raise Refused
 
 pub fn split(Mat) -> Array[Mat] raise Refused
@@ -77,6 +81,8 @@ pub fn sub_mat(Mat, Mat) -> Mat raise Refused
 pub fn sum_elems(Mat) -> Double
 
 pub fn transpose(Mat) -> Mat raise Refused
+
+pub fn vconcat(ArrayView[Mat]) -> Mat raise Refused
 
 pub fn yuyv_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
@@ -99,6 +105,14 @@ pub(all) struct AsiftConfig {
   base_rot_deg : Double
 }
 pub fn AsiftConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn AsiftConfig::resolve(config? : Self, num_tilts? : Int32, tilt_step? : Double, base_rot_deg? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
+
+pub struct BlurAnnotator {
+  radius : Int32
+}
+pub fn BlurAnnotator::new(radius? : Int32) -> Self
+pub impl Annotator for BlurAnnotator
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Bm3dConfig {
@@ -108,6 +122,8 @@ pub(all) struct Bm3dConfig {
   max_matches : Int32
 }
 pub fn Bm3dConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn Bm3dConfig::resolve(config? : Self, sigma? : Double, patch_size? : Int32, search_window? : Int32, max_matches? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) enum BorderKind {
@@ -133,6 +149,8 @@ pub(all) struct ByteTrackConfig {
   track_buffer : Int32
 }
 pub fn ByteTrackConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn ByteTrackConfig::resolve(config? : Self, high_thresh? : Double, low_thresh? : Double, match_thresh? : Double, track_buffer? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ClaheConfig {
@@ -166,6 +184,13 @@ pub(all) enum ColormapKind {
   Turbo
 }
 
+pub struct CornerAnnotator {
+  color : Array[Double]
+  tick : Int32
+}
+pub fn CornerAnnotator::new(color? : Array[Double], tick? : Int32) -> Self
+pub impl Annotator for CornerAnnotator
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Depth {
   U8
@@ -192,11 +217,31 @@ pub(all) struct DetBox {
 pub fn DetBox::new(Double, Double, Double, Double, score? : Double, class_id? : Int32, tracker_id? : Int32) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) struct EventConfig {
+  decay_tau_us : Double
+  refractory_us : Int32
+  hot_pixel_rate : Double
+  bins : Int32
+}
+pub fn EventConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn EventConfig::resolve(config? : Self, decay_tau_us? : Double, refractory_us? : Int32, hot_pixel_rate? : Double, bins? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
+
+pub struct HaloAnnotator {
+  color : Array[Double]
+  alpha : Double
+}
+pub fn HaloAnnotator::new(color? : Array[Double], alpha? : Double) -> Self
+pub impl Annotator for HaloAnnotator
+
+#derive(Eq, @debug.Debug)
 pub(all) struct L0SmoothConfig {
   lambda : Double
   kappa : Double
 }
 pub fn L0SmoothConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn L0SmoothConfig::resolve(config? : Self, lambda? : Double, kappa? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 pub struct LineZone {
   ax : Double
@@ -219,7 +264,6 @@ pub fn Lut3d::identity(Int32) -> Self raise Refused
 
 pub struct Mat {
   array : @moonvec.NDArray
-  buf : Array[Double]
   rows : Int32
   cols : Int32
   channels : Int32
@@ -248,12 +292,31 @@ pub(all) struct OrbConfig {
   fast_thresh : Double
 }
 pub fn OrbConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn OrbConfig::resolve(config? : Self, max_features? : Int32, scale_factor? : Double, levels? : Int32, fast_thresh? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 pub struct PixelateAnnotator {
   block : Int32
 }
 pub fn PixelateAnnotator::new(block? : Int32) -> Self
 pub impl Annotator for PixelateAnnotator
+
+pub struct PolyZone {
+  vertices : Array[(Double, Double)]
+}
+pub fn PolyZone::new(Array[(Double, Double)]) -> Self
+pub fn PolyZone::trigger(Self, ArrayView[DetBox]) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PromptConfig {
+  mask_thresh : Double
+  stability_offset : Double
+  stability_thresh : Double
+  max_memory : Int32
+}
+pub fn PromptConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn PromptConfig::resolve(config? : Self, mask_thresh? : Double, stability_offset? : Double, stability_thresh? : Double, max_memory? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SauvolaConfig {
@@ -262,6 +325,8 @@ pub(all) struct SauvolaConfig {
   r : Double
 }
 pub fn SauvolaConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn SauvolaConfig::resolve(config? : Self, window_size? : Int32, k? : Double, r? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SgbmConfig {
@@ -273,6 +338,8 @@ pub(all) struct SgbmConfig {
   uniqueness : Int32
 }
 pub fn SgbmConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn SgbmConfig::resolve(config? : Self, min_disp? : Int32, num_disp? : Int32, block_size? : Int32, p1_scale? : Int32, p2_scale? : Int32, uniqueness? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ShapeModelConfig {
@@ -283,6 +350,8 @@ pub(all) struct ShapeModelConfig {
   greediness : Double
 }
 pub fn ShapeModelConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn ShapeModelConfig::resolve(config? : Self, levels? : Int32, angle_start? : Double, angle_extent? : Double, min_score? : Double, greediness? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SiftConfig {
@@ -292,6 +361,8 @@ pub(all) struct SiftConfig {
   sigma : Double
 }
 pub fn SiftConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn SiftConfig::resolve(config? : Self, octave_layers? : Int32, contrast_thresh? : Double, edge_thresh? : Double, sigma? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SlicerConfig {
@@ -301,6 +372,8 @@ pub(all) struct SlicerConfig {
   iou_thresh : Double
 }
 pub fn SlicerConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn SlicerConfig::resolve(config? : Self, slice_w? : Int32, slice_h? : Int32, overlap? : Double, iou_thresh? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
 
 pub struct StageRecorder {
   names : Array[String]
@@ -317,14 +390,26 @@ pub(all) struct StegerConfig {
   high_response : Double
 }
 pub fn StegerConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn StegerConfig::resolve(config? : Self, sigma? : Double, low_response? : Double, high_response? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ValidRegion {
+  y0 : Int32
+  x0 : Int32
+  h : Int32
+  w : Int32
+}
 
 pub struct VisionGraph {
-  stages : Array[(String, &CustomFilter)]
+  stages : Array[(String, &CustomFilter, Int32)]
 }
-pub fn VisionGraph::add(Self, String, &CustomFilter) -> Self
+pub fn VisionGraph::add(Self, String, &CustomFilter, halo? : Int32) -> Self
 pub fn VisionGraph::len(Self) -> Int32
 pub fn VisionGraph::new() -> Self
 pub fn VisionGraph::run(Self, Mat, tap? : &DebugTap) -> Mat raise Refused
+pub fn VisionGraph::total_halo(Self) -> Int32
+pub fn VisionGraph::valid_region(Self, Int32, Int32) -> ValidRegion raise Refused
 
 // Type aliases
 
@@ -339,4 +424,9 @@ pub(open) trait CustomFilter {
 
 pub(open) trait DebugTap {
   fn on_stage(Self, String, Mat) -> Unit
+}
+
+pub(open) trait TileOp {
+  fn halo(Self) -> Int32
+  fn apply_tile(Self, Mat) -> Mat raise Refused
 }

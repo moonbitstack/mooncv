@@ -1,8 +1,8 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-// Strided 9-depth `Mat` backed by `@moonvec.NDArray`, 6-mode `BorderKind`
-// padding, channel split/merge, flips/transposes, and `CustomFilter`.
+// Zero-copy strided 9-depth `Mat` backed directly by `@moonvec.NDArray`,
+// 6-mode `BorderKind` coordinate mapping, and `CustomFilter`.
 
 ///|
 /// Structured error raised by computer vision operations on invalid inputs.
@@ -113,10 +113,9 @@ pub(open) trait CustomFilter {
 }
 
 ///|
-/// Row-major image container backed by `@moonvec.NDArray` with zero-copy ROI views.
+/// Row-major image container backed directly by `@moonvec.NDArray` with zero-copy ROI views.
 pub struct Mat {
   array : @moonvec.NDArray
-  buf : Array[Double]
   rows : Int32
   cols : Int32
   channels : Int32
@@ -143,7 +142,6 @@ pub fn Mat::zeros(
   }
   {
     array,
-    buf,
     rows,
     cols,
     channels,
@@ -169,13 +167,11 @@ pub fn Mat::from_doubles(
   if data.length() != want {
     raise Shape("expected \{want} elements, got \{data.length()}")
   }
-  let buf = data.copy()
-  let array = @moonvec.from_doubles(buf, [rows, cols, channels]) catch {
+  let array = @moonvec.from_doubles(data, [rows, cols, channels]) catch {
     _ => raise Runtime("moonvec::from_doubles failed")
   }
   {
     array,
-    buf,
     rows,
     cols,
     channels,
@@ -186,7 +182,7 @@ pub fn Mat::from_doubles(
 }
 
 ///|
-/// Wraps a 2D or 3D `@moonvec.NDArray` as a `Mat`.
+/// Wraps a 2D or 3D `@moonvec.NDArray` as a zero-copy `Mat`.
 pub fn Mat::from_ndarray(
   arr : @moonvec.NDArray,
   depth~ : Depth = F64,
@@ -197,18 +193,16 @@ pub fn Mat::from_ndarray(
     3 => (sh[0], sh[1], sh[2])
     _ => raise Shape("NDArray must have 2 or 3 dims")
   }
-  let buf = arr.to_doubles() catch {
-    _ => raise Runtime("NDArray::to_doubles failed")
-  }
+  let st = arr.strides()
+  let row_stride = if st.length() >= 1 { st[0] } else { c * ch }
   {
     array: arr,
-    buf,
     rows: r,
     cols: c,
     channels: ch,
     depth,
-    offset: 0,
-    row_stride: c * ch,
+    offset: arr.offset(),
+    row_stride,
   }
 }
 
@@ -216,8 +210,9 @@ pub fn Mat::from_ndarray(
 /// Returns a contiguous row-major copy of pixel values as `Array[Double]`.
 pub fn Mat::to_doubles(self : Mat) -> Array[Double] {
   if self.offset == 0 && self.row_stride == self.cols * self.channels {
-    return self.buf.copy()
+    return self.array.to_doubles() catch { _ => [] }
   }
+  let buf = self.array.buffer()
   let out : Array[Double] = []
   let r_len = self.rows.to_int()
   let c_len = self.cols.to_int()
@@ -229,7 +224,8 @@ pub fn Mat::to_doubles(self : Mat) -> Array[Double] {
     for x = 0; x < c_len; x = x + 1 {
       let pix = row_base + x * ch_len
       for c = 0; c < ch_len; c = c + 1 {
-        out.push(self.buf[pix + c])
+        let v = buf.read(pix + c) catch { _ => @moonvec.Number::Real(0.0) }
+        out.push(v.to_double())
       }
     }
   }
@@ -248,7 +244,7 @@ pub fn Mat::to_ndarray(self : Mat) -> @moonvec.NDArray raise Refused {
 }
 
 ///|
-/// Reads pixel value at `(y, x, c)`.
+/// Reads pixel value at `(y, x, c)` directly from the backing `@moonvec.NDArray`.
 pub fn Mat::at(
   self : Mat,
   y : Int32,
@@ -269,11 +265,14 @@ pub fn Mat::at(
     y.to_int() * self.row_stride.to_int() +
     x.to_int() * self.channels.to_int() +
     c.to_int()
-  self.buf[idx]
+  let v = self.array.buffer().read(idx) catch {
+      _ => raise Bounds("buffer index \{idx} out of bounds")
+    }
+  v.to_double()
 }
 
 ///|
-/// Writes pixel value `v` at `(y, x, c)`.
+/// Writes pixel value `v` at `(y, x, c)` directly into the backing `@moonvec.NDArray`.
 pub fn Mat::set(
   self : Mat,
   y : Int32,
@@ -293,35 +292,10 @@ pub fn Mat::set(
     y.to_int() * self.row_stride.to_int() +
     x.to_int() * self.channels.to_int() +
     c.to_int()
-  self.buf[idx] = v
-}
-
-///|
-/// Returns a zero-copy strided region-of-interest view inside `self`.
-pub fn Mat::roi(
-  self : Mat,
-  y : Int32,
-  x : Int32,
-  h : Int32,
-  w : Int32,
-) -> Mat raise Refused {
-  if y < 0 ||
-    x < 0 ||
-    h <= 0 ||
-    w <= 0 ||
-    y + h > self.rows ||
-    x + w > self.cols {
-    raise Bounds("ROI (\{y}, \{x}, \{h}, \{w}) out of bounds")
-  }
-  {
-    array: self.array,
-    buf: self.buf,
-    rows: h,
-    cols: w,
-    channels: self.channels,
-    depth: self.depth,
-    offset: self.offset + y * self.row_stride + x * self.channels,
-    row_stride: self.row_stride,
+  let buf = self.array.buffer()
+  let num = @moonvec.Number::Real(v).cast(buf.dtype())
+  buf.write(idx, num) catch {
+    _ => raise Bounds("buffer index \{idx} out of bounds")
   }
 }
 
@@ -436,116 +410,4 @@ pub fn Mat::pixel_color(
   } else {
     raise Channel("unsupported channel count \{self.channels}")
   }
-}
-
-///|
-/// Pads `src` on all four sides using any `BorderKind`.
-pub fn copy_border(
-  src : Mat,
-  top : Int32,
-  bottom : Int32,
-  left : Int32,
-  right : Int32,
-  kind~ : BorderKind = Reflect101,
-  value~ : Double = 0.0,
-) -> Mat raise Refused {
-  if top < 0 || bottom < 0 || left < 0 || right < 0 {
-    raise Shape("copy_border requires non-negative padding widths")
-  }
-  let oh = src.rows + top + bottom
-  let ow = src.cols + left + right
-  let out = Mat::zeros(oh, ow, channels=src.channels, depth=src.depth)
-  let ch = src.channels.to_int()
-  for y in 0..<oh.to_int() {
-    let sy = border_index(y - top.to_int(), src.rows, kind)
-    for x in 0..<ow.to_int() {
-      let sx = border_index(x - left.to_int(), src.cols, kind)
-      for c in 0..<ch {
-        let v = if sy < 0 || sx < 0 { value } else { src.at(sy, sx, c~) }
-        out.set(y, x, v, c~)
-      }
-    }
-  }
-  out
-}
-
-///|
-/// Splits a multi-channel `Mat` into single-channel planes.
-pub fn split(src : Mat) -> Array[Mat] raise Refused {
-  let planes : Array[Mat] = []
-  let h = src.rows.to_int()
-  let w = src.cols.to_int()
-  for c in 0..<src.channels.to_int() {
-    let p = Mat::zeros(h, w, channels=1, depth=src.depth)
-    for y in 0..<h {
-      for x in 0..<w {
-        p.set(y, x, src.at(y, x, c~), c=0)
-      }
-    }
-    planes.push(p)
-  }
-  planes
-}
-
-///|
-/// Merges single-channel equal-size planes into a multi-channel `Mat`.
-pub fn merge(planes : ArrayView[Mat]) -> Mat raise Refused {
-  if planes.is_empty() {
-    raise Shape("merge requires at least one channel plane")
-  }
-  let h = planes[0].rows
-  let w = planes[0].cols
-  let ch = planes.length()
-  let out = Mat::zeros(h, w, channels=ch, depth=planes[0].depth)
-  for c in 0..<ch {
-    if planes[c].rows != h || planes[c].cols != w {
-      raise Shape("merge requires equal-size channel planes")
-    }
-    for y in 0..<h.to_int() {
-      for x in 0..<w.to_int() {
-        out.set(y, x, planes[c].at(y, x, c=0), c~)
-      }
-    }
-  }
-  out
-}
-
-///|
-/// Flips `src` horizontally (`horiz = true`) and/or vertically (`vert = true`).
-pub fn flip(
-  src : Mat,
-  horiz~ : Bool = true,
-  vert~ : Bool = false,
-) -> Mat raise Refused {
-  let h = src.rows.to_int()
-  let w = src.cols.to_int()
-  let ch = src.channels.to_int()
-  let out = Mat::zeros(h, w, channels=ch, depth=src.depth)
-  for y in 0..<h {
-    let sy = if vert { h - 1 - y } else { y }
-    for x in 0..<w {
-      let sx = if horiz { w - 1 - x } else { x }
-      for c in 0..<ch {
-        out.set(y, x, src.at(sy, sx, c~), c~)
-      }
-    }
-  }
-  out
-}
-
-///|
-/// Transposes image spatial axes `[h, w, c] -> [w, h, c]`.
-pub fn transpose(src : Mat) -> Mat raise Refused {
-  let h = src.rows.to_int()
-  let w = src.cols.to_int()
-  let ch = src.channels.to_int()
-  let out = Mat::zeros(w, h, channels=ch, depth=src.depth)
-  for y in 0..<h {
-    for x in 0..<w {
-      for c in 0..<ch {
-        out.set(x, y, src.at(y, x, c~), c~)
-      }
-    }
-  }
-  out
 }

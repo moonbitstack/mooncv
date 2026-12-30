@@ -2,6 +2,12 @@
 package "moonbitstack/mooncv/laws"
 
 // Values
+pub fn batch_pixel_offset_safe(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn batch_plane_offset_safe(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn camera_center_involution(Int32) -> Int32
+
 pub fn chord_len_pos(Int32, Int32) -> Int32
 
 pub fn chords_disjoint_ordered(Int32, Int32, Int32, Int32) -> Bool
@@ -11,6 +17,10 @@ pub fn clamp_coord(Int32, Int32) -> Int32
 pub fn clamp_u8_val(Int32) -> Int32
 
 pub fn demorgan_region_bit(Int32, Int32) -> Bool
+
+pub fn event_bin_in_bounds(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn event_window_disjoint(Int32, Int32, Int32) -> Bool
 
 pub fn integral_rect_nonneg(Int32, Int32, Int32, Int32) -> Int32
 
@@ -31,6 +41,10 @@ pub fn reflect_coord(Int32, Int32) -> Int32
 pub fn reflect_edge_coord(Int32, Int32) -> Int32
 
 pub fn region_xor_self_zero(Int32) -> Int32
+
+pub fn rle_area_conserved(Int32, Int32) -> Bool
+
+pub fn rle_two_run_total(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn roi_nested_safe(Int32, Int32, Int32, Int32, Int32) -> Bool
 

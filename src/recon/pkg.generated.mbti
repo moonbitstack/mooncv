@@ -26,6 +26,7 @@ pub fn unwrap_phase_1d(ArrayView[Double]) -> Array[Double]
 // Types and methods
 #derive(Eq, @debug.Debug)
 pub(all) struct IcpResult {
+  rotation : Array[Double]
   translation : Point3d
   rmse : Double
   iterations : Int32

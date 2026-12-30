@@ -21,6 +21,8 @@ pub fn ecc_score(@core.Mat, @core.Mat) -> Double raise @core.Refused
 
 pub fn filter_speckles(@core.Mat, max_diff? : Double, min_neighbors? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn find_essential_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f], CameraIntrinsics) -> Array[Double] raise @core.Refused
+
 pub fn find_fundamental_mat(Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> Array[Double] raise @core.Refused
 
 pub fn find_homography(Array[@imgproc.Point2f], Array[@imgproc.Point2f], ransac_thresh? : Double, max_iters? : Int32) -> (Array[Double], Array[Bool]) raise @core.Refused

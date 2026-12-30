@@ -94,7 +94,7 @@ pub fn boxes_to_coco_json(
 pub fn boxes_from_coco_json(
   json_text : String,
 ) -> Array[@core.DetBox] raise @core.Refused {
-  let doc = @moonjson.loads(json_text, @moonjson.strict) catch {
+  let doc = @moonjson.loads(json_text, flavor=@moonjson.strict) catch {
     e => raise @core.Runtime("invalid COCO JSON: \{@debug.to_string(e)}")
   }
   let anns = match @moonjson.get_array(doc, "annotations") {
@@ -122,7 +122,7 @@ pub fn boxes_from_coco_json(
 fn parse_xml_double(s : String) -> Double raise @core.Refused {
   let t = s.trim().to_owned()
   @moonjson.as_double(
-    @moonjson.loads(t, @moonjson.strict) catch {
+    @moonjson.loads(t, flavor=@moonjson.strict) catch {
       _ => raise @core.Shape("invalid numeric coordinate in VOC XML: \{t}")
     },
   ).unwrap_or_else(() => 0.0)

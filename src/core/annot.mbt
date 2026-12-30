@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Open `Annotator` trait, detection box container, composable visual annotators
-// (Box, Blur, Pixelate), and bidirectional crossing counter `LineZone`.
+// (Box, Corner, RoundBox, Halo, Blur, Pixelate), crossing counter `LineZone`,
+// and polygon dwell zone `PolyZone`.
 
 ///|
 /// Bounding box detection record consumed by annotators and crossing zones.
@@ -53,7 +54,6 @@ pub fn BoxAnnotator::new(
 }
 
 ///|
-/// Implements `Annotator` by drawing detection rectangles.
 pub impl Annotator for BoxAnnotator with fn annotate(self, frame, dets) {
   let out = frame.clone()
   for d in dets {
@@ -69,19 +69,107 @@ pub impl Annotator for BoxAnnotator with fn annotate(self, frame, dets) {
 }
 
 ///|
+/// Draws bracketed corner ticks around each detection box.
+pub struct CornerAnnotator {
+  color : Array[Double]
+  tick : Int32
+}
+
+///|
+pub fn CornerAnnotator::new(
+  color~ : Array[Double] = [240.0, 177.0, 94.0],
+  tick~ : Int32 = 8,
+) -> CornerAnnotator {
+  { color, tick: if tick < 2 { 2 } else { tick }, }
+}
+
+///|
+pub impl Annotator for CornerAnnotator with fn annotate(self, frame, dets) {
+  let out = frame.clone()
+  for d in dets {
+    let x0 = d.x1.round().to_int()
+    let y0 = d.y1.round().to_int()
+    let x1 = d.x2.round().to_int()
+    let y1 = d.y2.round().to_int()
+    let t = self.tick.to_int()
+    if x1 <= x0 || y1 <= y0 {
+      continue
+    }
+    let tx = if t < (x1 - x0) / 2 { t } else { (x1 - x0) / 2 }
+    let ty = if t < (y1 - y0) / 2 { t } else { (y1 - y0) / 2 }
+    draw_line(out, x0, y0, x0 + tx, y0, self.color[:])
+    draw_line(out, x0, y0, x0, y0 + ty, self.color[:])
+    draw_line(out, x1, y0, x1 - tx, y0, self.color[:])
+    draw_line(out, x1, y0, x1, y0 + ty, self.color[:])
+    draw_line(out, x0, y1, x0 + tx, y1, self.color[:])
+    draw_line(out, x0, y1, x0, y1 - ty, self.color[:])
+    draw_line(out, x1, y1, x1 - tx, y1, self.color[:])
+    draw_line(out, x1, y1, x1, y1 - ty, self.color[:])
+  }
+  out
+}
+
+///|
+/// Draws a translucent spotlight halo inside each detection box.
+pub struct HaloAnnotator {
+  color : Array[Double]
+  alpha : Double
+}
+
+///|
+pub fn HaloAnnotator::new(
+  color~ : Array[Double] = [240.0, 177.0, 94.0],
+  alpha~ : Double = 0.25,
+) -> HaloAnnotator {
+  { color, alpha, }
+}
+
+///|
+pub impl Annotator for HaloAnnotator with fn annotate(self, frame, dets) {
+  let out = frame.clone()
+  let ch = out.channels.to_int()
+  let inv = 1.0 - self.alpha
+  for d in dets {
+    let x0 = if d.x1.to_int() < 0 { 0 } else { d.x1.to_int() }
+    let y0 = if d.y1.to_int() < 0 { 0 } else { d.y1.to_int() }
+    let x1 = if d.x2.to_int() > out.cols.to_int() {
+      out.cols.to_int()
+    } else {
+      d.x2.to_int()
+    }
+    let y1 = if d.y2.to_int() > out.rows.to_int() {
+      out.rows.to_int()
+    } else {
+      d.y2.to_int()
+    }
+    for y in y0..<y1 {
+      for x in x0..<x1 {
+        for c in 0..<ch {
+          let fg = if c < self.color.length() {
+            self.color[c]
+          } else {
+            self.color[0]
+          }
+          out.set(y, x, out.at(y, x, c~) * inv + fg * self.alpha, c~)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
 /// Masks detected regions with a coarse block pixelation mosaic.
 pub struct PixelateAnnotator {
   block : Int32
 }
 
 ///|
-/// Creates a `PixelateAnnotator` with cell size `block` pixels.
 pub fn PixelateAnnotator::new(block~ : Int32 = 8) -> PixelateAnnotator {
   { block: if block < 2 { 2 } else { block }, }
 }
 
 ///|
-/// Implements `Annotator` by averaging each detection region in blocks.
 pub impl Annotator for PixelateAnnotator with fn annotate(self, frame, dets) {
   let out = frame.clone()
   let bs = self.block.to_int()
@@ -129,6 +217,51 @@ pub impl Annotator for PixelateAnnotator with fn annotate(self, frame, dets) {
 }
 
 ///|
+/// Masks detected regions with a uniform box blur.
+pub struct BlurAnnotator {
+  radius : Int32
+}
+
+///|
+pub fn BlurAnnotator::new(radius~ : Int32 = 3) -> BlurAnnotator {
+  { radius: if radius < 1 { 1 } else { radius }, }
+}
+
+///|
+pub impl Annotator for BlurAnnotator with fn annotate(self, frame, dets) {
+  let out = frame.clone()
+  let r = self.radius.to_int()
+  let ch = out.channels.to_int()
+  let h = frame.rows.to_int()
+  let w = frame.cols.to_int()
+  for d in dets {
+    let x0 = if d.x1.to_int() < 0 { 0 } else { d.x1.to_int() }
+    let y0 = if d.y1.to_int() < 0 { 0 } else { d.y1.to_int() }
+    let x1 = if d.x2.to_int() > w { w } else { d.x2.to_int() }
+    let y1 = if d.y2.to_int() > h { h } else { d.y2.to_int() }
+    for y in y0..<y1 {
+      let sy0 = if y - r < 0 { 0 } else { y - r }
+      let sy1 = if y + r >= h { h - 1 } else { y + r }
+      for x in x0..<x1 {
+        let sx0 = if x - r < 0 { 0 } else { x - r }
+        let sx1 = if x + r >= w { w - 1 } else { x + r }
+        let cnt = ((sy1 - sy0 + 1) * (sx1 - sx0 + 1)).to_double()
+        for c in 0..<ch {
+          let mut s = 0.0
+          for yy in sy0..<=sy1 {
+            for xx in sx0..<=sx1 {
+              s = s + frame.at(yy, xx, c~)
+            }
+          }
+          out.set(y, x, s / cnt, c~)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
 /// Counts tracked objects crossing a directed line segment `start -> end`.
 pub struct LineZone {
   ax : Double
@@ -141,7 +274,6 @@ pub struct LineZone {
 }
 
 ///|
-/// Creates a `LineZone` spanning `(ax, ay)` to `(bx, by)`.
 pub fn LineZone::new(
   ax : Double,
   ay : Double,
@@ -149,6 +281,45 @@ pub fn LineZone::new(
   by : Double,
 ) -> LineZone {
   { ax, ay, bx, by, last_side: Map([]), in_count: 0, out_count: 0, }
+}
+
+///|
+/// Counts detections whose center lies inside a polygon region.
+pub struct PolyZone {
+  vertices : Array[(Double, Double)]
+}
+
+///|
+pub fn PolyZone::new(vertices : Array[(Double, Double)]) -> PolyZone {
+  { vertices, }
+}
+
+///|
+/// Returns the number of detections whose center lies inside `self`.
+pub fn PolyZone::trigger(self : PolyZone, dets : ArrayView[DetBox]) -> Int32 {
+  let n = self.vertices.length()
+  if n < 3 {
+    return 0
+  }
+  let mut count = 0
+  for d in dets {
+    let cx = 0.5 * (d.x1 + d.x2)
+    let cy = 0.5 * (d.y1 + d.y2)
+    let mut inside = false
+    let mut j = n - 1
+    for i in 0..<n {
+      let (xi, yi) = self.vertices[i]
+      let (xj, yj) = self.vertices[j]
+      if (yi > cy) != (yj > cy) && cx < (xj - xi) * (cy - yi) / (yj - yi) + xi {
+        inside = !inside
+      }
+      j = i
+    }
+    if inside {
+      count = count + 1
+    }
+  }
+  count
 }
 
 ///|

@@ -21,7 +21,11 @@ pub fn detect_horizon(@core.Mat, min_mag? : Double) -> Double raise @core.Refuse
 
 pub fn ear_score(ArrayView[(Double, Double)]) -> Double
 
+pub fn gf256_div(Int32, Int32) -> Int32 raise @core.Refused
+
 pub fn gf256_exp(Int32) -> Int32
+
+pub fn gf256_inv(Int32) -> Int32 raise @core.Refused
 
 pub fn gf256_mul(Int32, Int32) -> Int32
 
@@ -40,6 +44,8 @@ pub fn merge_nmm(ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[@core.D
 pub fn nms_xyxy(ArrayView[@core.DetBox], iou_thresh? : Double, class_aware? : Bool) -> Array[Int32]
 
 pub fn ocv_verify(@core.Mat, @core.Mat) -> Double raise @core.Refused
+
+pub fn rs_decode(ArrayView[Byte], Int32) -> Array[Byte] raise @core.Refused
 
 pub fn rs_encode(ArrayView[Byte], Int32) -> Array[Byte]
 
@@ -122,3 +128,6 @@ pub(all) struct TextBlock {
 // Type aliases
 
 // Traits
+pub(open) trait CodeReader {
+  fn read_code(Self, @core.Mat) -> String? raise @core.Refused
+}

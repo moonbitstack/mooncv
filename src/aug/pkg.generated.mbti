@@ -3,11 +3,15 @@ package "moonbitstack/mooncv/aug"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/mooncv/core",
+  "moonbitstack/moonrand/key",
 }
 
 // Values
 pub fn add_gaussian_noise(@core.Mat, Double, BytesView) -> @core.Mat raise @core.Refused
+
+pub fn add_gaussian_noise_key(@core.Mat, Double, @key.Key) -> @core.Mat raise @core.Refused
 
 pub fn aug_mix(@core.Mat, width? : Int32, depth? : Int32, BytesView) -> @core.Mat raise @core.Refused
 
@@ -58,6 +62,7 @@ pub(all) struct Replay {
   crop : (Int32, Int32, Int32, Int32)?
 }
 pub fn Replay::identity() -> Self
+pub fn Replay::to_json(Self) -> @json.Json
 
 pub(all) struct Sample {
   image : @core.Mat
@@ -70,3 +75,6 @@ pub fn Sample::new(@core.Mat, mask? : @core.Mat, boxes? : Array[@core.DetBox], k
 // Type aliases
 
 // Traits
+pub(open) trait AugOp {
+  fn apply_sample(Self, Sample, @key.Key) -> (Sample, Replay) raise @core.Refused
+}

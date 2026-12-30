@@ -24,6 +24,8 @@ pub fn calc_hist(@core.Mat, bins? : Int32) -> Array[Int32] raise @core.Refused
 
 pub fn canny(@core.Mat, Double, Double) -> @core.Mat raise @core.Refused
 
+pub fn clahe(@core.Mat, config? : @core.ClaheConfig) -> @core.Mat raise @core.Refused
+
 pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
 
 pub fn delaunay_2d(Array[Point2f]) -> Array[Tri2d]
@@ -33,6 +35,8 @@ pub fn dist_transform_l2(@core.Mat) -> @core.Mat raise @core.Refused
 pub fn emd_1d(ArrayView[Double], ArrayView[Double]) -> Double
 
 pub fn equalize_hist(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn fgs_smooth(@core.Mat, lambda? : Double, sigma_color? : Double, iters? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn find_contours(@core.Mat) -> Array[Array[Point2i]] raise @core.Refused
 
@@ -44,9 +48,13 @@ pub fn gaussian_kernel(Int32, Double) -> @core.Mat raise @core.Refused
 
 pub fn grab_cut(@core.Mat, @core.Mat, sigma? : Double, lambda? : Double) -> @core.Mat raise @core.Refused
 
+pub fn guided_filter(@core.Mat, @core.Mat, radius? : Int32, eps? : Double) -> @core.Mat raise @core.Refused
+
 pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
 pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -> Array[(Double, Double, Int32)] raise @core.Refused
+
+pub fn hu_moments(ImageMoments) -> FixedArray[Double]
 
 pub fn in_circumcircle(Point2f, Point2f, Point2f, Point2f) -> Bool
 
@@ -56,7 +64,13 @@ pub fn integral_image(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn integral_tilted(@core.Mat) -> @core.Mat raise @core.Refused
 
+pub fn l0_smooth(@core.Mat, config? : @core.L0SmoothConfig, max_iters? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn laplacian(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn match_hist(@core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn match_shapes(ImageMoments, ImageMoments) -> Double
 
 pub fn match_template(@core.Mat, @core.Mat, method_? : MatchMethod) -> @core.Mat raise @core.Refused
 
@@ -64,11 +78,15 @@ pub fn median_blur(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn min_area_rect(Array[Point2i]) -> (Point2f, Double, Double, Double)
 
+pub fn moments(@core.Mat, binary? : Bool) -> ImageMoments raise @core.Refused
+
 pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn niblack_threshold(@core.Mat, radius? : Int32, k? : Double) -> @core.Mat raise @core.Refused
 
 pub fn order_quad_points(Array[Point2f]) -> Array[Point2f] raise @core.Refused
+
+pub fn point_in_poly(ArrayView[Point2f], Double, Double) -> Bool
 
 pub fn random_walker(@core.Mat, @core.Mat, beta? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
 
@@ -97,6 +115,27 @@ pub fn warp_perspective(@core.Mat, Array[Double], Int32, Int32, interp? : Interp
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ImageMoments {
+  m00 : Double
+  m10 : Double
+  m01 : Double
+  mu20 : Double
+  mu11 : Double
+  mu02 : Double
+  mu30 : Double
+  mu21 : Double
+  mu12 : Double
+  mu03 : Double
+  nu20 : Double
+  nu11 : Double
+  nu02 : Double
+  nu30 : Double
+  nu21 : Double
+  nu12 : Double
+  nu03 : Double
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Interp {
   Nearest

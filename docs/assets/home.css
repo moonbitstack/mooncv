@@ -125,6 +125,12 @@ button.op:hover{border-color:var(--line);color:var(--gas-lt)}
 button.op.on{background:linear-gradient(160deg,#f4ebd8,#e5d2ad);color:var(--ink);border-color:var(--line);font-weight:700}
 .op i{font-style:normal;font-family:var(--book);font-weight:600;font-size:9px;letter-spacing:.1em;opacity:.85;white-space:nowrap;text-transform:uppercase}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.seg.seg-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stage[data-spectrum="red"] canvas#stage-canvas{filter:sepia(1) hue-rotate(-52deg) saturate(4.2) brightness(.72) contrast(1.25)}
+.stage[data-spectrum="uv"] canvas#stage-canvas{filter:invert(.12) sepia(.9) hue-rotate(218deg) saturate(4.8) brightness(.9) contrast(1.38)}
+.stage[data-spectrum="red"]::after,.stage[data-spectrum="uv"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen}
+.stage[data-spectrum="red"]::after{background:radial-gradient(circle at 50% 50%,rgba(220,38,38,.28),rgba(90,10,10,.52))}
+.stage[data-spectrum="uv"]::after{background:radial-gradient(circle at 50% 50%,rgba(124,58,237,.32),rgba(30,10,80,.48))}
 .seg-btn{font-family:var(--book);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 6px;border:1px solid var(--line-soft);background:var(--ghost-bg);color:var(--nav-fg);cursor:pointer;border-radius:0}
 .seg-btn:hover{border-color:var(--line);color:var(--gas-lt)}
 .seg-btn.on{background:var(--gas);border-color:var(--gas);color:var(--hud-fg)}

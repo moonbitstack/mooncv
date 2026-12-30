@@ -687,6 +687,12 @@ function bindDesk() {
       ensureProbe();
     });
   });
+  document.querySelectorAll("#lamp-seg .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stage.dataset.spectrum = btn.dataset.spectrum;
+      document.querySelectorAll("#lamp-seg .seg-btn").forEach(b => b.classList.toggle("on", b === btn));
+    });
+  });
   document.addEventListener("mooncv:lang", () => {
     syncLabels();
     if (lastProbe) renderMicroscope(lastProbe);
