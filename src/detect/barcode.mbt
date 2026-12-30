@@ -220,3 +220,45 @@ pub fn match_marker_rot(
   }
   (best_rot, best_dist)
 }
+
+///|
+/// Alias for ISO/IEC 15415 / 15416 quality grade letter.
+pub type GradeLetter = CodeGrade
+
+///|
+/// Evaluates ISO/IEC 15416 multi-scanline print quality by averaging per-line
+/// symbol contrast, minimum reflectance, modulation, and edge contrast, then
+/// assigning the corresponding overall letter grade.
+pub fn grade_iso(scanlines : ArrayView[ArrayView[Double]]) -> GradeReport {
+  if scanlines.is_empty() {
+    return grade_code([])
+  }
+  let mut sum_sc = 0.0
+  let mut sum_min = 0.0
+  let mut sum_mod = 0.0
+  let mut sum_ec = 0.0
+  let mut sum_score = 0.0
+  for line in scanlines {
+    let r = grade_code(line)
+    sum_sc = sum_sc + r.symbol_contrast
+    sum_min = sum_min + r.min_reflectance
+    sum_mod = sum_mod + r.modulation
+    sum_ec = sum_ec + r.edge_contrast
+    let s = match r.overall {
+      A => 4.0
+      B => 3.0
+      C => 2.0
+      D => 1.0
+      F => 0.0
+    }
+    sum_score = sum_score + s
+  }
+  let inv = 1.0 / scanlines.length().to_double()
+  {
+    symbol_contrast: sum_sc * inv,
+    min_reflectance: sum_min * inv,
+    modulation: sum_mod * inv,
+    edge_contrast: sum_ec * inv,
+    overall: score_to_grade(sum_score * inv),
+  }
+}

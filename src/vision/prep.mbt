@@ -235,3 +235,81 @@ pub fn PrePostSpec::preprocess(
   }
   (buf, meta)
 }
+
+///|
+/// Converts a flat `NHWC` tensor buffer `[h * w * c]` to `NCHW` `[c * h * w]`.
+pub fn nhwc_to_nchw(
+  data : ArrayView[Double],
+  h : Int32,
+  w : Int32,
+  c : Int32,
+) -> Array[Double] {
+  let hi = h.to_int()
+  let wi = w.to_int()
+  let ci = c.to_int()
+  let out = Array::make(hi * wi * ci, 0.0)
+  for y in 0..<hi {
+    for x in 0..<wi {
+      for k in 0..<ci {
+        let src_i = (y * wi + x) * ci + k
+        if src_i < data.length() {
+          out[k * hi * wi + y * wi + x] = data[src_i]
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Converts a flat `NCHW` tensor buffer `[c * h * w]` to `NHWC` `[h * w * c]`.
+pub fn nchw_to_nhwc(
+  data : ArrayView[Double],
+  c : Int32,
+  h : Int32,
+  w : Int32,
+) -> Array[Double] {
+  let ci = c.to_int()
+  let hi = h.to_int()
+  let wi = w.to_int()
+  let out = Array::make(hi * wi * ci, 0.0)
+  for k in 0..<ci {
+    for y in 0..<hi {
+      for x in 0..<wi {
+        let src_i = k * hi * wi + y * wi + x
+        if src_i < data.length() {
+          out[(y * wi + x) * ci + k] = data[src_i]
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Normalizes each channel of `src` as `(pixel * scale - mean[c]) / std[c]`.
+pub fn normalize_mean_std(
+  src : @core.Mat,
+  mean : ArrayView[Double],
+  std : ArrayView[Double],
+  scale~ : Double = 1.0 / 255.0,
+) -> @core.Mat raise @core.Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let out = @core.Mat::zeros(src.rows, src.cols, channels=ch, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let m = if c < mean.length() { mean[c] } else { 0.0 }
+        let s = if c < std.length() && std[c].abs() > 1.0e-12 {
+          std[c]
+        } else {
+          1.0
+        }
+        out.set(y, x, (src.at(y, x, c~) * scale - m) / s, c~)
+      }
+    }
+  }
+  out
+}

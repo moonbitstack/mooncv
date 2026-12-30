@@ -11,9 +11,17 @@ pub fn bundle_adjust_points(ArrayView[SfmCamera], Array[Point3d], ArrayView[SfmO
 
 pub fn clean_depth(@core.Mat, radius? : Int32, sigma_depth? : Double) -> @core.Mat raise @core.Refused
 
+pub fn decode_colmap_txt(String, String, String) -> ColmapScene
+
 pub fn deflectometry_slopes(@core.Mat, @core.Mat, period_m? : Double, screen_dist_m? : Double) -> (@core.Mat, @core.Mat) raise @core.Refused
 
+pub fn encode_colmap_txt(ColmapScene) -> (String, String, String)
+
+pub fn export_splat_init_ply(ColmapScene, k_nn? : Int32, opacity? : Double) -> String
+
 pub fn icp_align(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -> IcpResult raise @core.Refused
+
+pub fn icp_align_6dof(PointCloud, PointCloud, max_iters? : Int32, tol? : Double) -> IcpResult raise @core.Refused
 
 pub fn photometric_normal(Double, Double, Double) -> (Point3d, Double)
 
@@ -25,7 +33,11 @@ pub fn splats_from_scene(ColmapScene, k_nn? : Int32, opacity? : Double) -> Array
 
 pub fn splats_to_ply_ascii(ArrayView[GaussianSplat]) -> String
 
+pub fn to_transforms_json(ColmapScene) -> String
+
 pub fn unwrap_phase_1d(ArrayView[Double]) -> Array[Double]
+
+pub fn unwrap_phase_2d(@core.Mat) -> @core.Mat raise @core.Refused
 
 // Errors
 
@@ -139,6 +151,13 @@ pub fn LinemodTemplate::create(@core.Mat, min_mag? : Double, max_features? : Int
 pub fn LinemodTemplate::match_image(Self, @core.Mat, min_mag? : Double) -> LinemodHit raise @core.Refused
 
 #derive(Eq, @debug.Debug)
+pub(all) struct PlaneFit {
+  normal : Point3d
+  d : Double
+  inliers : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Point3d {
   x : Double
   y : Double
@@ -152,9 +171,12 @@ pub struct PointCloud {
 }
 pub fn PointCloud::bounds(Self) -> (Point3d, Point3d)?
 pub fn PointCloud::centroid(Self) -> Point3d
+pub fn PointCloud::estimate_normals(Self, k? : Int32) -> Array[Point3d] raise @core.Refused
+pub fn PointCloud::fit_plane_usac(Self, dist_thresh? : Double, max_iters? : Int32) -> PlaneFit? raise @core.Refused
 pub fn PointCloud::len(Self) -> Int32
 pub fn PointCloud::new(Array[Point3d]) -> Self
 pub fn PointCloud::radius_outlier_filter(Self, Double, min_neighbors? : Int32) -> Self raise @core.Refused
+pub fn PointCloud::stat_outlier_filter(Self, k? : Int32, std_ratio? : Double) -> Self raise @core.Refused
 pub fn PointCloud::to_ply_ascii(Self) -> String
 pub fn PointCloud::to_xyz(Self) -> String
 pub fn PointCloud::voxel_downsample(Self, Double) -> Self raise @core.Refused

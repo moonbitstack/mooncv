@@ -155,3 +155,55 @@ test "GpuAugPipe fuses multiple transforms into one pass" {
   let d_out = same.to_doubles() catch { _ => [] }
   assert_true((d_in[27] - d_out[27]).abs() < 1.0e-9)
 }
+
+///|
+test "split_sample_key determinism and GpuAugPipe fused vs single warp" {
+  let root = @key.Key::new(99UL)
+  let ks1 = split_sample_key(root, 4)
+  let ks2 = split_sample_key(root, 4)
+  assert_eq(ks1.length(), 4)
+  assert_eq(ks1[2].uniform_f64(0UL), ks2[2].uniform_f64(0UL))
+  assert_true(ks1[0].uniform_f64(0UL) != ks1[1].uniform_f64(0UL))
+
+  let img = @core.Mat::zeros(10, 10, channels=1, depth=@core.F64)
+  for y in 0..<10 {
+    for x in 0..<10 {
+      img.set(y, x, (y * 12 + x * 3).to_double())
+    }
+  }
+  let batch = collate_batch([img][:])
+  let m1 = affine_matrix_2d(angle_rad=0.15, scale_x=1.05, scale_y=0.95)
+  let m2 = affine_matrix_2d(tx=0.12, ty=-0.08)
+  let pipe = GpuAugPipe::new().add_transform(m1).add_transform(m2)
+  let fused_m = pipe.fused_matrix()
+  let out_pipe = pipe.apply(
+    batch,
+    out_h=10,
+    out_w=10,
+    mode=Bilinear,
+    padding=Reflection,
+  )
+  let out_direct = batch_warp_affine(
+    batch,
+    [fused_m][:],
+    out_h=10,
+    out_w=10,
+    mode=Bilinear,
+    padding=Reflection,
+  )
+  let a = out_pipe.to_doubles() catch { _ => [] }
+  let b = out_direct.to_doubles() catch { _ => [] }
+  assert_eq(a.length(), b.length())
+  for i in 0..<a.length() {
+    assert_true((a[i] - b[i]).abs() < 1.0e-12)
+  }
+  // Determinism check
+  let out_pipe2 = pipe.apply(
+    batch,
+    out_h=10,
+    out_w=10,
+    mode=Bilinear,
+    padding=Reflection,
+  )
+  assert_eq(a, out_pipe2.to_doubles() catch { _ => [] })
+}

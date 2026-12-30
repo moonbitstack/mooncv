@@ -215,6 +215,46 @@ pub fn cvt_color(
 }
 
 ///|
+/// 256-entry 1D intensity lookup table for fast per-channel tonal remapping.
+pub struct Lut1d {
+  table : Array[Double]
+}
+
+///|
+/// Constructs an identity 256-entry 1D lookup table (`i -> i`).
+pub fn Lut1d::identity() -> Lut1d {
+  { table: Array::makei(256, fn(i) { i.to_double() }), }
+}
+
+///|
+/// Constructs a 1D LUT from a 256-entry table.
+pub fn Lut1d::from_array(table : Array[Double]) -> Lut1d raise Refused {
+  if table.length() != 256 {
+    raise Shape("Lut1d requires exactly 256 entries")
+  }
+  { table: table.copy(), }
+}
+
+///|
+/// Applies the 1D LUT to every pixel and channel of `src`.
+pub fn Lut1d::apply(self : Lut1d, src : Mat) -> Mat raise Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let out = Mat::zeros(h, w, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let idx = src.at(y, x, c~).round().to_int()
+        let ci = if idx < 0 { 0 } else if idx > 255 { 255 } else { idx }
+        out.set(y, x, self.table[ci], c~)
+      }
+    }
+  }
+  out
+}
+
+///|
 /// Trilinear 3D RGB color lookup table of cube edge size `size`.
 pub struct Lut3d {
   size : Int32

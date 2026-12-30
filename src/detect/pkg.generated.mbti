@@ -27,6 +27,8 @@ pub fn detect_horizon(@core.Mat, min_mag? : Double) -> Double raise @core.Refuse
 
 pub fn ear_score(ArrayView[(Double, Double)]) -> Double
 
+pub fn eval_map(ArrayView[@core.DetBox], ArrayView[@core.DetBox], iou_thresh? : Double) -> Double
+
 pub fn gf256_div(Int32, Int32) -> Int32 raise @core.Refused
 
 pub fn gf256_exp(Int32) -> Int32
@@ -36,6 +38,8 @@ pub fn gf256_inv(Int32) -> Int32 raise @core.Refused
 pub fn gf256_mul(Int32, Int32) -> Int32
 
 pub fn grade_code(ArrayView[Double]) -> GradeReport
+
+pub fn grade_iso(ArrayView[ArrayView[Double]]) -> GradeReport
 
 pub fn haar_like_response(@core.Mat, Int32, Int32, Int32, Int32) -> Double raise @core.Refused
 
@@ -60,6 +64,8 @@ pub fn rs_syndromes(ArrayView[Byte], Int32) -> Array[Int32]
 pub fn rs_verify(ArrayView[Byte], Int32) -> Bool
 
 pub fn sample_marker_bits(@core.Mat, Int32, thresh? : Double) -> Array[Bool] raise @core.Refused
+
+pub fn scan_doc(@core.Mat, radius? : Int32, c_offset? : Double) -> @core.Mat raise @core.Refused
 
 pub fn soft_nms_xyxy(ArrayView[@core.DetBox], sigma? : Double, score_thresh? : Double, class_aware? : Bool) -> Array[(Int32, Double)]
 
@@ -88,6 +94,7 @@ pub fn Cascade::detect_sat(Self, @core.Mat, step? : Int32, class_id? : Int32) ->
 pub fn Cascade::eval_at(Self, @core.Mat, Int32, Int32) -> Bool raise @core.Refused
 pub fn Cascade::new(win_w~ : Int32, win_h~ : Int32, Array[HaarStage]) -> Self
 
+#alias(GradeLetter)
 #derive(Eq, @debug.Debug)
 pub(all) enum CodeGrade {
   A
@@ -96,6 +103,16 @@ pub(all) enum CodeGrade {
   D
   F
 }
+
+#derive(@debug.Debug)
+pub struct Detections {
+  boxes : Array[@core.DetBox]
+}
+pub fn Detections::filter_class(Self, Int32) -> Self
+pub fn Detections::filter_score(Self, Double) -> Self
+pub fn Detections::len(Self) -> Int32
+pub fn Detections::new(Array[@core.DetBox]) -> Self
+pub fn Detections::nms(Self, iou_thresh? : Double, class_aware? : Bool) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct GradeReport {
@@ -128,6 +145,13 @@ pub(all) struct HaarStump {
   left_val : Double
   right_val : Double
 }
+
+pub struct OcvModel {
+  golden : @core.Mat
+  min_score : Double
+}
+pub fn OcvModel::train(@core.Mat, min_score? : Double) -> Self
+pub fn OcvModel::verify(Self, @core.Mat) -> (Double, Bool) raise @core.Refused
 
 pub struct Slicer {
   slice_w : Int32

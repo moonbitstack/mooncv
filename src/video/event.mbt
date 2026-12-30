@@ -396,3 +396,42 @@ pub fn EventStream::to_spike_tensor(
   }
   ([2 * b, h, w], data)
 }
+
+///|
+/// Denoises an `EventStream` by cascading refractory-period suppression and
+/// hot-pixel rate filtering.
+pub fn denoise_events(
+  stream : EventStream,
+  refractory_us~ : Int64 = 1000L,
+  max_rate_hz~ : Double = 500.0,
+) -> EventStream {
+  stream.filter_refractory(refractory_us~).filter_hot_pixels(max_rate_hz~)
+}
+
+///|
+/// Computes the spatial intensity variance of an accumulated Image of Warped
+/// Events (`IWE`), used as the Contrast Maximization focus objective.
+pub fn focus_variance(iwe : @core.Mat) -> Double raise @core.Refused {
+  let h = iwe.rows.to_int()
+  let w = iwe.cols.to_int()
+  let n_pix = (h * w).to_double()
+  if n_pix <= 0.0 {
+    return 0.0
+  }
+  let mut sum = 0.0
+  let mut sum2 = 0.0
+  for y in 0..<h {
+    for x in 0..<w {
+      let v = iwe.at(y, x, c=0)
+      sum = sum + v
+      sum2 = sum2 + v * v
+    }
+  }
+  let mean = sum / n_pix
+  let v = sum2 / n_pix - mean * mean
+  if v > 0.0 {
+    v
+  } else {
+    0.0
+  }
+}

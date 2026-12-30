@@ -9,7 +9,11 @@ import {
 // Values
 pub fn edges_sub_pix(@core.Mat, thresh? : Double) -> Array[SubpixPoint] raise @core.Refused
 
+pub fn fft_texture_defect(@core.Mat, thresh? : Double) -> @core.Mat raise @core.Refused
+
 pub fn fit_circle_huber(ArrayView[SubpixPoint], delta? : Double, iters? : Int32) -> CircleFit2d raise @core.Refused
+
+pub fn fit_circle_irls(ArrayView[SubpixPoint], delta? : Double, iters? : Int32) -> CircleFit2d raise @core.Refused
 
 pub fn fit_line_huber(ArrayView[SubpixPoint], delta? : Double, iters? : Int32) -> LineFit2d raise @core.Refused
 
@@ -24,6 +28,10 @@ pub fn measure_caliper_2d(@core.Mat, CaliperRect, min_amp? : Double, polarity? :
 pub fn measure_edge_pairs(ArrayView[Double], min_amp? : Double) -> Array[CaliperPair]
 
 pub fn periodic_notch_residual(@core.Mat) -> @core.Mat raise @core.Refused
+
+pub fn region_dilate(Region, Int32, Int32) -> Region
+
+pub fn region_erode(Region, Int32, Int32) -> Region
 
 pub fn sample_caliper_profile(@core.Mat, CaliperRect, n_samples? : Int32) -> Array[Double] raise @core.Refused
 
@@ -41,6 +49,16 @@ pub struct AnisoModel {
 }
 pub fn AnisoModel::create(@core.Mat, min_mag? : Double, scale_x_min? : Double, scale_x_max? : Double, scale_y_min? : Double, scale_y_max? : Double) -> Self raise @core.Refused
 pub impl PatternModel for AnisoModel
+
+pub struct BeadModel {
+  path : Array[(Double, Double)]
+  half_width : Double
+  min_width : Double
+  max_width : Double
+  min_amp : Double
+}
+pub fn BeadModel::inspect(Self, @core.Mat, fixture? : Fixture2d) -> Array[BeadSample] raise @core.Refused
+pub fn BeadModel::new(Array[(Double, Double)], half_width? : Double, min_width? : Double, max_width? : Double, min_amp? : Double) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct BeadSample {
@@ -163,6 +181,13 @@ pub fn NccModel::create(@core.Mat) -> Self raise @core.Refused
 pub fn NccModel::find(Self, @core.Mat) -> MatchHit raise @core.Refused
 pub impl PatternModel for NccModel
 
+pub struct PatchCoreIndex {
+  inner : PatchMemory
+}
+pub fn PatchCoreIndex::anomaly_map(Self, @core.Mat) -> @core.Mat raise @core.Refused
+pub fn PatchCoreIndex::fit(Self, ArrayView[@core.Mat]) -> Unit raise @core.Refused
+pub fn PatchCoreIndex::new(patch_size? : Int32, stride? : Int32) -> Self
+
 pub struct PatchMemory {
   patch_size : Int32
   stride : Int32
@@ -185,6 +210,8 @@ pub fn Region::connection(Self, eight_conn? : Bool) -> Array[Self]
 pub fn Region::contains(Self, Int32, Int32) -> Bool
 pub fn Region::dilate_rect(Self, Int32, Int32) -> Self
 pub fn Region::eccentricity(Self) -> Double
+pub fn Region::erode_rect(Self, Int32, Int32) -> Self
+pub fn Region::fill_up(Self) -> Self
 pub fn Region::from_mask(@core.Mat, thresh? : Double) -> Self raise @core.Refused
 pub fn Region::gray_stats(Self, @core.Mat) -> GrayStats raise @core.Refused
 pub fn Region::intersect(Self, Self) -> Self
@@ -219,6 +246,7 @@ pub struct VariationModel {
   mut count : Int32
 }
 pub fn VariationModel::compare(Self, @core.Mat, abs_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
+pub fn VariationModel::detect_defects(Self, @core.Mat, low_tol? : Double, high_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
 pub fn VariationModel::hysteresis_defects(Self, @core.Mat, low_tol? : Double, high_tol? : Double, var_tol? : Double) -> @core.Mat raise @core.Refused
 pub fn VariationModel::new(Int32, Int32) -> Self
 pub fn VariationModel::train(Self, @core.Mat) -> Unit raise @core.Refused

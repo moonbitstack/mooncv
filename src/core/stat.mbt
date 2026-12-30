@@ -324,3 +324,120 @@ pub fn phase(gx : Mat, gy : Mat) -> Mat raise Refused {
   let out = Array::makei(xd.length(), fn(i) { @math.atan2(yd[i], xd[i]) })
   Mat::from_doubles(gx.rows, gx.cols, gx.channels, out, depth=F64)
 }
+
+///|
+/// Computes sample mean vector and row-major `dim x dim` covariance matrix.
+pub fn covar(
+  samples : ArrayView[Array[Double]],
+) -> (Array[Double], Array[Double]) raise Refused {
+  let n = samples.length()
+  if n == 0 {
+    raise Shape("covar requires at least one sample")
+  }
+  let dim = samples[0].length()
+  if dim == 0 {
+    raise Shape("covar requires non-empty feature vectors")
+  }
+  let mean = Array::make(dim, 0.0)
+  for i in 0..<n {
+    if samples[i].length() != dim {
+      raise Shape("covar sample dimension mismatch")
+    }
+    for j in 0..<dim {
+      mean[j] = mean[j] + samples[i][j]
+    }
+  }
+  let inv_n = 1.0 / n.to_double()
+  for j in 0..<dim {
+    mean[j] = mean[j] * inv_n
+  }
+  let cov = Array::make(dim * dim, 0.0)
+  let denom = if n > 1 { (n - 1).to_double() } else { 1.0 }
+  for i in 0..<n {
+    for r in 0..<dim {
+      let dr = samples[i][r] - mean[r]
+      for c in 0..<dim {
+        cov[r * dim + c] = cov[r * dim + c] + dr * (samples[i][c] - mean[c])
+      }
+    }
+  }
+  for idx in 0..<cov.length() {
+    cov[idx] = cov[idx] / denom
+  }
+  (mean, cov)
+}
+
+///|
+/// Computes top-`k` principal components via deflated power iteration.
+/// Returns `(mean, eigenvectors)` where each eigenvector has length `dim`.
+pub fn pca(
+  samples : ArrayView[Array[Double]],
+  k : Int32,
+  max_iters~ : Int32 = 80,
+) -> (Array[Double], Array[Array[Double]]) raise Refused {
+  let (mean, cov) = covar(samples)
+  let dim = mean.length()
+  let kk = if k.to_int() < 1 {
+    1
+  } else if k.to_int() > dim {
+    dim
+  } else {
+    k.to_int()
+  }
+  let work = cov.copy()
+  let vecs : Array[Array[Double]] = []
+  for comp in 0..<kk {
+    let v = Array::makei(dim, fn(i) {
+      if i == comp % dim {
+        1.0
+      } else {
+        0.1 / (i + 1).to_double()
+      }
+    })
+    for _it in 0..<max_iters.to_int() {
+      let w = Array::make(dim, 0.0)
+      for r in 0..<dim {
+        let mut s = 0.0
+        for c in 0..<dim {
+          s = s + work[r * dim + c] * v[c]
+        }
+        w[r] = s
+      }
+      for prev in vecs {
+        let mut dot = 0.0
+        for j in 0..<dim {
+          dot = dot + w[j] * prev[j]
+        }
+        for j in 0..<dim {
+          w[j] = w[j] - dot * prev[j]
+        }
+      }
+      let mut n2 = 0.0
+      for j in 0..<dim {
+        n2 = n2 + w[j] * w[j]
+      }
+      let n = n2.sqrt()
+      if n < 1.0e-12 {
+        break
+      }
+      for j in 0..<dim {
+        v[j] = w[j] / n
+      }
+    }
+    let mut lam = 0.0
+    for r in 0..<dim {
+      let mut s = 0.0
+      for c in 0..<dim {
+        s = s + work[r * dim + c] * v[c]
+      }
+      lam = lam + v[r] * s
+    }
+    for r in 0..<dim {
+      for c in 0..<dim {
+        work[r * dim + c] = work[r * dim + c] - lam * v[r] * v[c]
+      }
+    }
+    vecs.push(v)
+  }
+  (mean, vecs)
+}

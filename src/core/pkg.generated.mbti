@@ -44,6 +44,8 @@ pub fn copy_border(Mat, Int32, Int32, Int32, Int32, kind? : BorderKind, value? :
 
 pub fn count_nonzero(Mat) -> Int32
 
+pub fn covar(ArrayView[Array[Double]]) -> (Array[Double], Array[Double]) raise Refused
+
 pub fn cvt_color(Mat, ColorSpace, ColorSpace) -> Mat raise Refused
 
 pub fn div_mat(Mat, Mat, scale? : Double) -> Mat raise Refused
@@ -91,6 +93,8 @@ pub fn nv12_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 pub fn nv21_to_rgb(BytesView, Int32, Int32) -> Mat raise Refused
 
 pub fn patch_nans(Mat, val? : Double) -> Mat raise Refused
+
+pub fn pca(ArrayView[Array[Double]], Int32, max_iters? : Int32) -> (Array[Double], Array[Array[Double]]) raise Refused
 
 pub fn phase(Mat, Mat) -> Mat raise Refused
 
@@ -303,6 +307,13 @@ pub struct LineZone {
 pub fn LineZone::new(Double, Double, Double, Double) -> Self
 pub fn LineZone::trigger(Self, ArrayView[DetBox]) -> (Int32, Int32)
 
+pub struct Lut1d {
+  table : Array[Double]
+}
+pub fn Lut1d::apply(Self, Mat) -> Mat raise Refused
+pub fn Lut1d::from_array(Array[Double]) -> Self raise Refused
+pub fn Lut1d::identity() -> Self
+
 pub struct Lut3d {
   size : Int32
   table : Array[Double]
@@ -324,8 +335,11 @@ pub fn Mat::clone(Self) -> Self raise Refused
 pub fn Mat::from_doubles(Int32, Int32, Int32, Array[Double], depth? : Depth) -> Self raise Refused
 pub fn Mat::from_image(@raster.Image) -> Self raise Refused
 pub fn Mat::from_ndarray(@moonvec.NDArray, depth? : Depth) -> Self raise Refused
+pub fn Mat::iter_rows(Self) -> Iter[Array[Double]]
 pub fn Mat::pixel_color(Self, Int32, Int32) -> @moonrgba.Color raise Refused
 pub fn Mat::roi(Self, Int32, Int32, Int32, Int32) -> Self raise Refused
+#alias("_[_]")
+pub fn Mat::row(Self, Int32) -> Array[Double] raise Refused
 pub fn Mat::set(Self, Int32, Int32, Double, c? : Int32) -> Unit raise Refused
 pub fn Mat::to_doubles(Self) -> Array[Double]
 pub fn Mat::to_image(Self) -> @raster.Image raise Refused

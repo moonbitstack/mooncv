@@ -166,6 +166,17 @@ pub fn ReplayNode::to_json(self : ReplayNode) -> Json {
 }
 
 ///|
+/// Deterministically splits a `@moonrand/key.Key` into `count` independent
+/// per-sample keys for order-independent augmentation.
+pub fn split_sample_key(rng_key : @key.Key, count : Int32) -> Array[@key.Key] {
+  let n = count.to_int()
+  if n <= 0 {
+    return []
+  }
+  rng_key.split_n(n)
+}
+
+///|
 /// Applies a sequence of `AugOp` stages deterministically by splitting `rng_key`.
 pub fn compose_ops(
   ops : ArrayView[&AugOp],

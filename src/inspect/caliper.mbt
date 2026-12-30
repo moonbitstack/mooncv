@@ -250,3 +250,46 @@ pub fn inspect_bead(
   }
   out
 }
+
+///|
+/// Reusable adhesive/weld bead inspection model following a `Fixture2d` pose.
+pub struct BeadModel {
+  path : Array[(Double, Double)]
+  half_width : Double
+  min_width : Double
+  max_width : Double
+  min_amp : Double
+}
+
+///|
+/// Creates a `BeadModel` with nominal guide polyline and width tolerance bounds.
+pub fn BeadModel::new(
+  path : Array[(Double, Double)],
+  half_width~ : Double = 8.0,
+  min_width~ : Double = 2.0,
+  max_width~ : Double = 12.0,
+  min_amp~ : Double = 10.0,
+) -> BeadModel {
+  { path, half_width, min_width, max_width, min_amp, }
+}
+
+///|
+/// Inspects the bead along this model's guide path transformed by optional `fixture`.
+pub fn BeadModel::inspect(
+  self : BeadModel,
+  img : @core.Mat,
+  fixture? : Fixture2d,
+) -> Array[BeadSample] raise @core.Refused {
+  let world_path = match fixture {
+    None => self.path
+    Some(fx) => self.path.map(fn(p) { fx.transform(p.0, p.1) })
+  }
+  inspect_bead(
+    img,
+    world_path[:],
+    half_width=self.half_width,
+    min_width=self.min_width,
+    max_width=self.max_width,
+    min_amp=self.min_amp,
+  )
+}

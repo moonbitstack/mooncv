@@ -82,3 +82,66 @@ test "ridge/integral3/hist extras" {
   let bp = @imgproc.back_project(img, [0.1, 0.9], bins=2)
   assert_true((bp.at(4, 4) - 0.9).abs() < 1.0e-9)
 }
+
+///|
+test "filter stack_blur/unsharp_mask, bimef, multi_otsu, auto_canny/hough_lines_p, contour extras" {
+  let img = @core.Mat::zeros(9, 9, channels=1, depth=@core.F64)
+  for x in 1..<8 {
+    img.set(4, x, 200.0)
+  }
+  let sb = @imgproc.stack_blur(img, radius=1)
+  assert_true(sb.at(4, 4) > 0.0 && sb.at(4, 4) < 200.0)
+  let um = @imgproc.unsharp_mask(img, ksize=3, sigma=1.0, amount=1.0)
+  assert_true(um.at(4, 4) >= img.at(4, 4))
+  let dark = @core.Mat::from_doubles(
+    6,
+    6,
+    1,
+    Array::make(36, 30.0),
+    depth=@core.U8,
+  )
+  let enh = @imgproc.bimef_enhance(dark)
+  assert_true(enh.at(3, 3) > 30.0)
+  let tri = @core.Mat::from_doubles(
+    3,
+    3,
+    1,
+    [10.0, 10.0, 10.0, 120.0, 120.0, 120.0, 230.0, 230.0, 230.0],
+    depth=@core.U8,
+  )
+  let (ths, lbls) = @imgproc.multi_otsu(tri, classes=3)
+  assert_eq(ths.length(), 2)
+  assert_true(lbls.at(0, 0) < lbls.at(1, 0) && lbls.at(1, 0) < lbls.at(2, 0))
+  let ac = @imgproc.auto_canny(img)
+  assert_eq(ac.rows, 9)
+  let segs = @imgproc.hough_lines_p(
+    img,
+    threshold=5,
+    min_line_len=4.0,
+    max_line_gap=2.0,
+  )
+  assert_true(segs.length() >= 1)
+  let (ncc, _cc) = @imgproc.connected_components(img)
+  assert_eq(ncc, 2)
+  let hull = @imgproc.convex_hull([
+    { x: 0, y: 0, },
+    { x: 4, y: 0, },
+    { x: 2, y: 1, },
+    { x: 4, y: 4, },
+    { x: 0, y: 4, },
+  ])
+  assert_eq(hull.length(), 4)
+  let hd = @imgproc.hausdorff_dist([{ x: 0.0, y: 0.0, }, { x: 1.0, y: 0.0, }], [
+    { x: 0.0, y: 0.0, },
+    { x: 3.0, y: 0.0, },
+  ])
+  assert_true((hd - 2.0).abs() < 1.0e-9)
+  let (vx, vy, x0, y0) = @imgproc.fit_line([
+    { x: 0.0, y: 0.0, },
+    { x: 2.0, y: 0.0, },
+    { x: 4.0, y: 0.0, },
+  ])
+  assert_true((vx.abs() - 1.0).abs() < 1.0e-9)
+  assert_true(vy.abs() < 1.0e-9)
+  assert_true((x0 - 2.0).abs() < 1.0e-9 && y0.abs() < 1.0e-9)
+}

@@ -20,4 +20,8 @@ test "stitch find_connected_subsets, warp_image, stitch_panorama" {
   assert_eq(ws.rows, 16)
   let pano = @stitch.stitch_panorama([img, img, img][:], [4, 4][:])
   assert_true(pano.cols > 16)
+  let pgroups = @stitch.find_panorama_groups(6, [(0, 1), (1, 2), (3, 4)][:])
+  assert_eq(pgroups.length(), 2)
+  let ww = @stitch.warper_warp(img, @stitch.Cylindrical, 20.0)
+  assert_eq(ww.cols, 16)
 }

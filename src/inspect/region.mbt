@@ -407,6 +407,111 @@ pub fn Region::dilate_rect(
 }
 
 ///|
+/// Pure RLE rectangular erosion with half-widths `(half_h, half_w)`.
+pub fn Region::erode_rect(
+  self : Region,
+  half_h : Int32,
+  half_w : Int32,
+) -> Region {
+  match self.bounding_box() {
+    None => { chords: [], }
+    Some((min_x, min_y, max_x, max_y)) => {
+      let hh = half_h.to_int()
+      let hw = half_w.to_int()
+      let oy = min_y - hh - 1
+      let ox = min_x - hw - 1
+      let h = max_y - min_y + 2 * hh + 3
+      let w = max_x - min_x + 2 * hw + 3
+      let shifted = self.chords.map(fn(c) {
+        { row: c.row - oy, x0: c.x0 - ox, x1: c.x1 - ox, }
+      })
+      let comp = Region::{ chords: shifted, }.complement(h, w)
+      let dilated = comp.dilate_rect(half_h, half_w)
+      let eroded = dilated.complement(h, w)
+      let out = eroded.chords.map(fn(c) {
+        { row: c.row + oy, x0: c.x0 + ox, x1: c.x1 + ox, }
+      })
+      { chords: normalize_chords(out), }
+    }
+  }
+}
+
+///|
+/// Free-function rectangular dilation over an RLE `Region`.
+pub fn region_dilate(region : Region, half_h : Int32, half_w : Int32) -> Region {
+  region.dilate_rect(half_h, half_w)
+}
+
+///|
+/// Free-function rectangular erosion over an RLE `Region`.
+pub fn region_erode(region : Region, half_h : Int32, half_w : Int32) -> Region {
+  region.erode_rect(half_h, half_w)
+}
+
+///|
+/// Fills interior holes enclosed by this `Region` using a padded border flood fill.
+pub fn Region::fill_up(self : Region) -> Region {
+  match self.bounding_box() {
+    None => { chords: [], }
+    Some((min_x, min_y, max_x, max_y)) => {
+      let ox = min_x - 1
+      let oy = min_y - 1
+      let w = (max_x - min_x + 3).to_int()
+      let h = (max_y - min_y + 3).to_int()
+      let fg = Array::make(h * w, false)
+      for c in self.chords {
+        let ry = (c.row - oy).to_int()
+        for x in c.x0.to_int()..<=c.x1.to_int() {
+          fg[ry * w + (x - ox.to_int())] = true
+        }
+      }
+      let ext = Array::make(h * w, false)
+      let qy : Array[Int32] = [0]
+      let qx : Array[Int32] = [0]
+      ext[0] = true
+      let mut head = 0
+      while head < qy.length() {
+        let cy = qy[head]
+        let cx = qx[head]
+        head = head + 1
+        let neighbors = [(cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)]
+        for nb in neighbors {
+          let ny = nb.0
+          let nx = nb.1
+          if ny >= 0 && ny < h && nx >= 0 && nx < w {
+            let idx = ny * w + nx
+            if !fg[idx] && !ext[idx] {
+              ext[idx] = true
+              qy.push(ny)
+              qx.push(nx)
+            }
+          }
+        }
+      }
+      let chords : Array[Chord] = []
+      for y in 0..<h {
+        let mut in_run = false
+        let mut start = 0
+        for x in 0..<w {
+          let inside = !ext[y * w + x]
+          if inside && !in_run {
+            in_run = true
+            start = x
+          } else if !inside && in_run {
+            chords.push({ row: y + oy, x0: start + ox, x1: x - 1 + ox, })
+            in_run = false
+          }
+        }
+        if in_run {
+          chords.push({ row: y + oy, x0: start + ox, x1: w - 1 + ox, })
+        }
+      }
+      { chords, }
+    }
+  }
+}
+
+///|
 /// Summary intensity statistics sampled directly over a `Region` on `img`.
 #derive(Eq, @debug.Debug)
 pub(all) struct GrayStats {

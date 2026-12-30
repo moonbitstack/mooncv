@@ -163,3 +163,111 @@ pub fn oil_paint(
   }
   out
 }
+
+///|
+/// Poisson gradient-domain seamless cloning (Pérez et al., 2003) placing `src`
+/// onto `dst` centered at `(center_x, center_y)` within nonzero `mask`.
+pub fn seamless_clone(
+  src : @core.Mat,
+  dst : @core.Mat,
+  mask : @core.Mat,
+  center_x : Int32,
+  center_y : Int32,
+  mixed~ : Bool = false,
+  iters~ : Int32 = 80,
+) -> @core.Mat raise @core.Refused {
+  let sh = src.rows.to_int()
+  let sw = src.cols.to_int()
+  let dh = dst.rows.to_int()
+  let dw = dst.cols.to_int()
+  let ch = dst.channels.to_int()
+  let ox = center_x.to_int() - sw / 2
+  let oy = center_y.to_int() - sh / 2
+  let out = dst.clone()
+  let active : Array[(Int32, Int32)] = []
+  let inside = Array::make(sh * sw, false)
+  for sy in 0..<sh {
+    let dy = oy + sy
+    if dy <= 0 || dy >= dh - 1 {
+      continue
+    }
+    for sx in 0..<sw {
+      let dx = ox + sx
+      if dx <= 0 || dx >= dw - 1 {
+        continue
+      }
+      if mask.at(sy, sx, c=0) > 0.0 {
+        inside[sy * sw + sx] = true
+        active.push((sy, sx))
+      }
+    }
+  }
+  let dirs : Array[(Int32, Int32)] = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+  for c in 0..<ch {
+    let sc = if c < src.channels.to_int() { c } else { 0 }
+    let rhs = Array::make(active.length(), 0.0)
+    for i in 0..<active.length() {
+      let (sy, sx) = active[i]
+      let dy = oy + sy
+      let dx = ox + sx
+      let p_src = src.at(sy, sx, c=sc)
+      let p_dst = dst.at(dy, dx, c~)
+      let mut div = 0.0
+      for d in dirs {
+        let nsy = sy + d.0
+        let nsx = sx + d.1
+        let ndy = dy + d.0
+        let ndx = dx + d.1
+        let g_src = if nsy >= 0 && nsy < sh && nsx >= 0 && nsx < sw {
+          p_src - src.at(nsy, nsx, c=sc)
+        } else {
+          0.0
+        }
+        let g_dst = p_dst - dst.at(ndy, ndx, c~)
+        let chosen = if mixed && g_dst.abs() > g_src.abs() {
+          g_dst
+        } else {
+          g_src
+        }
+        div = div + chosen
+        if nsy < 0 ||
+          nsy >= sh ||
+          nsx < 0 ||
+          nsx >= sw ||
+          !inside[nsy * sw + nsx] {
+          div = div + dst.at(ndy, ndx, c~)
+        }
+      }
+      rhs[i] = div
+    }
+    for _it in 0..<iters.to_int() {
+      for i in 0..<active.length() {
+        let (sy, sx) = active[i]
+        let dy = oy + sy
+        let dx = ox + sx
+        let mut nb = 0.0
+        for d in dirs {
+          let nsy = sy + d.0
+          let nsx = sx + d.1
+          if nsy >= 0 &&
+            nsy < sh &&
+            nsx >= 0 &&
+            nsx < sw &&
+            inside[nsy * sw + nsx] {
+            nb = nb + out.at(dy + d.0, dx + d.1, c~)
+          }
+        }
+        let next_v = (rhs[i] + nb) * 0.25
+        let clamped = if next_v < 0.0 {
+          0.0
+        } else if next_v > 255.0 {
+          255.0
+        } else {
+          next_v
+        }
+        out.set(dy, dx, clamped, c~)
+      }
+    }
+  }
+  out
+}

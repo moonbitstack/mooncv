@@ -411,3 +411,37 @@ pub fn Mat::pixel_color(
     raise Channel("unsupported channel count \{self.channels}")
   }
 }
+
+///|
+/// Returns a row copy `[cols * channels]` at row index `y`.
+#alias("_[_]")
+pub fn Mat::row(self : Mat, y : Int32) -> Array[Double] raise Refused {
+  if y < 0 || y >= self.rows {
+    raise Bounds("row \{y} out of bounds [0, \{self.rows})")
+  }
+  let c_len = self.cols.to_int()
+  let ch_len = self.channels.to_int()
+  let out = Array::make(c_len * ch_len, 0.0)
+  for x in 0..<c_len {
+    for c in 0..<ch_len {
+      out[x * ch_len + c] = self.at(y, x, c~)
+    }
+  }
+  out
+}
+
+///|
+/// Lazily iterates over rows of `self` as contiguous `Array[Double]` slices.
+pub fn Mat::iter_rows(self : Mat) -> Iter[Array[Double]] {
+  let rows = self.rows.to_int()
+  let fallback = self.cols.to_int() * self.channels.to_int()
+  let mut y = 0
+  Iter(fn() {
+    if y >= rows {
+      return None
+    }
+    let arr = self.row(y) catch { _ => Array::make(fallback, 0.0) }
+    y = y + 1
+    Some(arr)
+  })
+}

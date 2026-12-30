@@ -377,3 +377,24 @@ pub fn MaskMemoryBank::best_match(
     None => None
   }
 }
+
+///|
+/// Configuration preset for SAM-2 style promptable segmentation & memory bank.
+#derive(@debug.Debug)
+pub(all) struct PromptConfig {
+  mask_thresh : Double
+  stability_offset : Double
+  stability_thresh : Double
+  max_memory : Int32
+}
+
+///|
+/// Returns the default `PromptConfig` matching SAM-2 recommended thresholds.
+pub fn PromptConfig::default() -> PromptConfig {
+  {
+    mask_thresh: 0.0,
+    stability_offset: 1.0,
+    stability_thresh: 0.92,
+    max_memory: 7,
+  }
+}

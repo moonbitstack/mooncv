@@ -18,9 +18,13 @@ pub fn accumulate_weighted(@core.Mat, @core.Mat, alpha? : Double) -> Unit raise 
 
 pub fn approx_poly_dp(Array[Point2i], Double, closed? : Bool) -> Array[Point2i]
 
+pub fn auto_canny(@core.Mat, sigma? : Double) -> @core.Mat raise @core.Refused
+
 pub fn back_project(@core.Mat, ArrayView[Double], bins? : Int32) -> @core.Mat raise @core.Refused
 
 pub fn bilateral_filter(@core.Mat, d? : Int32, sigma_color? : Double, sigma_space? : Double) -> @core.Mat raise @core.Refused
+
+pub fn bimef_enhance(@core.Mat, mu? : Double, a? : Double, b? : Double) -> @core.Mat raise @core.Refused
 
 pub fn black_hat(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
 
@@ -33,6 +37,10 @@ pub fn calc_hist(@core.Mat, bins? : Int32) -> Array[Int32] raise @core.Refused
 pub fn canny(@core.Mat, Double, Double) -> @core.Mat raise @core.Refused
 
 pub fn clahe(@core.Mat, config? : @core.ClaheConfig) -> @core.Mat raise @core.Refused
+
+pub fn connected_components(@core.Mat) -> (Int32, Array[Int32]) raise @core.Refused
+
+pub fn convex_hull(ArrayView[Point2i]) -> Array[Point2i]
 
 pub fn convolve2d_tile(@core.Mat, @core.Mat, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
 
@@ -48,6 +56,8 @@ pub fn fgs_smooth(@core.Mat, lambda? : Double, sigma_color? : Double, iters? : I
 
 pub fn find_contours(@core.Mat) -> Array[Array[Point2i]] raise @core.Refused
 
+pub fn fit_line(ArrayView[Point2f]) -> (Double, Double, Double, Double) raise @core.Refused
+
 pub fn frangi_vesselness(@core.Mat, beta? : Double, c? : Double) -> @core.Mat raise @core.Refused
 
 pub fn gaussian_blur(@core.Mat, ksize? : Int32, sigma? : Double, backend? : &@kernel.TileBackend) -> @core.Mat raise @core.Refused
@@ -60,6 +70,8 @@ pub fn grab_cut(@core.Mat, @core.Mat, sigma? : Double, lambda? : Double) -> @cor
 
 pub fn guided_filter(@core.Mat, @core.Mat, radius? : Int32, eps? : Double) -> @core.Mat raise @core.Refused
 
+pub fn hausdorff_dist(ArrayView[Point2f], ArrayView[Point2f]) -> Double
+
 pub fn hessian_response(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn hist_distance(ArrayView[Double], ArrayView[Double], metric? : HistMetric) -> Double
@@ -67,6 +79,8 @@ pub fn hist_distance(ArrayView[Double], ArrayView[Double], metric? : HistMetric)
 pub fn hough_circles(@core.Mat, Int32, Int32, threshold? : Int32) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
 pub fn hough_lines(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32) -> Array[(Double, Double, Int32)] raise @core.Refused
+
+pub fn hough_lines_p(@core.Mat, rho_res? : Double, theta_res? : Double, threshold? : Int32, min_line_len? : Double, max_line_gap? : Double) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused
 
 pub fn hu_moments(ImageMoments) -> FixedArray[Double]
 
@@ -102,6 +116,8 @@ pub fn moments(@core.Mat, binary? : Bool) -> ImageMoments raise @core.Refused
 
 pub fn morphology_ex(@core.Mat, MorphOp, ksize? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn multi_otsu(@core.Mat, classes? : Int32) -> (Array[Double], @core.Mat) raise @core.Refused
+
 pub fn niblack_threshold(@core.Mat, radius? : Int32, k? : Double) -> @core.Mat raise @core.Refused
 
 pub fn order_quad_points(Array[Point2f]) -> Array[Point2f] raise @core.Refused
@@ -130,9 +146,13 @@ pub fn slic_labels(@core.Mat, step? : Int32, compactness? : Double, iters? : Int
 
 pub fn sobel(@core.Mat, Int32, Int32, ksize? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn stack_blur(@core.Mat, radius? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn threshold(@core.Mat, Double, max_val? : Double, kind? : ThreshKind, block_size? : Int32, c_offset? : Double) -> (Double, @core.Mat) raise @core.Refused
 
 pub fn top_hat(@core.Mat, ksize? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn unsharp_mask(@core.Mat, ksize? : Int32, sigma? : Double, amount? : Double, threshold? : Double) -> @core.Mat raise @core.Refused
 
 pub fn warp_affine(@core.Mat, Array[Double], Int32, Int32, interp? : Interp) -> @core.Mat raise @core.Refused
 

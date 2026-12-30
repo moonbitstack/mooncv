@@ -9,6 +9,8 @@ import {
 }
 
 // Values
+pub fn align_ecc_affine(@core.Mat, @core.Mat, max_iters? : Int32, eps? : Double) -> (Array[Double], Double) raise @core.Refused
+
 pub fn align_ecc_shift(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32, Double) raise @core.Refused
 
 pub fn align_ecc_subpixel(@core.Mat, @core.Mat, max_shift? : Int32) -> (Double, Double, Double) raise @core.Refused
@@ -19,7 +21,11 @@ pub fn calibrate_handeye_with(ArrayView[Pose], ArrayView[Pose], HandEyeMethod) -
 
 pub fn calibrate_planar_focal(Array[Double], Double, Double) -> Double raise @core.Refused
 
+pub fn calibrate_robot_world(ArrayView[Pose], ArrayView[Pose]) -> (Pose, Pose) raise @core.Refused
+
 pub fn consensus_score(Array[Double], UsacConfig) -> (Int32, Double)
+
+pub fn correct_matches(Array[Double], Array[@imgproc.Point2f], Array[@imgproc.Point2f]) -> (Array[@imgproc.Point2f], Array[@imgproc.Point2f]) raise @core.Refused
 
 pub fn ecc_score(@core.Mat, @core.Mat) -> Double raise @core.Refused
 
@@ -43,11 +49,15 @@ pub fn handeye_residual(ArrayView[Pose], ArrayView[Pose], Pose) -> Double raise 
 
 pub fn[C : CameraModel] init_undistort_rectify_map(C, CameraIntrinsics, Int32, Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
 
+pub fn magsac_weight(Double, Double) -> Double
+
 pub fn pose_from_rt(Array[Double], @f64.Vec3) -> Pose raise @core.Refused
 
 pub fn pose_inverse(Pose) -> Pose
 
 pub fn[C : CameraModel] project_jacobian(C, @f64.Vec3, eps? : Double) -> FixedArray[Double]
+
+pub fn prosac_sample(Int32, Int32, Int32, Int32, UInt32) -> (Array[Int32], UInt32)
 
 pub fn refine_pnp_lm(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, CameraIntrinsics, iters? : Int32) -> Pose raise @core.Refused
 
@@ -58,6 +68,10 @@ pub fn reprojection_error(Array[@f64.Vec3], Array[@imgproc.Point2f], Pose, Camer
 pub fn rodrigues(@f64.Vec3) -> Array[Double]
 
 pub fn solve_pnp(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics) -> Pose raise @core.Refused
+
+pub fn solve_pnp_ippe(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics) -> (Pose, Pose) raise @core.Refused
+
+pub fn solve_pnp_sqpnp(Array[@f64.Vec3], Array[@imgproc.Point2f], CameraIntrinsics, iters? : Int32) -> Pose raise @core.Refused
 
 pub fn stereo_disparity_bm(@core.Mat, @core.Mat, num_disparities? : Int32, block_size? : Int32) -> @core.Mat raise @core.Refused
 
@@ -177,4 +191,9 @@ pub(all) enum UsacScore {
 pub(open) trait CameraModel {
   fn project(Self, @f64.Vec3) -> @imgproc.Point2f
   fn unproject_ray(Self, @imgproc.Point2f) -> (@f64.Vec3, @f64.Vec3)
+}
+
+pub(open) trait RobustModel {
+  fn min_samples(Self) -> Int32
+  fn eval_residual(Self, Int32) -> Double
 }

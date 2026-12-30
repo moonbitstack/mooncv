@@ -332,3 +332,69 @@ pub fn laplacian(src : @core.Mat) -> @core.Mat raise @core.Refused {
   let kdata : Array[Double] = [0.0, 1.0, 0.0, 1.0, -4.0, 1.0, 0.0, 1.0, 0.0]
   convolve2d_tile(src, @core.Mat::from_doubles(3, 3, 1, kdata))
 }
+
+///|
+/// Fast separable triangular-weight stack blur approximating Gaussian smoothing.
+pub fn stack_blur(
+  src : @core.Mat,
+  radius~ : Int32 = 3,
+) -> @core.Mat raise @core.Refused {
+  let r = if radius < 1 { 1 } else { radius.to_int() }
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let tmp = @core.Mat::zeros(h, w, channels=ch, depth=@core.F64)
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=src.depth)
+  let w_sum = ((r + 1) * (r + 1)).to_double()
+  for c in 0..<ch {
+    for y in 0..<h {
+      for x in 0..<w {
+        let mut acc = 0.0
+        for dx = -r; dx <= r; dx = dx + 1 {
+          let sx = clamp_i(x + dx, w)
+          let wt = (r + 1 - dx.abs()).to_double()
+          acc = acc + src.at(y, sx, c~) * wt
+        }
+        tmp.set(y, x, acc / w_sum, c~)
+      }
+    }
+    for y in 0..<h {
+      for x in 0..<w {
+        let mut acc = 0.0
+        for dy = -r; dy <= r; dy = dy + 1 {
+          let sy = clamp_i(y + dy, h)
+          let wt = (r + 1 - dy.abs()).to_double()
+          acc = acc + tmp.at(sy, x, c~) * wt
+        }
+        out.set(y, x, acc / w_sum, c~)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Unsharp mask sharpening: `src + amount * (src - blur)` where `|src - blur| >= threshold`.
+pub fn unsharp_mask(
+  src : @core.Mat,
+  ksize~ : Int32 = 3,
+  sigma~ : Double = 1.0,
+  amount~ : Double = 1.0,
+  threshold~ : Double = 0.0,
+) -> @core.Mat raise @core.Refused {
+  let blurred = gaussian_blur(src, ksize~, sigma~)
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<ch {
+        let v = src.at(y, x, c~)
+        let d = v - blurred.at(y, x, c~)
+        out.set(y, x, if d.abs() >= threshold { v + amount * d } else { v }, c~)
+      }
+    }
+  }
+  out
+}

@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn bot_sort_step(Array[(Int32, @core.DetBox, Int32)], ArrayView[@core.DetBox], cam_dx? : Double, cam_dy? : Double, high_thresh? : Double, low_thresh? : Double, iou_thresh? : Double) -> (Array[@core.DetBox], Array[(Int32, @core.DetBox, Int32)])
+
 pub fn cam_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Double, Double, Double, Double, Double) raise @core.Refused
 
 pub fn cmax_estimate_velocity(EventStream, Int64, max_speed? : Double, steps? : Int32) -> (Double, Double, Double) raise @core.Refused
@@ -15,6 +17,8 @@ pub fn cmax_estimate_velocity(EventStream, Int64, max_speed? : Double, steps? : 
 pub fn cmax_warp(EventStream, Double, Double, Int64) -> (@core.Mat, Double) raise @core.Refused
 
 pub fn decode_flo(BytesView) -> @core.Mat raise @core.Refused
+
+pub fn denoise_events(EventStream, refractory_us? : Int64, max_rate_hz? : Double) -> EventStream
 
 pub fn encode_flo(@core.Mat) -> Bytes raise @core.Refused
 
@@ -26,11 +30,15 @@ pub fn flow_lk_pyr(@core.Mat, @core.Mat, Array[@imgproc.Point2f], win_size? : In
 
 pub fn flow_mag_angle(@core.Mat) -> (@core.Mat, @core.Mat) raise @core.Refused
 
+pub fn focus_variance(@core.Mat) -> Double raise @core.Refused
+
 pub fn hungarian_iou_match(ArrayView[@core.DetBox], ArrayView[@core.DetBox], iou_thresh? : Double) -> Array[(Int32, Int32)]
 
 pub fn l1_stab_smooth(ArrayView[Double], weight? : Double, max_crop? : Double, iters? : Int32) -> Array[Double]
 
 pub fn mean_shift(@core.Mat, Int32, Int32, Int32, Int32, max_iters? : Int32, eps? : Double) -> (Int32, Int32) raise @core.Refused
+
+pub fn oc_sort_step(Array[(Int32, @core.DetBox, Double, Double)], ArrayView[@core.DetBox], iou_thresh? : Double) -> (Array[@core.DetBox], Array[(Int32, @core.DetBox, Double, Double)])
 
 pub fn smooth_trajectory(ArrayView[Double], radius? : Int32, max_shift? : Double) -> Array[Double]
 

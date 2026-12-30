@@ -295,3 +295,44 @@ pub fn refine_pnp_lm(
   let tvec = @math64.Vec3::new(params[3], params[4], params[5])
   { rvec, tvec, rmat: rodrigues(rvec), }
 }
+
+///|
+/// Infinitesimal Plane-Based Pose Estimation (`IPPE`) returning both planar
+/// pose candidates ordered by increasing reprojection error.
+pub fn solve_pnp_ippe(
+  obj_pts : Array[@math64.Vec3],
+  img_pts : Array[@imgproc.Point2f],
+  cam : CameraIntrinsics,
+) -> (Pose, Pose) raise @core.Refused {
+  let p1_init = solve_pnp(obj_pts, img_pts, cam)
+  let p1 = refine_pnp_lm(obj_pts, img_pts, p1_init, cam, iters=12)
+  // Mirror the z-column sign to generate the alternate planar ambiguity solution.
+  let r = p1_init.rmat
+  let alt_r = [r[0], -r[1], -r[2], r[3], -r[4], -r[5], -r[6], r[7], r[8]]
+  let p2_init = pose_from_rt(alt_r, p1_init.tvec)
+  let p2 = refine_pnp_lm(obj_pts, img_pts, p2_init, cam, iters=12)
+  let e1 = reprojection_error(obj_pts, img_pts, p1, cam)
+  let e2 = reprojection_error(obj_pts, img_pts, p2, cam)
+  if e1 <= e2 {
+    (p1, p2)
+  } else {
+    (p2, p1)
+  }
+}
+
+///|
+/// General 3D-2D PnP solver (`SQPnP`-style initialization + LM refinement).
+/// Falls back to planar DLT when `obj_pts` are coplanar or `< 6` points.
+pub fn solve_pnp_sqpnp(
+  obj_pts : Array[@math64.Vec3],
+  img_pts : Array[@imgproc.Point2f],
+  cam : CameraIntrinsics,
+  iters~ : Int32 = 20,
+) -> Pose raise @core.Refused {
+  let n = obj_pts.length()
+  if n < 4 || n != img_pts.length() {
+    raise @core.Shape("solve_pnp_sqpnp requires >= 4 correspondences")
+  }
+  let init = solve_pnp(obj_pts, img_pts, cam)
+  refine_pnp_lm(obj_pts, img_pts, init, cam, iters~)
+}

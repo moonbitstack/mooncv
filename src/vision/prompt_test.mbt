@@ -84,3 +84,44 @@ test "prepost spec and tile grid" {
   let grid = @vision.tile_grid(100, 100, 64, overlap=0.25)
   assert_true(grid.length() >= 4)
 }
+
+///|
+test "layout transpose norm hann dnn_superres and prompt config" {
+  let nhwc = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+  let nchw = @vision.nhwc_to_nchw(nhwc[:], 2, 2, 2)
+  let back = @vision.nchw_to_nhwc(nchw[:], 2, 2, 2)
+  for i in 0..<nhwc.length() {
+    assert_eq(back[i], nhwc[i])
+  }
+  let src = @core.Mat::zeros(4, 4, channels=1, depth=@core.F64)
+  for y in 0..<4 {
+    for x in 0..<4 {
+      src.set(y, x, 255.0, c=0)
+    }
+  }
+  let norm = @vision.normalize_mean_std(src, [0.5], [0.5], scale=1.0 / 255.0)
+  assert_true((norm.at(0, 0, c=0) - 1.0).abs() < 1.0e-9)
+  let win = @vision.hann_window_2d(5, 5)
+  assert_eq(win.length(), 25)
+  assert_true((win[12] - 1.0).abs() < 1.0e-9)
+  let sr = @vision.DnnSuperRes::new(scale=2, tile_size=4, overlap=0.5)
+  let up = sr.upscale(src, tile => {
+    let out = @core.Mat::zeros(
+      tile.rows * 2,
+      tile.cols * 2,
+      channels=1,
+      depth=@core.F64,
+    )
+    for y in 0..<out.rows.to_int() {
+      for x in 0..<out.cols.to_int() {
+        out.set(y, x, tile.at(y / 2, x / 2, c=0), c=0)
+      }
+    }
+    out
+  })
+  assert_eq(up.rows, 8)
+  assert_eq(up.cols, 8)
+  assert_true((up.at(4, 4, c=0) - 255.0).abs() < 1.0e-6)
+  let cfg = @vision.PromptConfig::default()
+  assert_eq(cfg.max_memory, 7)
+}

@@ -265,3 +265,14 @@ pub fn warp_image(
     }
   }
 }
+
+///|
+/// Convenience wrapper projecting a `Mat` onto a `WarperKind` surface with
+/// focal length `f`.
+pub fn warper_warp(
+  src : @core.Mat,
+  kind : WarperKind,
+  f : Double,
+) -> @core.Mat raise @core.Refused {
+  warp_image(src, kind, f)
+}

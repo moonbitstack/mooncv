@@ -128,3 +128,66 @@ pub fn tile_grid(
   }
   windows
 }
+
+///|
+/// Returns a row-major `h x w` 2D separable Hann blending window in `(0, 1]`.
+pub fn hann_window_2d(h : Int32, w : Int32) -> Array[Double] {
+  let hi = h.to_int()
+  let wi = w.to_int()
+  let out = Array::make(hi * wi, 0.0)
+  for y in 0..<hi {
+    for x in 0..<wi {
+      out[y * wi + x] = hann2d(y, x, h, w)
+    }
+  }
+  out
+}
+
+///|
+/// Tiled super-resolution runner applying an arbitrary upscaling callback over
+/// overlapping tiles and merging them with 2D Hann feathering.
+pub struct DnnSuperRes {
+  scale : Int32
+  tile_size : Int32
+  overlap : Double
+}
+
+///|
+/// Constructs a `DnnSuperRes` configuration.
+pub fn DnnSuperRes::new(
+  scale~ : Int32 = 2,
+  tile_size~ : Int32 = 64,
+  overlap~ : Double = 0.25,
+) -> DnnSuperRes {
+  { scale: if scale > 0 { scale } else { 2 }, tile_size, overlap, }
+}
+
+///|
+/// Splits `src` into overlapping tiles, invokes `tile_fn` on each tile, and
+/// blends the upscaled outputs seamlessly into a `scale*H x scale*W` image.
+pub fn DnnSuperRes::upscale(
+  self : DnnSuperRes,
+  src : @core.Mat,
+  tile_fn : (@core.Mat) -> @core.Mat raise @core.Refused,
+) -> @core.Mat raise @core.Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let sc = self.scale.to_int()
+  let grid = tile_grid(src.rows, src.cols, self.tile_size, overlap=self.overlap)
+  let tiles : Array[(Int32, Int32, @core.Mat)] = []
+  for win in grid {
+    let (ox, oy, tw, th) = win
+    let patch = @core.Mat::zeros(th, tw, channels=ch, depth=@core.F64)
+    for y in 0..<th.to_int() {
+      for x in 0..<tw.to_int() {
+        for c in 0..<ch {
+          patch.set(y, x, src.at(oy.to_int() + y, ox.to_int() + x, c~), c~)
+        }
+      }
+    }
+    let up = tile_fn(patch)
+    tiles.push((ox * self.scale, oy * self.scale, up))
+  }
+  blend_tiles(h * sc, w * sc, ch, tiles)
+}

@@ -319,3 +319,76 @@ pub fn point_in_poly(
   }
   inside
 }
+
+///|
+/// Symmetric Hausdorff distance between two 2D point sets.
+pub fn hausdorff_dist(a : ArrayView[Point2f], b : ArrayView[Point2f]) -> Double {
+  if a.is_empty() || b.is_empty() {
+    return 0.0
+  }
+  let directed = fn(u : ArrayView[Point2f], v : ArrayView[Point2f]) -> Double {
+    let mut max_d = 0.0
+    for p in u {
+      let mut min_d = 1.0e300
+      for q in v {
+        let dx = p.x - q.x
+        let dy = p.y - q.y
+        let d = (dx * dx + dy * dy).sqrt()
+        if d < min_d {
+          min_d = d
+        }
+      }
+      if min_d > max_d {
+        max_d = min_d
+      }
+    }
+    max_d
+  }
+  let d1 = directed(a, b)
+  let d2 = directed(b, a)
+  if d1 > d2 {
+    d1
+  } else {
+    d2
+  }
+}
+
+///|
+/// 8-connected component labeling returning `(num_components_incl_bg, labels)`.
+pub fn connected_components(
+  binary : @core.Mat,
+) -> (Int32, Array[Int32]) raise @core.Refused {
+  let h = binary.rows.to_int()
+  let w = binary.cols.to_int()
+  let labels = Array::make(h * w, 0)
+  let mut next_id = 1
+  for y in 0..<h {
+    for x in 0..<w {
+      let idx = y * w + x
+      if binary.at(y, x) > 0.0 && labels[idx] == 0 {
+        let queue : Array[(Int32, Int32)] = [(y, x)]
+        labels[idx] = next_id
+        let mut head = 0
+        while head < queue.length() {
+          let (cy, cx) = queue[head]
+          head = head + 1
+          for dy = -1; dy <= 1; dy = dy + 1 {
+            for dx = -1; dx <= 1; dx = dx + 1 {
+              let ny = cy + dy
+              let nx = cx + dx
+              if ny >= 0 && ny < h && nx >= 0 && nx < w {
+                let ni = ny * w + nx
+                if binary.at(ny, nx) > 0.0 && labels[ni] == 0 {
+                  labels[ni] = next_id
+                  queue.push((ny, nx))
+                }
+              }
+            }
+          }
+        }
+        next_id = next_id + 1
+      }
+    }
+  }
+  (next_id, labels)
+}

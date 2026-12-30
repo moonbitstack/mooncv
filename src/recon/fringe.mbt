@@ -44,3 +44,32 @@ pub fn photometric_normal(
     (Point3d::new(i_x * inv, i_y * inv, i_z * inv), albedo)
   }
 }
+
+///|
+/// Unwraps a 2D wrapped phase map (`[-pi, pi]`) using separable row-then-column
+/// discontinuity removal so neighboring samples differ by at most `pi`.
+pub fn unwrap_phase_2d(wrapped : @core.Mat) -> @core.Mat raise @core.Refused {
+  let h = wrapped.rows.to_int()
+  let w = wrapped.cols.to_int()
+  let out = @core.Mat::zeros(
+    wrapped.rows,
+    wrapped.cols,
+    channels=1,
+    depth=@core.F64,
+  )
+  for y in 0..<h {
+    let row = Array::makei(w, x => wrapped.at(y, x, c=0))
+    let uw = unwrap_phase_1d(row[:])
+    for x in 0..<w {
+      out.set(y, x, uw[x], c=0)
+    }
+  }
+  for x in 0..<w {
+    let col = Array::makei(h, y => out.at(y, x, c=0))
+    let uw = unwrap_phase_1d(col[:])
+    for y in 0..<h {
+      out.set(y, x, uw[y], c=0)
+    }
+  }
+  out
+}

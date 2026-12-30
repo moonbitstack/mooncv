@@ -169,3 +169,92 @@ pub fn hough_circles(
   }
   out
 }
+
+///|
+/// Automatic-threshold Canny edge detector driven by the image intensity median.
+pub fn auto_canny(
+  src : @core.Mat,
+  sigma~ : Double = 0.33,
+) -> @core.Mat raise @core.Refused {
+  let gray = if src.channels == 1 {
+    src
+  } else {
+    @core.cvt_color(src, @core.Rgb, @core.Gray)
+  }
+  let vals = gray.to_doubles()
+  if vals.is_empty() {
+    return gray.clone()
+  }
+  vals.sort()
+  let med = vals[vals.length() / 2]
+  let low = if (1.0 - sigma) * med < 0.0 { 0.0 } else { (1.0 - sigma) * med }
+  let high = if (1.0 + sigma) * med > 255.0 {
+    255.0
+  } else {
+    (1.0 + sigma) * med
+  }
+  canny(gray, low, high)
+}
+
+///|
+/// Probabilistic Hough line segment detector returning `(x1, y1, x2, y2)` segments.
+pub fn hough_lines_p(
+  edges : @core.Mat,
+  rho_res~ : Double = 1.0,
+  theta_res~ : Double = 0.017453292519943295,
+  threshold~ : Int32 = 15,
+  min_line_len~ : Double = 10.0,
+  max_line_gap~ : Double = 3.0,
+) -> Array[(Int32, Int32, Int32, Int32)] raise @core.Refused {
+  let lines = hough_lines(edges, rho_res~, theta_res~, threshold~)
+  let h = edges.rows.to_int()
+  let w = edges.cols.to_int()
+  let pts : Array[(Int32, Int32)] = []
+  for y in 0..<h {
+    for x in 0..<w {
+      if edges.at(y, x) > 0.0 {
+        pts.push((x, y))
+      }
+    }
+  }
+  let segs : Array[(Int32, Int32, Int32, Int32)] = []
+  let tol = if rho_res > 1.0 { rho_res } else { 1.0 }
+  for line in lines {
+    let (rho, th, _votes) = line
+    let ct = @math.cos(th)
+    let st = @math.sin(th)
+    let on_line : Array[(Double, Int32, Int32)] = []
+    for p in pts {
+      let (px, py) = p
+      let d = (px.to_double() * ct + py.to_double() * st - rho).abs()
+      if d <= tol {
+        let proj = -px.to_double() * st + py.to_double() * ct
+        on_line.push((proj, px, py))
+      }
+    }
+    if on_line.length() < 2 {
+      continue
+    }
+    on_line.sort_by(fn(a, b) { a.0.compare(b.0) })
+    let mut start = on_line[0]
+    let mut prev = on_line[0]
+    for i in 1..<on_line.length() {
+      let cur = on_line[i]
+      if cur.0 - prev.0 > max_line_gap {
+        let dx = (prev.1 - start.1).to_double()
+        let dy = (prev.2 - start.2).to_double()
+        if (dx * dx + dy * dy).sqrt() >= min_line_len {
+          segs.push((start.1, start.2, prev.1, prev.2))
+        }
+        start = cur
+      }
+      prev = cur
+    }
+    let dx = (prev.1 - start.1).to_double()
+    let dy = (prev.2 - start.2).to_double()
+    if (dx * dx + dy * dy).sqrt() >= min_line_len {
+      segs.push((start.1, start.2, prev.1, prev.2))
+    }
+  }
+  segs
+}

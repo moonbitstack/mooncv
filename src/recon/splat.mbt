@@ -377,3 +377,140 @@ pub fn splats_to_ply_ascii(splats : ArrayView[GaussianSplat]) -> String {
   }
   buf.to_string()
 }
+
+///|
+/// Encodes a `ColmapScene` into `(cameras_txt, images_txt, points3d_txt)`.
+pub fn encode_colmap_txt(scene : ColmapScene) -> (String, String, String) {
+  (scene.to_cameras_txt(), scene.to_images_txt(), scene.to_points3d_txt())
+}
+
+///|
+fn parse_colmap_double(s : String) -> Double {
+  let mut neg = false
+  let mut i = 0
+  let chars = s.to_array()
+  if i < chars.length() && chars[i] == '-' {
+    neg = true
+    i = i + 1
+  }
+  let mut int_part = 0.0
+  while i < chars.length() && chars[i] >= '0' && chars[i] <= '9' {
+    int_part = int_part * 10.0 + (chars[i].to_int() - '0'.to_int()).to_double()
+    i = i + 1
+  }
+  let mut frac = 0.0
+  let mut scale = 0.1
+  if i < chars.length() && chars[i] == '.' {
+    i = i + 1
+    while i < chars.length() && chars[i] >= '0' && chars[i] <= '9' {
+      frac = frac + (chars[i].to_int() - '0'.to_int()).to_double() * scale
+      scale = scale * 0.1
+      i = i + 1
+    }
+  }
+  let v = int_part + frac
+  if neg {
+    -v
+  } else {
+    v
+  }
+}
+
+///|
+/// Decodes COLMAP text files `(cameras_txt, images_txt, points3d_txt)` into a `ColmapScene`.
+pub fn decode_colmap_txt(
+  cameras_txt : String,
+  images_txt : String,
+  points3d_txt : String,
+) -> ColmapScene {
+  let split_ws = fn(line : String) -> Array[String] {
+    let out : Array[String] = []
+    for tok in line.split(" ") {
+      let t = tok.trim().to_owned()
+      if !t.is_empty() {
+        out.push(t)
+      }
+    }
+    out
+  }
+  let cameras : Array[ColmapCamera] = []
+  for raw in cameras_txt.split("\n") {
+    let line = raw.trim().to_owned()
+    if line.is_empty() || line.has_prefix("#") {
+      continue
+    }
+    let f = split_ws(line)
+    if f.length() >= 4 {
+      let params : Array[Double] = []
+      for i in 4..<f.length() {
+        params.push(parse_colmap_double(f[i]))
+      }
+      cameras.push({
+        id: parse_colmap_double(f[0]).to_int(),
+        model: f[1],
+        width: parse_colmap_double(f[2]).to_int(),
+        height: parse_colmap_double(f[3]).to_int(),
+        params,
+      })
+    }
+  }
+  let images : Array[ColmapImage] = []
+  for raw in images_txt.split("\n") {
+    let line = raw.trim().to_owned()
+    if line.is_empty() || line.has_prefix("#") {
+      continue
+    }
+    let f = split_ws(line)
+    if f.length() >= 10 {
+      images.push({
+        id: parse_colmap_double(f[0]).to_int(),
+        qw: parse_colmap_double(f[1]),
+        qx: parse_colmap_double(f[2]),
+        qy: parse_colmap_double(f[3]),
+        qz: parse_colmap_double(f[4]),
+        tx: parse_colmap_double(f[5]),
+        ty: parse_colmap_double(f[6]),
+        tz: parse_colmap_double(f[7]),
+        camera_id: parse_colmap_double(f[8]).to_int(),
+        name: f[9],
+      })
+    }
+  }
+  let points3d : Array[ColmapPoint3d] = []
+  for raw in points3d_txt.split("\n") {
+    let line = raw.trim().to_owned()
+    if line.is_empty() || line.has_prefix("#") {
+      continue
+    }
+    let f = split_ws(line)
+    if f.length() >= 8 {
+      points3d.push({
+        id: parse_colmap_double(f[0]).to_int(),
+        x: parse_colmap_double(f[1]),
+        y: parse_colmap_double(f[2]),
+        z: parse_colmap_double(f[3]),
+        r: parse_colmap_double(f[4]).to_int(),
+        g: parse_colmap_double(f[5]).to_int(),
+        b: parse_colmap_double(f[6]).to_int(),
+        error: parse_colmap_double(f[7]),
+      })
+    }
+  }
+  { cameras, images, points3d, }
+}
+
+///|
+/// Exports a `ColmapScene` directly to a NeRF / 3DGS `transforms.json` string.
+pub fn to_transforms_json(scene : ColmapScene) -> String {
+  scene.to_transforms_json()
+}
+
+///|
+/// Initializes Gaussian splats from `scene` and serializes them to 3DGS PLY.
+pub fn export_splat_init_ply(
+  scene : ColmapScene,
+  k_nn~ : Int32 = 3,
+  opacity~ : Double = 0.8,
+) -> String {
+  splats_to_ply_ascii(splats_from_scene(scene, k_nn~, opacity~)[:])
+}

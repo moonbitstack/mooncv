@@ -189,3 +189,142 @@ pub fn threshold(
     }
   }
 }
+
+///|
+/// Multi-level Otsu thresholding partitioning grayscale intensities into
+/// `classes` (2, 3, or 4) regions maximizing between-class variance.
+pub fn multi_otsu(
+  src : @core.Mat,
+  classes~ : Int32 = 3,
+) -> (Array[Double], @core.Mat) raise @core.Refused {
+  let gray = if src.channels == 1 {
+    src
+  } else {
+    @core.cvt_color(src, @core.Rgb, @core.Gray)
+  }
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  let k = if classes < 2 {
+    2
+  } else if classes > 4 {
+    4
+  } else {
+    classes.to_int()
+  }
+  if k == 2 {
+    let (t, mask) = threshold(gray, 0.0, kind=Otsu)
+    return ([t], mask)
+  }
+  let hist = Array::make(256, 0.0)
+  let total = (h * w).to_double()
+  for y in 0..<h {
+    for x in 0..<w {
+      let b = clamp_i(gray.at(y, x).round().to_int(), 256)
+      hist[b] = hist[b] + 1.0
+    }
+  }
+  let p = Array::make(256, 0.0)
+  let mu = Array::make(256, 0.0)
+  let mut p_acc = 0.0
+  let mut m_acc = 0.0
+  for i in 0..<256 {
+    let pi = if total > 0.0 { hist[i] / total } else { 0.0 }
+    p_acc = p_acc + pi
+    m_acc = m_acc + i.to_double() * pi
+    p[i] = p_acc
+    mu[i] = m_acc
+  }
+  let mu_t = mu[255]
+  let mut best_var = -1.0
+  let mut bt1 = 85
+  let mut bt2 = 170
+  let mut bt3 = 212
+  if k == 3 {
+    for t1 in 0..<254 {
+      let w0 = p[t1]
+      if w0 <= 1.0e-12 {
+        continue
+      }
+      let m0 = mu[t1] / w0
+      for t2 in (t1 + 1)..<255 {
+        let w1 = p[t2] - w0
+        let w2 = 1.0 - p[t2]
+        if w1 <= 1.0e-12 || w2 <= 1.0e-12 {
+          continue
+        }
+        let m1 = (mu[t2] - mu[t1]) / w1
+        let m2 = (mu_t - mu[t2]) / w2
+        let v = w0 * (m0 - mu_t) * (m0 - mu_t) +
+          w1 * (m1 - mu_t) * (m1 - mu_t) +
+          w2 * (m2 - mu_t) * (m2 - mu_t)
+        if v > best_var {
+          best_var = v
+          bt1 = t1
+          bt2 = t2
+        }
+      }
+    }
+  } else {
+    for t1 in 0..<253 {
+      if t1 % 2 != 0 {
+        continue
+      }
+      let w0 = p[t1]
+      if w0 <= 1.0e-12 {
+        continue
+      }
+      let m0 = mu[t1] / w0
+      for t2 in (t1 + 1)..<254 {
+        if t2 % 2 != 0 {
+          continue
+        }
+        let w1 = p[t2] - w0
+        if w1 <= 1.0e-12 {
+          continue
+        }
+        let m1 = (mu[t2] - mu[t1]) / w1
+        for t3 in (t2 + 1)..<255 {
+          if t3 % 2 != 0 {
+            continue
+          }
+          let w2 = p[t3] - p[t2]
+          let w3 = 1.0 - p[t3]
+          if w2 <= 1.0e-12 || w3 <= 1.0e-12 {
+            continue
+          }
+          let m2 = (mu[t3] - mu[t2]) / w2
+          let m3 = (mu_t - mu[t3]) / w3
+          let v = w0 * (m0 - mu_t) * (m0 - mu_t) +
+            w1 * (m1 - mu_t) * (m1 - mu_t) +
+            w2 * (m2 - mu_t) * (m2 - mu_t) +
+            w3 * (m3 - mu_t) * (m3 - mu_t)
+          if v > best_var {
+            best_var = v
+            bt1 = t1
+            bt2 = t2
+            bt3 = t3
+          }
+        }
+      }
+    }
+  }
+  let ths : Array[Double] = if k == 3 {
+    [bt1.to_double(), bt2.to_double()]
+  } else {
+    [bt1.to_double(), bt2.to_double(), bt3.to_double()]
+  }
+  let dst = @core.Mat::zeros(gray.rows, gray.cols, channels=1, depth=@core.U8)
+  for y in 0..<h {
+    for x in 0..<w {
+      let v = gray.at(y, x)
+      let mut cls = 0
+      for t in ths {
+        if v > t {
+          cls = cls + 1
+        }
+      }
+      dst.set(y, x, cls.to_double())
+    }
+  }
+  (ths, dst)
+}

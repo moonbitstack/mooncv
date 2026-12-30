@@ -210,3 +210,130 @@ pub fn tonemap_drago(
   }
   out
 }
+
+///|
+/// Recovers the 256-entry log camera response curve `g(z)` via Debevec & Malik
+/// (1997) regularized least squares given aligned 8-bit frames and `ln(exposure)`.
+pub fn debevec_crf(
+  frames : Array[@core.Mat],
+  log_exposures : Array[Double],
+  lambda~ : Double = 50.0,
+) -> Array[Double] raise @core.Refused {
+  let n_frames = frames.length()
+  if n_frames == 0 || log_exposures.length() != n_frames {
+    raise @core.Shape("debevec_crf requires matching frames and log_exposures")
+  }
+  let h = frames[0].rows.to_int()
+  let w = frames[0].cols.to_int()
+  let n_pix = h * w
+  let g = Array::makei(256, fn(z) { (z.to_double() - 127.5) / 32.0 })
+  let log_e = Array::make(n_pix, 0.0)
+  let hat_w = fn(z : Int32) -> Double {
+    let wt = if z <= 127 { z + 1 } else { 256 - z }
+    wt.to_double()
+  }
+  for _it in 0..<20 {
+    for p in 0..<n_pix {
+      let y = p / w
+      let x = p % w
+      let mut num = 0.0
+      let mut den = 0.0
+      for j in 0..<n_frames {
+        let z_raw = frames[j].at(y, x, c=0).round().to_int()
+        let z = if z_raw < 0 { 0 } else if z_raw > 255 { 255 } else { z_raw }
+        let wt = hat_w(z)
+        num = num + wt * (g[z] - log_exposures[j])
+        den = den + wt
+      }
+      if den > 0.0 {
+        log_e[p] = num / den
+      }
+    }
+    let data_num = Array::make(256, 0.0)
+    let data_den = Array::make(256, 0.0)
+    for j in 0..<n_frames {
+      let dt = log_exposures[j]
+      for p in 0..<n_pix {
+        let y = p / w
+        let x = p % w
+        let z_raw = frames[j].at(y, x, c=0).round().to_int()
+        let z = if z_raw < 0 { 0 } else if z_raw > 255 { 255 } else { z_raw }
+        let wt = hat_w(z)
+        data_num[z] = data_num[z] + wt * (log_e[p] + dt)
+        data_den[z] = data_den[z] + wt
+      }
+    }
+    let smooth = lambda * 0.01
+    for z in 1..<255 {
+      let wt = hat_w(z)
+      let num = data_num[z] + smooth * wt * (g[z - 1] + g[z + 1])
+      let den = data_den[z] + 2.0 * smooth * wt
+      if den > 0.0 {
+        g[z] = num / den
+      }
+    }
+    let shift = g[128]
+    for z in 0..<256 {
+      g[z] = g[z] - shift
+    }
+  }
+  g
+}
+
+///|
+/// Mantiuk (2006) contrast-factor logarithmic tone mapping operator.
+pub fn tonemap_mantiuk(
+  hdr : @core.Mat,
+  scale~ : Double = 0.7,
+  saturation~ : Double = 1.0,
+) -> @core.Mat raise @core.Refused {
+  let h = hdr.rows.to_int()
+  let w = hdr.cols.to_int()
+  let ch = hdr.channels.to_int()
+  let log_lum = Array::make(h * w, 0.0)
+  let mut min_l = 1.0e30
+  let mut max_l = -1.0e30
+  for y in 0..<h {
+    for x in 0..<w {
+      let mut lum = 0.0
+      for c in 0..<ch {
+        let v = hdr.at(y, x, c~)
+        lum = lum + (if v > 0.0 { v } else { 0.0 })
+      }
+      lum = lum / ch.to_double()
+      let ll = @math.ln(1.0e-5 + lum)
+      log_lum[y * w + x] = ll
+      if ll < min_l {
+        min_l = ll
+      }
+      if ll > max_l {
+        max_l = ll
+      }
+    }
+  }
+  let span = if max_l - min_l > 1.0e-9 { max_l - min_l } else { 1.0 }
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let ll = log_lum[y * w + x]
+      let orig_l = @math.exp(ll)
+      let norm_l = (ll - min_l) / span
+      let mapped_l = @math.pow(norm_l, scale)
+      for c in 0..<ch {
+        let v = hdr.at(y, x, c~)
+        let ratio = if orig_l > 1.0e-6 { v / orig_l } else { 1.0 }
+        let res = mapped_l *
+          @math.pow(if ratio > 0.0 { ratio } else { 0.0 }, saturation)
+        let clamped = if res < 0.0 {
+          0.0
+        } else if res > 1.0 {
+          1.0
+        } else {
+          res
+        }
+        out.set(y, x, clamped, c~)
+      }
+    }
+  }
+  out
+}

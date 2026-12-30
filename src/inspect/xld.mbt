@@ -419,6 +419,16 @@ pub fn fit_circle_huber(
 }
 
 ///|
+/// Alias wrapper for robust Huber IRLS 2D circle fitting.
+pub fn fit_circle_irls(
+  pts : ArrayView[SubpixPoint],
+  delta~ : Double = 1.5,
+  iters~ : Int32 = 12,
+) -> CircleFit2d raise @core.Refused {
+  fit_circle_huber(pts, delta~, iters~)
+}
+
+///|
 /// Steger subpixel ridge extraction configured via `@core.StegerConfig`.
 pub fn lines_gauss_config(
   gray : @core.Mat,

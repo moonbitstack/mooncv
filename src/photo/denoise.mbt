@@ -242,3 +242,189 @@ pub fn richardson_lucy(
   }
   est
 }
+
+///|
+/// Block-wise 8x8 DCT hard-thresholding denoiser (Yu & Sapiro, 2011).
+pub fn dct_denoise(
+  src : @core.Mat,
+  sigma~ : Double = 15.0,
+) -> @core.Mat raise @core.Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let bs = if h < 8 || w < 8 { if h < w { h } else { w } } else { 8 }
+  let thr = 2.7 * sigma
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=@core.F64)
+  let acc = Array::make(h * w * ch, 0.0)
+  let cnt = Array::make(h * w, 0.0)
+  let alpha = fn(k : Int32) -> Double {
+    if k == 0 {
+      (1.0 / bs.to_double()).sqrt()
+    } else {
+      (2.0 / bs.to_double()).sqrt()
+    }
+  }
+  let step = if bs >= 4 { bs / 2 } else { 1 }
+  let max_y = h - bs
+  let max_x = w - bs
+  let ys : Array[Int32] = []
+  let mut yy = 0
+  while yy <= max_y {
+    ys.push(yy)
+    yy = yy + step
+  }
+  if ys.is_empty() || ys[ys.length() - 1] != max_y {
+    ys.push(max_y)
+  }
+  let xs : Array[Int32] = []
+  let mut xx = 0
+  while xx <= max_x {
+    xs.push(xx)
+    xx = xx + step
+  }
+  if xs.is_empty() || xs[xs.length() - 1] != max_x {
+    xs.push(max_x)
+  }
+  for by in ys {
+    for bx in xs {
+      for y in by..<(by + bs) {
+        for x in bx..<(bx + bs) {
+          cnt[y * w + x] = cnt[y * w + x] + 1.0
+        }
+      }
+      for c in 0..<ch {
+        let coeffs = Array::make(bs * bs, 0.0)
+        for u in 0..<bs {
+          let au = alpha(u)
+          for v in 0..<bs {
+            let av = alpha(v)
+            let mut s = 0.0
+            for y in 0..<bs {
+              let cu = @math.cos(
+                @math.PI *
+                (2 * y + 1).to_double() *
+                u.to_double() /
+                (2 * bs).to_double(),
+              )
+              for x in 0..<bs {
+                let cv = @math.cos(
+                  @math.PI *
+                  (2 * x + 1).to_double() *
+                  v.to_double() /
+                  (2 * bs).to_double(),
+                )
+                s = s + src.at(by + y, bx + x, c~) * cu * cv
+              }
+            }
+            let val = au * av * s
+            coeffs[u * bs + v] = if (u == 0 && v == 0) || val.abs() >= thr {
+              val
+            } else {
+              0.0
+            }
+          }
+        }
+        for y in 0..<bs {
+          for x in 0..<bs {
+            let mut s = 0.0
+            for u in 0..<bs {
+              let au = alpha(u)
+              let cu = @math.cos(
+                @math.PI *
+                (2 * y + 1).to_double() *
+                u.to_double() /
+                (2 * bs).to_double(),
+              )
+              for v in 0..<bs {
+                let cval = coeffs[u * bs + v]
+                if cval != 0.0 {
+                  let av = alpha(v)
+                  let cv = @math.cos(
+                    @math.PI *
+                    (2 * x + 1).to_double() *
+                    v.to_double() /
+                    (2 * bs).to_double(),
+                  )
+                  s = s + au * av * cval * cu * cv
+                }
+              }
+            }
+            let idx = ((by + y) * w + (bx + x)) * ch + c
+            acc[idx] = acc[idx] + s
+          }
+        }
+      }
+    }
+  }
+  for y in 0..<h {
+    for x in 0..<w {
+      let wt = cnt[y * w + x]
+      for c in 0..<ch {
+        let v = if wt > 0.0 { acc[(y * w + x) * ch + c] / wt } else { 0.0 }
+        out.set(y, x, v, c~)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Iterative Landweber-Tikhonov / Wiener-regularized spatial deconvolution
+/// minimizing `||H x - y||^2 + balance * ||x||^2`.
+pub fn wiener_deconv(
+  observed : @core.Mat,
+  psf : @core.Mat,
+  balance~ : Double = 0.01,
+  iters~ : Int32 = 25,
+) -> @core.Mat raise @core.Refused {
+  let h = observed.rows.to_int()
+  let w = observed.cols.to_int()
+  let kh = psf.rows.to_int()
+  let kw = psf.cols.to_int()
+  let cy = kh / 2
+  let cx = kw / 2
+  let conv = fn(img : @core.Mat, flip : Bool) -> @core.Mat raise @core.Refused {
+    let out = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+    for y in 0..<h {
+      for x in 0..<w {
+        let mut s = 0.0
+        for ky in 0..<kh {
+          let sy = y + (if flip { cy - ky } else { ky - cy })
+          if sy < 0 || sy >= h {
+            continue
+          }
+          for kx in 0..<kw {
+            let sx = x + (if flip { cx - kx } else { kx - cx })
+            if sx < 0 || sx >= w {
+              continue
+            }
+            s = s + img.at(sy, sx, c=0) * psf.at(ky, kx, c=0)
+          }
+        }
+        out.set(y, x, s, c=0)
+      }
+    }
+    out
+  }
+  let est = observed.clone()
+  let tau = 0.5 / (1.0 + balance)
+  for _it in 0..<iters.to_int() {
+    let pred = conv(est, false)
+    let resid = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+    for y in 0..<h {
+      for x in 0..<w {
+        resid.set(y, x, pred.at(y, x, c=0) - observed.at(y, x, c=0), c=0)
+      }
+    }
+    let grad = conv(resid, true)
+    for y in 0..<h {
+      for x in 0..<w {
+        let cur = est.at(y, x, c=0)
+        let g = grad.at(y, x, c=0) + balance * cur
+        let nxt = cur - tau * g
+        est.set(y, x, if nxt < 0.0 { 0.0 } else { nxt }, c=0)
+      }
+    }
+  }
+  est
+}

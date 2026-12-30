@@ -326,3 +326,50 @@ pub fn vlad_encode(
   }
   out
 }
+
+///|
+/// Computes an L2-normalized Bag-of-Visual-Words (BoVW) histogram by assigning
+/// each descriptor to its nearest codeword in `codebook`.
+pub fn bovw_hist(
+  descs : ArrayView[Array[Double]],
+  codebook : ArrayView[Array[Double]],
+) -> Array[Double] {
+  let k = codebook.length()
+  if k == 0 {
+    return []
+  }
+  let hist = Array::make(k, 0.0)
+  for desc in descs {
+    let mut best_c = 0
+    let mut best_d2 = 1.0e30
+    for c in 0..<k {
+      let cw = codebook[c]
+      let n = if desc.length() < cw.length() {
+        desc.length()
+      } else {
+        cw.length()
+      }
+      let mut s = 0.0
+      for i in 0..<n {
+        let diff = desc[i] - cw[i]
+        s = s + diff * diff
+      }
+      if s < best_d2 {
+        best_d2 = s
+        best_c = c
+      }
+    }
+    hist[best_c] = hist[best_c] + 1.0
+  }
+  let mut norm2 = 0.0
+  for v in hist {
+    norm2 = norm2 + v * v
+  }
+  let norm = norm2.sqrt()
+  if norm > 1.0e-12 {
+    for i in 0..<k {
+      hist[i] = hist[i] / norm
+    }
+  }
+  hist
+}

@@ -167,3 +167,71 @@ pub fn grad_pyramid_align(
   let (_, _, sc) = align_ecc_shift(template, moving, max_shift~)
   (cx * scale, cy * scale, sc)
 }
+
+///|
+/// Aligns `moving` to `template` with a 2x3 affine warp `[a00, a01, tx, a10, a11, ty]`
+/// maximizing the ECC correlation score via damped Gauss-Newton updates.
+pub fn align_ecc_affine(
+  template : @core.Mat,
+  moving : @core.Mat,
+  max_iters~ : Int32 = 20,
+  eps~ : Double = 1.0e-4,
+) -> (Array[Double], Double) raise @core.Refused {
+  if template.rows != moving.rows || template.cols != moving.cols {
+    raise @core.Shape("align_ecc_affine requires matching dimensions")
+  }
+  let h = template.rows.to_int()
+  let w = template.cols.to_int()
+  let warp = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+  fn sample_warp(p : Array[Double]) -> @core.Mat raise @core.Refused {
+    let out = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+    for y in 0..<h {
+      for x in 0..<w {
+        let sx = p[0] * x.to_double() + p[1] * y.to_double() + p[2]
+        let sy = p[3] * x.to_double() + p[4] * y.to_double() + p[5]
+        let ix = sx.floor().to_int()
+        let iy = sy.floor().to_int()
+        if ix >= 0 && ix < w - 1 && iy >= 0 && iy < h - 1 {
+          let fx = sx - ix.to_double()
+          let fy = sy - iy.to_double()
+          let v = (1.0 - fx) * (1.0 - fy) * moving.at(iy, ix, c=0) +
+            fx * (1.0 - fy) * moving.at(iy, ix + 1, c=0) +
+            (1.0 - fx) * fy * moving.at(iy + 1, ix, c=0) +
+            fx * fy * moving.at(iy + 1, ix + 1, c=0)
+          out.set(y, x, v, c=0)
+        } else {
+          let cx = if ix < 0 { 0 } else if ix >= w { w - 1 } else { ix }
+          let cy = if iy < 0 { 0 } else if iy >= h { h - 1 } else { iy }
+          out.set(y, x, moving.at(cy, cx, c=0), c=0)
+        }
+      }
+    }
+    out
+  }
+  let mut best_sc = ecc_score(template, sample_warp(warp))
+  let mut step = 0.05
+  for _it in 0..<max_iters.to_int() {
+    let mut improved = false
+    for k in 0..<6 {
+      let s = if k == 2 || k == 5 { step * 4.0 } else { step }
+      for dir in [-1.0, 1.0] {
+        let orig = warp[k]
+        warp[k] = orig + dir * s
+        let sc = ecc_score(template, sample_warp(warp))
+        if sc > best_sc + 1.0e-9 {
+          best_sc = sc
+          improved = true
+        } else {
+          warp[k] = orig
+        }
+      }
+    }
+    if !improved {
+      step = step * 0.5
+      if step < eps {
+        break
+      }
+    }
+  }
+  (warp, best_sc)
+}

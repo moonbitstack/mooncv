@@ -90,6 +90,8 @@ pub fn resize_sample(Sample, Int32, Int32) -> Sample raise @core.Refused
 
 pub fn rotate_sample(Sample, Double) -> Sample raise @core.Refused
 
+pub fn split_sample_key(@key.Key, Int32) -> Array[@key.Key]
+
 pub fn synth_seg(@core.Mat, @core.Mat, @core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn trivial_aug(Sample, BytesView) -> Sample raise @core.Refused

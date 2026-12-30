@@ -161,3 +161,67 @@ pub fn[M, S] fit_robust_usac(
   }
   (best_model, best_inliers, if best_score > 0.0 { best_score } else { 0.0 })
 }
+
+///|
+/// Computes MAGSAC-style soft truncated quadratic inlier weight in `[0.0, 1.0]`.
+pub fn magsac_weight(residual : Double, threshold : Double) -> Double {
+  let th = if threshold > 1.0e-9 { threshold } else { 1.0 }
+  let ar = residual.abs()
+  if ar >= th {
+    0.0
+  } else {
+    let r = ar / th
+    1.0 - r * r
+  }
+}
+
+///|
+/// Generates a progressive (`PROSAC`-style) sample of `k` distinct indices
+/// biased toward higher-ranked correspondences as `iter` starts from `0`.
+pub fn prosac_sample(
+  n : Int32,
+  k : Int32,
+  iter : Int32,
+  max_iters : Int32,
+  seed : UInt32,
+) -> (Array[Int32], UInt32) {
+  let ni = n.to_int()
+  let ki = k.to_int()
+  if ni <= 0 || ki <= 0 || ki > ni {
+    return ([], seed)
+  }
+  let denom = if max_iters > 1 { (max_iters - 1).to_double() } else { 1.0 }
+  let frac = (iter.to_double() / denom).clamp(min=0.0, max=1.0)
+  let pool_f = ki.to_double() + frac * (ni - ki).to_double()
+  let pool = pool_f.round().to_int().clamp(min=ki, max=ni)
+  let mut s = seed
+  let idxs : Array[Int32] = []
+  for _j in 0..<ki {
+    s = s * 1664525U + 1013904223U
+    let mut cand = (s % pool.reinterpret_as_uint()).reinterpret_as_int()
+    let mut tries = 0
+    while tries < pool {
+      let mut dup = false
+      for prev in idxs {
+        if prev == cand {
+          dup = true
+          break
+        }
+      }
+      if !dup {
+        break
+      }
+      cand = (cand + 1) % pool
+      tries = tries + 1
+    }
+    idxs.push(cand)
+  }
+  (idxs, s)
+}
+
+///|
+/// Open robust model contract for USAC/MAGSAC++ estimation.
+pub(open) trait RobustModel {
+  fn min_samples(Self) -> Int32
+  fn eval_residual(Self, Int32) -> Double
+}

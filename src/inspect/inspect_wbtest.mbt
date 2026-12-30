@@ -171,4 +171,58 @@ test "VariationModel hysteresis, periodic_notch_residual, and PatchMemory" {
   let amap = pm.anomaly_map(defect)
   assert_true(amap.at(4, 4) > 40.0)
   assert_true(amap.at(1, 1) < 1.0e-6)
+  let hm2 = vm.detect_defects(defect, low_tol=4.0, high_tol=20.0)
+  assert_true(hm2.at(4, 4) > 127.0)
+  let fft_bin = fft_texture_defect(grid, thresh=1.0)
+  assert_eq(fft_bin.at(2, 2), 0.0)
+  let pci = PatchCoreIndex::new(patch_size=3, stride=1)
+  pci.fit([clean][:])
+  let pmap = pci.anomaly_map(defect)
+  assert_true(pmap.at(4, 4) > 40.0)
+}
+
+///|
+test "Region fill_up, erode/dilate helpers, fit_circle_irls, and BeadModel" {
+  let ring = @core.Mat::zeros(7, 7, channels=1, depth=@core.U8)
+  for y in 1..<=5 {
+    for x in 1..<=5 {
+      if !(y == 3 && x == 3) {
+        ring.set(y, x, 255.0)
+      }
+    }
+  }
+  let r = Region::from_mask(ring)
+  assert_eq(r.area(), 24)
+  let filled = r.fill_up()
+  assert_eq(filled.area(), 25)
+  assert_eq(region_erode(filled, 1, 1).area(), 9)
+  assert_eq(region_dilate(region_erode(filled, 1, 1), 1, 1).area(), 25)
+  let circ_pts : Array[SubpixPoint] = []
+  for i in 0..<12 {
+    let a = i.to_double() * 6.283185307179586 / 12.0
+    circ_pts.push({
+      x: 4.0 + 2.5 * @math.cos(a),
+      y: 6.0 + 2.5 * @math.sin(a),
+      response: 1.0,
+    })
+  }
+  let cf = fit_circle_irls(circ_pts[:])
+  assert_true((cf.cx - 4.0).abs() < 1.0e-4)
+  assert_true((cf.radius - 2.5).abs() < 1.0e-4)
+  let img = @core.Mat::zeros(20, 24, channels=1, depth=@core.F64)
+  for y in 0..<20 {
+    for x in 8..<=13 {
+      img.set(y, x, 200.0)
+    }
+  }
+  let bm = BeadModel::new(
+    [(10.5, 4.0), (10.5, 10.0), (10.5, 16.0)],
+    half_width=8.0,
+    min_width=4.0,
+    max_width=8.0,
+    min_amp=20.0,
+  )
+  let res = bm.inspect(img)
+  assert_eq(res.length(), 3)
+  assert_true(res[1].ok)
 }

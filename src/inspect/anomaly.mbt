@@ -167,6 +167,78 @@ pub fn periodic_notch_residual(
 }
 
 ///|
+/// Detects surface defects via dual-threshold hysteresis around the learned
+/// golden-template statistical envelope.
+pub fn VariationModel::detect_defects(
+  self : VariationModel,
+  img : @core.Mat,
+  low_tol~ : Double = 3.0,
+  high_tol~ : Double = 10.0,
+  var_tol~ : Double = 3.0,
+) -> @core.Mat raise @core.Refused {
+  self.hysteresis_defects(img, low_tol~, high_tol~, var_tol~)
+}
+
+///|
+/// Suppresses periodic texture background and returns a residual defect map
+/// (optionally binarized when `thresh` is supplied).
+pub fn fft_texture_defect(
+  img : @core.Mat,
+  thresh? : Double,
+) -> @core.Mat raise @core.Refused {
+  let resid = periodic_notch_residual(img)
+  match thresh {
+    None => resid
+    Some(t) => {
+      let h = resid.rows.to_int()
+      let w = resid.cols.to_int()
+      let out = @core.Mat::zeros(h, w, channels=1, depth=@core.U8)
+      for y in 0..<h {
+        for x in 0..<w {
+          if resid.at(y, x, c=0) > t {
+            out.set(y, x, 255.0, c=0)
+          }
+        }
+      }
+      out
+    }
+  }
+}
+
+///|
+/// PatchCore-style nearest-neighbor patch memory index wrapper.
+pub struct PatchCoreIndex {
+  inner : PatchMemory
+}
+
+///|
+/// Creates an empty `PatchCoreIndex`.
+pub fn PatchCoreIndex::new(
+  patch_size~ : Int32 = 3,
+  stride~ : Int32 = 1,
+) -> PatchCoreIndex {
+  { inner: PatchMemory::new(patch_size~, stride~), }
+}
+
+///|
+/// Populates the nominal patch memory index from defect-free images.
+pub fn PatchCoreIndex::fit(
+  self : PatchCoreIndex,
+  images : ArrayView[@core.Mat],
+) -> Unit raise @core.Refused {
+  self.inner.fit(images)
+}
+
+///|
+/// Computes the L2 nearest-neighbor anomaly heat map for `img`.
+pub fn PatchCoreIndex::anomaly_map(
+  self : PatchCoreIndex,
+  img : @core.Mat,
+) -> @core.Mat raise @core.Refused {
+  self.inner.anomaly_map(img)
+}
+
+///|
 /// Lightweight patch memory-bank anomaly detector (PatchCore-inspired
 /// nearest-neighbor patch distance heat map).
 pub struct PatchMemory {

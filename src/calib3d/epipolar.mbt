@@ -387,3 +387,33 @@ pub fn triangulate_dlt(
   let w = if v[15].abs() > 1.0e-12 { v[15] } else { 1.0 }
   @math64.Vec3::new(v[12] / w, v[13] / w, v[14] / w)
 }
+
+///|
+/// First-order Sampson correction projecting correspondence pairs `(p1, p2)`
+/// closer to the epipolar constraint `p2^T F p1 = 0`.
+pub fn correct_matches(
+  f : Array[Double],
+  pts1 : Array[@imgproc.Point2f],
+  pts2 : Array[@imgproc.Point2f],
+) -> (Array[@imgproc.Point2f], Array[@imgproc.Point2f]) raise @core.Refused {
+  if f.length() != 9 || pts1.length() != pts2.length() {
+    raise @core.Shape("correct_matches requires 3x3 F and matched point counts")
+  }
+  let o1 : Array[@imgproc.Point2f] = []
+  let o2 : Array[@imgproc.Point2f] = []
+  for i in 0..<pts1.length() {
+    let p1 = pts1[i]
+    let p2 = pts2[i]
+    let l2x = f[0] * p1.x + f[1] * p1.y + f[2]
+    let l2y = f[3] * p1.x + f[4] * p1.y + f[5]
+    let l2z = f[6] * p1.x + f[7] * p1.y + f[8]
+    let l1x = f[0] * p2.x + f[3] * p2.y + f[6]
+    let l1y = f[1] * p2.x + f[4] * p2.y + f[7]
+    let err = p2.x * l2x + p2.y * l2y + l2z
+    let den = l1x * l1x + l1y * l1y + l2x * l2x + l2y * l2y
+    let s = if den > 1.0e-12 { err / den } else { 0.0 }
+    o1.push({ x: p1.x - s * l1x, y: p1.y - s * l1y, })
+    o2.push({ x: p2.x - s * l2x, y: p2.y - s * l2y, })
+  }
+  (o1, o2)
+}

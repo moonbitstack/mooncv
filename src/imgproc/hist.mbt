@@ -339,3 +339,69 @@ pub fn back_project(
   }
   out
 }
+
+///|
+/// Bio-Inspired Multi-Exposure Fusion (BIMEF) low-light enhancement
+/// (Ying et al., 2017) using illumination-weighted virtual exposure fusion.
+pub fn bimef_enhance(
+  src : @core.Mat,
+  mu~ : Double = 0.5,
+  a~ : Double = -0.3293,
+  b~ : Double = 1.1258,
+) -> @core.Mat raise @core.Refused {
+  let h = src.rows.to_int()
+  let w = src.cols.to_int()
+  let ch = src.channels.to_int()
+  let lum = @core.Mat::zeros(h, w, channels=1, depth=@core.F64)
+  for y in 0..<h {
+    for x in 0..<w {
+      let mut m = 0.0
+      for c in 0..<ch {
+        let v = src.at(y, x, c~) / 255.0
+        if v > m {
+          m = v
+        }
+      }
+      lum.set(y, x, m)
+    }
+  }
+  let illum = box_blur(lum, ksize=5)
+  let out = @core.Mat::zeros(h, w, channels=ch, depth=src.depth)
+  for y in 0..<h {
+    for x in 0..<w {
+      let t_raw = illum.at(y, x, c=0)
+      let t = if t_raw < 1.0e-3 {
+        1.0e-3
+      } else if t_raw > 1.0 {
+        1.0
+      } else {
+        t_raw
+      }
+      let wt = @math.pow(t, mu)
+      let k = 1.0 / t
+      let k_a = @math.pow(k, a)
+      let beta = @math.exp((1.0 - k_a) * b)
+      for c in 0..<ch {
+        let v_raw = src.at(y, x, c~) / 255.0
+        let v = if v_raw < 0.0 {
+          0.0
+        } else if v_raw > 1.0 {
+          1.0
+        } else {
+          v_raw
+        }
+        let j = beta * @math.pow(v, k_a)
+        let fused = wt * v + (1.0 - wt) * j
+        let clamped = if fused < 0.0 {
+          0.0
+        } else if fused > 1.0 {
+          1.0
+        } else {
+          fused
+        }
+        out.set(y, x, clamped * 255.0, c~)
+      }
+    }
+  }
+  out
+}

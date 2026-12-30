@@ -23,8 +23,11 @@ test "event stream refractory, hot pixel, time surface, cmax, spike tensor" {
   let sae = ts.sae_mat(100000L)
   assert_eq(sae.channels, 2)
   let (_, var_zero) = @video.cmax_warp(st, 0.0, 0.0, 0L)
-  let (_, var_true) = @video.cmax_warp(st, 100.0, 0.0, 0L)
+  let (iwe_true, var_true) = @video.cmax_warp(st, 100.0, 0.0, 0L)
   assert_true(var_true > var_zero)
+  assert_true((@video.focus_variance(iwe_true) - var_true).abs() < 1.0e-9)
+  let denoised = @video.denoise_events(st)
+  assert_true(denoised.len() <= st.len())
   let (shape, data) = st.to_spike_tensor()
   assert_eq(shape[0], 10)
   assert_eq(shape[1], 32)
@@ -67,4 +70,25 @@ test "video mog2, cnt, keyframe, camshift, sort, stabilize_2d" {
   )
   assert_eq(ox.length(), 4)
   assert_eq(oy.length(), 4)
+  let (oc_out, oc_tracks) = @video.oc_sort_step(
+    [],
+    [@core.DetBox::new(10.0, 10.0, 20.0, 20.0, score=0.9)][:],
+  )
+  assert_eq(oc_out.length(), 1)
+  let (oc_out2, _) = @video.oc_sort_step(
+    oc_tracks,
+    [@core.DetBox::new(11.0, 10.0, 21.0, 20.0, score=0.9)][:],
+  )
+  assert_eq(oc_out2[0].tracker_id, oc_out[0].tracker_id)
+  let (bot_out, bot_tracks) = @video.bot_sort_step(
+    [],
+    [@core.DetBox::new(10.0, 10.0, 20.0, 20.0, score=0.9)][:],
+  )
+  let (bot_out2, _) = @video.bot_sort_step(
+    bot_tracks,
+    [@core.DetBox::new(12.0, 10.0, 22.0, 20.0, score=0.8)][:],
+    cam_dx=2.0,
+    cam_dy=0.0,
+  )
+  assert_eq(bot_out2[0].tracker_id, bot_out[0].tracker_id)
 }

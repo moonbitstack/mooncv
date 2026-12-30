@@ -148,3 +148,21 @@ pub fn stitch_panorama(
   }
   acc
 }
+
+///|
+/// Groups matched image indices into panorama clusters containing at least
+/// `min_group_size` images.
+pub fn find_panorama_groups(
+  num_images : Int32,
+  edges : ArrayView[(Int32, Int32)],
+  min_group_size~ : Int32 = 2,
+) -> Array[Array[Int32]] {
+  let groups = find_connected_subsets(num_images, edges)
+  let out : Array[Array[Int32]] = []
+  for g in groups {
+    if g.length() >= min_group_size.to_int() {
+      out.push(g)
+    }
+  }
+  out
+}

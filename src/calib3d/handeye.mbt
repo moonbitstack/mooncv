@@ -175,3 +175,136 @@ pub fn handeye_residual(
   }
   sum / n.to_double()
 }
+
+///|
+/// Solves the robot-world / hand-eye equation `A_i X = Z B_i` using a
+/// two-stage linear estimator returning `(X, Z)` poses.
+pub fn calibrate_robot_world(
+  a : ArrayView[Pose],
+  b : ArrayView[Pose],
+) -> (Pose, Pose) raise @core.Refused {
+  let n = a.length()
+  if n < 2 || n != b.length() {
+    raise @core.Shape(
+      "calibrate_robot_world requires at least 2 matched pose pairs",
+    )
+  }
+  // Construct relative motions A_rel = A_i^-1 A_j, B_rel = B_i^-1 B_j to solve X first.
+  let a_rel : Array[Pose] = []
+  let b_rel : Array[Pose] = []
+  for i in 0..<(n - 1) {
+    let ai = pose_inverse(a[i])
+    let aj = a[i + 1]
+    let bi = pose_inverse(b[i])
+    let bj = b[i + 1]
+    let ar = [
+      ai.rmat[0] * aj.rmat[0] +
+      ai.rmat[1] * aj.rmat[3] +
+      ai.rmat[2] * aj.rmat[6],
+      ai.rmat[0] * aj.rmat[1] +
+      ai.rmat[1] * aj.rmat[4] +
+      ai.rmat[2] * aj.rmat[7],
+      ai.rmat[0] * aj.rmat[2] +
+      ai.rmat[1] * aj.rmat[5] +
+      ai.rmat[2] * aj.rmat[8],
+      ai.rmat[3] * aj.rmat[0] +
+      ai.rmat[4] * aj.rmat[3] +
+      ai.rmat[5] * aj.rmat[6],
+      ai.rmat[3] * aj.rmat[1] +
+      ai.rmat[4] * aj.rmat[4] +
+      ai.rmat[5] * aj.rmat[7],
+      ai.rmat[3] * aj.rmat[2] +
+      ai.rmat[4] * aj.rmat[5] +
+      ai.rmat[5] * aj.rmat[8],
+      ai.rmat[6] * aj.rmat[0] +
+      ai.rmat[7] * aj.rmat[3] +
+      ai.rmat[8] * aj.rmat[6],
+      ai.rmat[6] * aj.rmat[1] +
+      ai.rmat[7] * aj.rmat[4] +
+      ai.rmat[8] * aj.rmat[7],
+      ai.rmat[6] * aj.rmat[2] +
+      ai.rmat[7] * aj.rmat[5] +
+      ai.rmat[8] * aj.rmat[8],
+    ]
+    let at = mat3_vec(ai.rmat, aj.tvec).add(ai.tvec)
+    let br = [
+      bi.rmat[0] * bj.rmat[0] +
+      bi.rmat[1] * bj.rmat[3] +
+      bi.rmat[2] * bj.rmat[6],
+      bi.rmat[0] * bj.rmat[1] +
+      bi.rmat[1] * bj.rmat[4] +
+      bi.rmat[2] * bj.rmat[7],
+      bi.rmat[0] * bj.rmat[2] +
+      bi.rmat[1] * bj.rmat[5] +
+      bi.rmat[2] * bj.rmat[8],
+      bi.rmat[3] * bj.rmat[0] +
+      bi.rmat[4] * bj.rmat[3] +
+      bi.rmat[5] * bj.rmat[6],
+      bi.rmat[3] * bj.rmat[1] +
+      bi.rmat[4] * bj.rmat[4] +
+      bi.rmat[5] * bj.rmat[7],
+      bi.rmat[3] * bj.rmat[2] +
+      bi.rmat[4] * bj.rmat[5] +
+      bi.rmat[5] * bj.rmat[8],
+      bi.rmat[6] * bj.rmat[0] +
+      bi.rmat[7] * bj.rmat[3] +
+      bi.rmat[8] * bj.rmat[6],
+      bi.rmat[6] * bj.rmat[1] +
+      bi.rmat[7] * bj.rmat[4] +
+      bi.rmat[8] * bj.rmat[7],
+      bi.rmat[6] * bj.rmat[2] +
+      bi.rmat[7] * bj.rmat[5] +
+      bi.rmat[8] * bj.rmat[8],
+    ]
+    let bt = mat3_vec(bi.rmat, bj.tvec).add(bi.tvec)
+    a_rel.push(pose_from_rt(ar, at))
+    b_rel.push(pose_from_rt(br, bt))
+  }
+  let x = calibrate_handeye(a_rel[:], b_rel[:])
+  // Recover Z from the first pose pair: Z = A_0 * X * B_0^-1.
+  let b0i = pose_inverse(b[0])
+  let ax_r = [
+    a[0].rmat[0] * x.rmat[0] +
+    a[0].rmat[1] * x.rmat[3] +
+    a[0].rmat[2] * x.rmat[6],
+    a[0].rmat[0] * x.rmat[1] +
+    a[0].rmat[1] * x.rmat[4] +
+    a[0].rmat[2] * x.rmat[7],
+    a[0].rmat[0] * x.rmat[2] +
+    a[0].rmat[1] * x.rmat[5] +
+    a[0].rmat[2] * x.rmat[8],
+    a[0].rmat[3] * x.rmat[0] +
+    a[0].rmat[4] * x.rmat[3] +
+    a[0].rmat[5] * x.rmat[6],
+    a[0].rmat[3] * x.rmat[1] +
+    a[0].rmat[4] * x.rmat[4] +
+    a[0].rmat[5] * x.rmat[7],
+    a[0].rmat[3] * x.rmat[2] +
+    a[0].rmat[4] * x.rmat[5] +
+    a[0].rmat[5] * x.rmat[8],
+    a[0].rmat[6] * x.rmat[0] +
+    a[0].rmat[7] * x.rmat[3] +
+    a[0].rmat[8] * x.rmat[6],
+    a[0].rmat[6] * x.rmat[1] +
+    a[0].rmat[7] * x.rmat[4] +
+    a[0].rmat[8] * x.rmat[7],
+    a[0].rmat[6] * x.rmat[2] +
+    a[0].rmat[7] * x.rmat[5] +
+    a[0].rmat[8] * x.rmat[8],
+  ]
+  let ax_t = mat3_vec(a[0].rmat, x.tvec).add(a[0].tvec)
+  let z_r = [
+    ax_r[0] * b0i.rmat[0] + ax_r[1] * b0i.rmat[3] + ax_r[2] * b0i.rmat[6],
+    ax_r[0] * b0i.rmat[1] + ax_r[1] * b0i.rmat[4] + ax_r[2] * b0i.rmat[7],
+    ax_r[0] * b0i.rmat[2] + ax_r[1] * b0i.rmat[5] + ax_r[2] * b0i.rmat[8],
+    ax_r[3] * b0i.rmat[0] + ax_r[4] * b0i.rmat[3] + ax_r[5] * b0i.rmat[6],
+    ax_r[3] * b0i.rmat[1] + ax_r[4] * b0i.rmat[4] + ax_r[5] * b0i.rmat[7],
+    ax_r[3] * b0i.rmat[2] + ax_r[4] * b0i.rmat[5] + ax_r[5] * b0i.rmat[8],
+    ax_r[6] * b0i.rmat[0] + ax_r[7] * b0i.rmat[3] + ax_r[8] * b0i.rmat[6],
+    ax_r[6] * b0i.rmat[1] + ax_r[7] * b0i.rmat[4] + ax_r[8] * b0i.rmat[7],
+    ax_r[6] * b0i.rmat[2] + ax_r[7] * b0i.rmat[5] + ax_r[8] * b0i.rmat[8],
+  ]
+  let z_t = mat3_vec(ax_r, b0i.tvec).add(ax_t)
+  let z = pose_from_rt(z_r, z_t)
+  (x, z)
+}

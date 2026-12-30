@@ -185,3 +185,15 @@ pub fn icp_align(
     iterations: iters,
   }
 }
+
+///|
+/// Explicit alias for 6-DoF rigid point-to-point ICP alignment (rotation +
+/// translation via Kabsch SVD with `det(R) = +1`).
+pub fn icp_align_6dof(
+  src : PointCloud,
+  dst : PointCloud,
+  max_iters~ : Int32 = 20,
+  tol~ : Double = 1.0e-6,
+) -> IcpResult raise @core.Refused {
+  icp_align(src, dst, max_iters~, tol~)
+}

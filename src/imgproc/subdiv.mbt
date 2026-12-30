@@ -112,3 +112,77 @@ pub fn delaunay_2d(points : Array[Point2f]) -> Array[Tri2d] {
   }
   tris.filter(fn(t) { t.a < n && t.b < n && t.c < n })
 }
+
+///|
+/// Computes the counter-clockwise convex hull of 2D integer points (Andrew's monotone chain).
+pub fn convex_hull(pts : ArrayView[Point2i]) -> Array[Point2i] {
+  if pts.length() <= 2 {
+    return pts.to_owned()
+  }
+  let s = pts.to_owned()
+  s.sort_by(fn(a, b) {
+    if a.x != b.x {
+      a.x.compare(b.x)
+    } else {
+      a.y.compare(b.y)
+    }
+  })
+  let cross = fn(o : Point2i, a : Point2i, b : Point2i) -> Int64 {
+    (a.x - o.x).to_int64() * (b.y - o.y).to_int64() -
+    (a.y - o.y).to_int64() * (b.x - o.x).to_int64()
+  }
+  let lower : Array[Point2i] = []
+  for p in s {
+    while lower.length() >= 2 &&
+          cross(lower[lower.length() - 2], lower[lower.length() - 1], p) <= 0L {
+      ignore(lower.pop())
+    }
+    lower.push(p)
+  }
+  let upper : Array[Point2i] = []
+  for i = s.length() - 1; i >= 0; i = i - 1 {
+    let p = s[i]
+    while upper.length() >= 2 &&
+          cross(upper[upper.length() - 2], upper[upper.length() - 1], p) <= 0L {
+      ignore(upper.pop())
+    }
+    upper.push(p)
+  }
+  ignore(lower.pop())
+  ignore(upper.pop())
+  for p in upper {
+    lower.push(p)
+  }
+  lower
+}
+
+///|
+/// Fits a total-least-squares 2D line returning unit direction `(vx, vy)` and centroid `(x0, y0)`.
+pub fn fit_line(
+  pts : ArrayView[Point2f],
+) -> (Double, Double, Double, Double) raise @core.Refused {
+  let n = pts.length()
+  if n < 2 {
+    raise @core.Shape("fit_line requires at least 2 points")
+  }
+  let mut mx = 0.0
+  let mut my = 0.0
+  for p in pts {
+    mx = mx + p.x
+    my = my + p.y
+  }
+  mx = mx / n.to_double()
+  my = my / n.to_double()
+  let mut cxx = 0.0
+  let mut cxy = 0.0
+  let mut cyy = 0.0
+  for p in pts {
+    let dx = p.x - mx
+    let dy = p.y - my
+    cxx = cxx + dx * dx
+    cxy = cxy + dx * dy
+    cyy = cyy + dy * dy
+  }
+  let theta = 0.5 * @math.atan2(2.0 * cxy, cxx - cyy)
+  (@math.cos(theta), @math.sin(theta), mx, my)
+}

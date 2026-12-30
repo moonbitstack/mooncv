@@ -101,3 +101,70 @@ pub fn ocv_verify(
     num / denom
   }
 }
+
+///|
+/// Industrial optical character verification (OCV) model storing a golden
+/// reference glyph and minimum normalized cross-correlation threshold.
+pub struct OcvModel {
+  golden : @core.Mat
+  min_score : Double
+}
+
+///|
+/// Trains an `OcvModel` from a golden reference glyph patch.
+pub fn OcvModel::train(
+  golden : @core.Mat,
+  min_score~ : Double = 0.85,
+) -> OcvModel {
+  { golden, min_score, }
+}
+
+///|
+/// Verifies a candidate glyph against the golden reference, returning
+/// `(ncc_score, passed)`.
+pub fn OcvModel::verify(
+  self : OcvModel,
+  candidate : @core.Mat,
+) -> (Double, Bool) raise @core.Refused {
+  let score = ocv_verify(candidate, self.golden)
+  (score, score >= self.min_score)
+}
+
+///|
+/// Document scanner background shadow removal and local adaptive binarization.
+/// Returns a single-channel `F64` image with ink at `0.0` and paper at `255.0`.
+pub fn scan_doc(
+  src : @core.Mat,
+  radius~ : Int32 = 7,
+  c_offset~ : Double = 10.0,
+) -> @core.Mat raise @core.Refused {
+  let gray = if src.channels == 1 {
+    src
+  } else {
+    @core.cvt_color(src, @core.Rgb, @core.Gray)
+  }
+  let h = gray.rows.to_int()
+  let w = gray.cols.to_int()
+  let r = if radius > 0 { radius.to_int() } else { 1 }
+  let out = @core.Mat::zeros(gray.rows, gray.cols, channels=1, depth=@core.F64)
+  for y in 0..<h {
+    let y0 = if y - r > 0 { y - r } else { 0 }
+    let y1 = if y + r < h { y + r } else { h - 1 }
+    for x in 0..<w {
+      let x0 = if x - r > 0 { x - r } else { 0 }
+      let x1 = if x + r < w { x + r } else { w - 1 }
+      let mut sum = 0.0
+      let mut cnt = 0.0
+      for yy in y0..<=y1 {
+        for xx in x0..<=x1 {
+          sum = sum + gray.at(yy, xx, c=0)
+          cnt = cnt + 1.0
+        }
+      }
+      let mean = sum / cnt
+      let v = gray.at(y, x, c=0)
+      out.set(y, x, if v < mean - c_offset { 0.0 } else { 255.0 }, c=0)
+    }
+  }
+  out
+}

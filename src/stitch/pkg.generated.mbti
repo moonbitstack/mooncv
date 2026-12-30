@@ -17,6 +17,8 @@ pub fn feather_blend_x(@core.Mat, @core.Mat, Int32) -> @core.Mat raise @core.Ref
 
 pub fn find_connected_subsets(Int32, ArrayView[(Int32, Int32)]) -> Array[Array[Int32]]
 
+pub fn find_panorama_groups(Int32, ArrayView[(Int32, Int32)], min_group_size? : Int32) -> Array[Array[Int32]]
+
 pub fn find_seam_dp(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
 
 pub fn find_seam_graphcut(@core.Mat, @core.Mat, Int32) -> Array[Int32] raise @core.Refused
@@ -36,6 +38,8 @@ pub fn warp_image(@core.Mat, WarperKind, Double) -> @core.Mat raise @core.Refuse
 pub fn warp_point(WarperKind, Double, Double, Double, Double, Double) -> (Double, Double)
 
 pub fn warp_spherical(Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn warper_warp(@core.Mat, WarperKind, Double) -> @core.Mat raise @core.Refused
 
 pub fn wave_correct(ArrayView[(Double, Double)]) -> Array[(Double, Double)]
 

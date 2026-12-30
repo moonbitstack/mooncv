@@ -85,3 +85,32 @@ test "raw nv21/yv12/uyvy/bayer_ea" {
   assert_true((rgb.at(3, 3, c=1) - 100.0).abs() < 1.0e-6)
   assert_true((rgb.at(3, 3, c=2) - 100.0).abs() < 1.0e-6)
 }
+
+///|
+test "mat row/iter_rows, stat covar/pca, color Lut1d" {
+  let m = @core.Mat::from_doubles(
+    2,
+    3,
+    1,
+    [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+    depth=F64,
+  )
+  assert_eq(m[1][2], 6.0)
+  let mut row_cnt = 0
+  for _r in m.iter_rows() {
+    row_cnt = row_cnt + 1
+  }
+  assert_eq(row_cnt, 2)
+  let samples : Array[Array[Double]] = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]
+  let (mean, cov) = @core.covar(samples)
+  assert_true((mean[0] - 3.0).abs() < 1.0e-9)
+  assert_true((cov[0] - 4.0).abs() < 1.0e-9)
+  let (pm, pcs) = @core.pca(samples, 1)
+  assert_true((pm[1] - 4.0).abs() < 1.0e-9)
+  assert_eq(pcs.length(), 1)
+  assert_true((pcs[0][0].abs() - pcs[0][1].abs()).abs() < 1.0e-6)
+  let lut = @core.Lut1d::identity()
+  let out = lut.apply(@core.Mat::from_doubles(1, 2, 1, [12.0, 240.0], depth=U8))
+  assert_eq(out.at(0, 0), 12.0)
+  assert_eq(out.at(0, 1), 240.0)
+}

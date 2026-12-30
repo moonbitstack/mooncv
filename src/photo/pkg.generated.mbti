@@ -13,6 +13,10 @@ pub fn align_mtb(@core.Mat, @core.Mat, max_shift? : Int32) -> (Int32, Int32) rai
 
 pub fn closed_form_matting(@core.Mat, @core.Mat, eps? : Double, lambda? : Double, tol? : Double, max_iter? : Int32) -> @core.Mat raise @core.Refused
 
+pub fn dct_denoise(@core.Mat, sigma? : Double) -> @core.Mat raise @core.Refused
+
+pub fn debevec_crf(Array[@core.Mat], Array[Double], lambda? : Double) -> Array[Double] raise @core.Refused
+
 pub fn decolor(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn focus_score(@core.Mat) -> Double raise @core.Refused
@@ -47,15 +51,21 @@ pub fn richardson_lucy(@core.Mat, @core.Mat, iters? : Int32) -> @core.Mat raise 
 
 pub fn rolling_ball(@core.Mat, radius? : Int32) -> (@core.Mat, @core.Mat) raise @core.Refused
 
+pub fn seamless_clone(@core.Mat, @core.Mat, @core.Mat, Int32, Int32, mixed? : Bool, iters? : Int32) -> @core.Mat raise @core.Refused
+
 pub fn simple_wb(@core.Mat) -> @core.Mat raise @core.Refused
 
 pub fn ssim(@core.Mat, @core.Mat, peak? : Double) -> Double raise @core.Refused
 
 pub fn tonemap_drago(@core.Mat, bias? : Double) -> @core.Mat raise @core.Refused
 
+pub fn tonemap_mantiuk(@core.Mat, scale? : Double, saturation? : Double) -> @core.Mat raise @core.Refused
+
 pub fn tonemap_reinhard(@core.Mat, gamma? : Double) -> @core.Mat raise @core.Refused
 
 pub fn tv_denoise(@core.Mat, weight? : Double, iters? : Int32) -> @core.Mat raise @core.Refused
+
+pub fn wiener_deconv(@core.Mat, @core.Mat, balance? : Double, iters? : Int32) -> @core.Mat raise @core.Refused
 
 // Errors
 
